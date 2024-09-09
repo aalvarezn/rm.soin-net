@@ -44,7 +44,7 @@
 				style="position: absolute; height: 5px; width: 100%; border-top-left-radius: 5px; border-top-right-radius: 5px; background-color: #009fe4;"></div>
 			<div class="body">
 				<form name='loginForm' accept-charset="ISO-8859-1"
-					action="<c:url value='/login' />" method='POST'>
+					action="<c:url value='/createUserNew' />" method='POST'>
 
 					<div class="msg">Crear usuario</div>
 					<div class="input-group">
@@ -52,9 +52,9 @@
 							class="material-icons gris">person</i>
 						</span>
 						<div class="form-line">
-							<input type="text" class="form-control" name="username"
-								maxlength="30" id="username" placeholder="NOMBRE COMPLETO"
-								required title="Campo requerido"
+							<input type="text" class="form-control" name="fullName"
+								value="${user.fullName }" maxlength="30" id="fullName"
+								placeholder="Nombre completo" required title="Campo requerido"
 								oninvalid="this.setCustomValidity('Complete este campo')"
 								oninput="setCustomValidity('')" autofocus>
 						</div>
@@ -64,21 +64,22 @@
 							class="material-icons gris">alternate_email</i>
 						</span>
 						<div class="form-line">
-							<input type="text" class="form-control" name="username"
-								maxlength="30" id="username" placeholder="CORREO" required
+							<input type="text" class="form-control email" name="emailAddress"
+								value="${user.emailAddress }" maxlength="30" id="emailAddress"
+								placeholder="usuario@soin.co.cr" required
 								title="Campo requerido"
-								oninvalid="this.setCustomValidity('Complete este campo')"
-								oninput="setCustomValidity('')" autofocus>
+								
+								oninput="validateEmail(this)" autofocus>
 						</div>
 					</div>
 					<div class="input-group">
 						<span class="input-group-addon"> <i
-							class="fab fa-github gris"></i>
+							class="fab fa-github material-icons gris"></i>
 						</span>
 						<div class="form-line">
-							<input type="text" class="form-control" name="username"
-								maxlength="30" id="username" placeholder="USUARIO GIT" required
-								title="Campo requerido"
+							<input type="text" class="form-control" name="gitusername"
+								value="${user.gitusername }" maxlength="30" id="gitusername"
+								placeholder="Usuario git(opcional)"
 								oninvalid="this.setCustomValidity('Complete este campo')"
 								oninput="setCustomValidity('')" autofocus>
 						</div>
@@ -88,33 +89,27 @@
 							class="material-icons gris">work</i>
 						</span>
 						<div class="form-line">
-							<select class="form-control" name="project" id="project" required
-								title="Campo requerido"
+							<select class="form-control" name="projectId" id="projectId"
 								oninvalid="this.setCustomValidity('Seleccione una opción')"
 								oninput="setCustomValidity('')" autofocus>
-								<option value="" disabled selected>Seleccione un
-									proyecto</option>
-								<option value="proyecto1">Proyecto 1</option>
-								<option value="proyecto2">Proyecto 2</option>
-								<option value="proyecto3">Proyecto 3</option>
+								<option value="0">Seleccione un proyecto</option>
+								<c:forEach items="${projects}" var="project">
+									<option value="${project.id }">${project.code}</option>
+								</c:forEach>
 								<!-- Agrega más opciones aquí según sea necesario -->
 							</select>
 						</div>
 					</div>
-				<div class="input-group">
+					<div class="input-group">
 						<span class="input-group-addon"> <i
 							class="material-icons gris">settings</i>
 						</span>
 						<div class="form-line">
-							<select class="form-control" name="project" id="project" required
-								title="Campo requerido"
+							<select class="form-control" disabled name="systemId"
+								id="systemId"
 								oninvalid="this.setCustomValidity('Seleccione una opción')"
 								oninput="setCustomValidity('')" autofocus>
-								<option value="" disabled selected>Seleccione un
-									sistema</option>
-								<option value="proyecto1">Sistema 1</option>
-								<option value="proyecto2">Sistema 2</option>
-								<option value="proyecto3">Sistema 3</option>
+								<option value="0">Seleccione un sistema</option>
 								<!-- Agrega más opciones aquí según sea necesario -->
 							</select>
 						</div>
@@ -140,7 +135,26 @@
 			</div>
 		</div>
 	</div>
+	<script>
+    function validateEmail(input) {
+        const email = input.value;
+        const domainRegex = /^[a-zA-Z0-9._%+-]+@soin.co.cr$/; // Valida que termine con @soin.co.cr
+        const generalEmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/; // Valida formato general de correo
+        const noInvalidSymbolsRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // No permite espacios ni símbolos raros
 
+        if (email === "") {
+            input.setCustomValidity('El correo no puede estar vacío');
+        } else if (!generalEmailRegex.test(email)) {
+            input.setCustomValidity('Correo inválido. Asegúrese de que el correo tiene un formato válido');
+        } else if (!domainRegex.test(email)) {
+            input.setCustomValidity('El correo no pertenece a un dominio permitido');
+        } else if (!noInvalidSymbolsRegex.test(email)) {
+            input.setCustomValidity('El correo no debe contener espacios ni símbolos no permitidos');
+        } else {
+            input.setCustomValidity(''); // Email válido
+        }
+    }
+	</script>
 	<!-- Jquery Core Js -->
 	<script src="<c:url value='/static/plugins/jquery/jquery.min.js'/>"></script>
 
