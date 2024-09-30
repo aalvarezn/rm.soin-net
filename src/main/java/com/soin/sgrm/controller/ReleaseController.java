@@ -955,6 +955,7 @@ public class ReleaseController extends BaseController {
 				releaseCopy.setDescription(description);
 				releaseCopy.setObservations(observations);
 				releaseCopy.setReleaseNumber(number_release);
+				releaseCopy.setOperator(user.getFullName());
 				releaseCopy.clearObjectsCopy();
 				if (addObject) {
 					releaseCopy.copyObjects(releaseCopy, release);
@@ -987,10 +988,12 @@ public class ReleaseController extends BaseController {
 			res.setStatus("success");
 		} catch (SQLException ex) {
 			Sentry.capture(ex, "release");
+			ex.printStackTrace();
 			res.setStatus("exception");
 			res.setException("Problemas de conexión con la base de datos, favor intente más tarde.");
 		} catch (Exception e) {
 			Sentry.capture(e, "release");
+			e.printStackTrace();
 			res.setStatus("exception");
 			res.setException(e.getMessage());
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
