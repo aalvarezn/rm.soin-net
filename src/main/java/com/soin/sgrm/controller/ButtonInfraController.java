@@ -1,5 +1,6 @@
 package com.soin.sgrm.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.huaweicloud.sdk.core.auth.BasicCredentials;
 import com.huaweicloud.sdk.core.auth.ICredential;
 import com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient;
@@ -29,6 +31,7 @@ import com.huaweicloud.sdk.functiongraph.v2.region.FunctionGraphRegion;
 import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.RequestBaseR1;
 import com.soin.sgrm.model.RequestBaseTrackingShow;
+import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.pos.PRequestBaseTrackingShow;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.response.JsonSheet;
@@ -36,6 +39,14 @@ import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PSystemService;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
+
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.SdkBytes;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.lambda.LambdaClient;
+import software.amazon.awssdk.services.lambda.model.InvokeRequest;
+import software.amazon.awssdk.services.lambda.model.InvokeResponse;
 
 @Controller
 @RequestMapping(value = "/buttonInfra")
@@ -120,24 +131,13 @@ public class ButtonInfraController extends BaseController {
 			 * res.setData(response.getBody());
 			 */
 			// Invocacion si es Huaweii
+			/*
 			String id_cuenta = "b7b7717355c742b28c5ffcad2e4ceba1";
 			String function = "default:Function-Prueba:latest";
 			String region = "la-north-2";
 			String ak = "IDT0DQN8LBYZ6RPFOPUB";
 			String sk = "uSgOOeDa6jF56m85wZNEPQUWES3ISCS4iWAvgJHc";
-			/*
-			 * Map<String, Object> body = new HashMap<>(); BasicCredentials basicCredentials
-			 * = new BasicCredentials() .withAk(ak) .withSk(sk); FunctionGraphClient client
-			 * = FunctionGraphClient.newBuilder() .withCredential(basicCredentials)
-			 * .withRegion(FunctionGraphRegion.LA_NORTH_2) .build();
-			 * 
-			 * String functionUrn =
-			 * "urn:fss:la-north-2:b7b7717355c742b28c5ffcad2e4ceba1:function:default:Function-Prueba:latest";
-			 * InvokeFunctionRequest request2 = new InvokeFunctionRequest()
-			 * .withFunctionUrn(functionUrn) .withBody(body); InvokeFunctionResponse
-			 * response = client.invokeFunction(request2); String result =
-			 * response.getResult();
-			 */
+			
 			ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
 			FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
@@ -151,9 +151,37 @@ public class ButtonInfraController extends BaseController {
 			request2.withXCFFRequestVersion("v1");
 
 			InvokeFunctionResponse response = client.invokeFunction(request2);
-			System.out.println(response.toString());
+	*/
+			//Creacion aws
+	        // Convertir el mapa en un String JSON
+			 Map<String, String> payloadMap = new HashMap<>();
+		        payloadMap.put("user", getUserLogin().getFullName());
+	        ObjectMapper objectMapper = new ObjectMapper();
+	        String payload = objectMapper.writeValueAsString(payloadMap);
+
+	        // Convertir el String a SdkBytes
+	        SdkBytes payloadBytes = SdkBytes.fromString(payload, StandardCharsets.UTF_8);
+			 AwsBasicCredentials awsCreds = AwsBasicCredentials.create("AKIAQGEPW2VULPXV7Q7A", "1dogiHAmKP8Y35yYQl/OdUQb5dqxo95vRTwkflej");
+			 LambdaClient lambdaClient;
+		        // Crear el cliente Lambda con las credenciales y región
+		        lambdaClient = LambdaClient.builder()
+		            .credentialsProvider(StaticCredentialsProvider.create(awsCreds))
+		            .region(Region.US_EAST_1)  // Especificar la región si es necesario
+		            .build();
+		        InvokeRequest invokeRequest = InvokeRequest.builder()
+		                .functionName("bot-Genius-Ops")
+		                .payload(payloadBytes)
+		                .invocationType("RequestResponse") // Similar a InvocationType en Python
+		                .build();
+
+		        // Invocar la función Lambda
+		        InvokeResponse invokeResponse = lambdaClient.invoke(invokeRequest);
+
+		        // Obtener la respuesta en formato String
+		        String responsePayload = invokeResponse.payload().asUtf8String();
+			System.out.println(responsePayload.toString());
 			res.setStatus("success");
-			res.setData(response.getResult());
+			res.setData(responsePayload);
 			return res;
 
 		} catch (Exception e) {
