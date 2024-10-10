@@ -28,10 +28,25 @@ function initDataTable() {
 							"mDataProp" : 'name'
 						},
 						{
-							"mDataProp" : 'rute'
+							"mDataProp" : 'function'
 						},
 						{
 							"mDataProp" : 'description'
+						},
+						{
+							"mDataProp" : 'type'
+						},
+						{
+							"mDataProp" : 'idAccount'
+						},
+						{
+							"mDataProp" : 'region'
+						},
+						{
+							"mDataProp" : 'accessKey'
+						},
+						{
+							"mDataProp" : 'secretKey'
 						},
 						{
 							"mDataProp" : 'system.name'
@@ -63,7 +78,7 @@ function showbutton(index){
 	var obj = $dtbutton.row(index).data();
 	$fmbutton.find('#sId').val(obj.id);
 	$fmbutton.find('#sName').val(obj.name);
-	$fmbutton.find('#sRute').val(obj.rute);
+	$fmbutton.find('#sFunction').val(obj.rute);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
 	$fmbutton.find('#sDescription').val(obj.description);
 	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);

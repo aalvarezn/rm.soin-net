@@ -54,8 +54,13 @@
 							<thead>
 								<tr>
 									<th>Nombre</th>
-									<th>Comando</th>
+									<th>Funcion</th>
 									<th>Descripción</th>
+									<th>Tipo</th>
+									<th>ID_Cuenta</th>
+									<th>Region</th>
+									<th>SK</th>
+									<th>AK</th>
 									<th>Sistema</th>
 									<th class="actCol" style="text-align: center;">Acciones</th>
 								</tr>

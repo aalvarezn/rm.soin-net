@@ -31,8 +31,23 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "NOMBRE")
 	private String name;
 	
-	@Column(name = "RUTA")
-	private String rute;
+	@Column(name = "FUNCION")
+	private String function;
+	
+	@Column(name = "TIPO")
+	private String type;
+
+	@Column(name = "ID_CUENTA")
+	private String idAccount;
+	
+	@Column(name = "REGION")
+	private String region;
+	
+	@Column(name = "SECRET_KEY")
+	private String secretKey;
+	
+	@Column(name = "ACCESS_KEY")
+	private String accessKey;
 	
 	@Column(name = "DESCRIPCION")
 	private String description;
@@ -65,12 +80,12 @@ public class PButtonInfra implements Serializable{
 		this.name = name;
 	}
 
-	public String getRute() {
-		return rute;
+	public String getFunction() {
+		return function;
 	}
 
-	public void setRute(String rute) {
-		this.rute = rute;
+	public void setFunction(String function) {
+		this.function = function;
 	}
 
 	public String getDescription() {
@@ -97,7 +112,45 @@ public class PButtonInfra implements Serializable{
 		this.systemId = systemId;
 	}
 
-	
-	
-	
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
+	}
+
+	public String getIdAccount() {
+		return idAccount;
+	}
+
+	public void setIdAccount(String idAccount) {
+		this.idAccount = idAccount;
+	}
+
+	public String getRegion() {
+		return region;
+	}
+
+	public void setRegion(String region) {
+		this.region = region;
+	}
+
+	public String getSecretKey() {
+		return secretKey;
+	}
+
+	public void setSecretKey(String secretKey) {
+		this.secretKey = secretKey;
+	}
+
+	public String getAccessKey() {
+		return accessKey;
+	}
+
+	public void setAccessKey(String accessKey) {
+		this.accessKey = accessKey;
+	}
+
+
 }
