@@ -79,10 +79,8 @@
 								<select id="systemId" name="systemId"
 									class="form-control show-tick selectpicker"
 									data-live-search="true">
-									<option value="">-- Seleccione una opci&oacute;n --</option>
-									<c:forEach items="${systems}" var="system">
-										<option value="${system.id}">${system.name }</option>
-									</c:forEach>
+									<option value="aws">AWS</option>
+									<option value="huawei">Huawei</option>
 								</select>
 							</div>
 						</div>
@@ -92,32 +90,33 @@
 								<div class="form-line">
 									<input type="text" class="form-control" id="sIdAccount"
 										maxlength="50" name="sIdAccount"
-										placeholder="Ingrese un id de cuenta valido" style="height: 60px;">
-									<div class="help-info">Máx. 20 caracteres</div>
+										placeholder="Ingrese un id de cuenta valido"
+										style="height: 60px;">
+									<div class="help-info">Máx. 255 caracteres</div>
 								</div>
 							</div>
 						</div>
-						
+
 						<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 							<label for="name">Access Key</label>
 							<div class="form-group">
 								<div class="form-line">
-									<input type="text" class="form-control" id="sAK"
-										maxlength="50" name="sAK"
-										placeholder="Ingrese una ak valida" style="height: 60px;">
-									<div class="help-info">Máx. 20 caracteres</div>
+									<input type="text" class="form-control" id="sAK" maxlength="50"
+										name="sAK" placeholder="Ingrese una ak valida"
+										style="height: 60px;">
+									<div class="help-info">Máx. 50 caracteres</div>
 								</div>
 							</div>
 						</div>
-						
+
 						<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 							<label for="name">Secret Key </label>
 							<div class="form-group">
 								<div class="form-line">
-									<input type="text" class="form-control" id="sSK"
-										maxlength="50" name="sSK"
-										placeholder="Ingrese una sk valida" style="height: 60px;">
-									<div class="help-info">Máx. 20 caracteres</div>
+									<input type="text" class="form-control" id="sSK" maxlength="50"
+										name="sSK" placeholder="Ingrese una sk valida"
+										style="height: 60px;">
+									<div class="help-info">Máx. 50 caracteres</div>
 								</div>
 							</div>
 						</div>
