@@ -32,6 +32,7 @@ import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.RequestBaseR1;
 import com.soin.sgrm.model.RequestBaseTrackingShow;
 import com.soin.sgrm.model.User;
+import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PRequestBaseTrackingShow;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.response.JsonSheet;
@@ -131,27 +132,27 @@ public class ButtonInfraController extends BaseController {
 			 * res.setData(response.getBody());
 			 */
 
-
-			String type="Huawei";
+			PButtonInfra button=pbuttonInfraService.findById(id);
 			
-			if(type.equals("Huawei")) {
+			
+			if(button.getType().equals("HUAWEI")) {
 				// Invocacion si es Huaweii
 					
-				String id_cuenta = "b7b7717355c742b28c5ffcad2e4ceba1";
-				String function = "default:Function-Prueba:latest";
-				String region = "la-north-2";
-				String ak = "IDT0DQN8LBYZ6RPFOPUB";
-				String sk = "uSgOOeDa6jF56m85wZNEPQUWES3ISCS4iWAvgJHc";
+				String id_cuenta = button.getIdAccount();
+				String function = button.getFunction();
+				String region = button.getRegion();
+				String ak = button.getAccessKey();
+				String sk = button.getSecretKey();
 				
 				ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
 				FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
-						.withRegion(FunctionGraphRegion.LA_NORTH_2).build();
+						.withRegion(FunctionGraphRegion.valueOf(region)).build();
 				InvokeFunctionRequest request2 = new InvokeFunctionRequest();
 				Map<String, Object> listbodyInvokeFunctionRequestBody = new HashMap<>();
 			
 				request2.withBody(listbodyInvokeFunctionRequestBody);
-				request2.withFunctionUrn("urn:fss:la-north-2:b7b7717355c742b28c5ffcad2e4ceba1:function:default:Function-Prueba:latest");
+				request2.withFunctionUrn("urn:fss:"+region+":"+id_cuenta+":function:"+function);
 				request2.withXCffLogType("tail");
 				request2.withXCFFRequestVersion("v1");
 

@@ -87,16 +87,12 @@ public class ButtonManagerController extends BaseController {
 		JsonResponse res = new JsonResponse();
 		try {
 			res.setStatus("success");
-			boolean exists = pButtonInfraService.existsBySystemId(pbuttonInfra.getSystemId());
-			if(!exists) {
+			
 				PSystemInfo system=psystemService.findById(pbuttonInfra.getSystemId());
 				pbuttonInfra.setSystem(system);
 				pButtonInfraService.save(pbuttonInfra);
 				res.setMessage("Se agrego correctamente el boton!");
-			}else {
-				res.setStatus("error");
-				res.setMessage("Error al agrega boton ya hay un boton para este sistema!");
-			}
+			
 		
 		} catch (Exception e) {
 			Sentry.capture(e, "pbuttonInfra");

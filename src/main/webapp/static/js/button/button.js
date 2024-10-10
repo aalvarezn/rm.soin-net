@@ -8,6 +8,13 @@ $(function() {
 	activeItemMenu("managerButtonItem");
 	initDataTable();
 	initbuttonFormValidation();
+	
+	toggleAccountFields();
+
+    // Detectar el cambio en el campo "sType"
+    $('#sType').change(function() {
+        toggleAccountFields();
+    });
 });
 
 
@@ -78,10 +85,16 @@ function showbutton(index){
 	var obj = $dtbutton.row(index).data();
 	$fmbutton.find('#sId').val(obj.id);
 	$fmbutton.find('#sName').val(obj.name);
-	$fmbutton.find('#sFunction').val(obj.rute);
+	$fmbutton.find('#sFunction').val(obj.function);
+	$fmbutton.find('#sIdAccount').val(obj.idAccount);
+	$fmbutton.find('#sRegion').val(obj.region);
+	$fmbutton.find('#sAK').val(obj.accessKey);
+	$fmbutton.find('#sSK').val(obj.secretKey);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
 	$fmbutton.find('#sDescription').val(obj.description);
 	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);
+	$fmbutton.find('#sType').selectpicker('val',obj.type);
+	toggleAccountFields();
 	$('#systemId').prop('disabled', true);
 	$mdbutton.find('#update').show();
 	$mdbutton.find('#save').hide();
@@ -107,8 +120,13 @@ function updatebutton() {
 				data : JSON.stringify({
 					id : $fmbutton.find('#sId').val(),
 					name : $fmbutton.find('#sName').val(),
+					function : $fmbutton.find('#sFunction').val(),
+					idAccount : $fmbutton.find('#sIdAccount').val(),
+					region : $fmbutton.find('#sRegion').val(),
+					type : $fmbutton.find('#sType').val(),
+					secretKey : $fmbutton.find('#sSK').val(),
+					accessKey : $fmbutton.find('#sAK').val(),
 					systemId :$fmbutton.find('#systemId').val(),
-					rute :$fmbutton.find('#sRute').val(),
 					description:$fmbutton.find('#sDescription').val(),
 				}),
 				success : function(response) {
@@ -146,7 +164,12 @@ function savebutton() {
 				timeout : 60000,
 				data : JSON.stringify({
 					name : $fmbutton.find('#sName').val(),
-					rute : $fmbutton.find('#sRute').val(),
+					function : $fmbutton.find('#sFunction').val(),
+					idAccount : $fmbutton.find('#sIdAccount').val(),
+					region : $fmbutton.find('#sRegion').val(),
+					type : $fmbutton.find('#sType').val(),
+					secretKey : $fmbutton.find('#sSK').val(),
+					accessKey : $fmbutton.find('#sAK').val(),
 					systemId :$fmbutton.find('#systemId').val(),
 					description:$fmbutton.find('#sDescription').val(),
 				}),
@@ -198,7 +221,16 @@ function deletebutton(index) {
 		}
 	});
 }
-
+function toggleAccountFields() {
+    var selectedType = $('#sType').val();
+    if (selectedType == 'AWS') {
+        // Ocultar campos si el tipo seleccionado no es AWS
+        $('.account-info').hide();
+    } else {
+        // Mostrar campos si el tipo seleccionado es AWS
+        $('.account-info').show();
+    }
+}
 function addbutton(){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
@@ -217,10 +249,16 @@ function closebutton(){
 function initbuttonFormValidation() {
 	$fmbutton.validate({
 		rules : {
-			'sRute' : {
+			'sFunction' : {
 				required : true,
 				minlength : 1,
 				maxlength : 100,
+			},
+			
+			'sRegion' : {
+				required : true,
+				minlength : 1,
+				maxlength : 50,
 			},
 			'sName' : {
 				required : true,
@@ -232,31 +270,36 @@ function initbuttonFormValidation() {
 				maxlength : 100,
 			},
 			'systemId':{
-				required:true,
-				remote: {
-                    url: getCont() + 'management/buttonInfra/validateSystemId', // Cambia esta URL al endpoint de tu servidor
-                    type: 'post', // Método HTTP que envía la solicitud (POST o GET)
-                    data: {
-                        systemId: function() {
-                            return $('#systemId').val(); // Valor del campo 'systemId'
-                        },
-                        sId: function() {
-                            return $('#sId').val(); 
-                    },
-                    dataFilter: function(response) {
-                        // Procesar la respuesta del servidor (true o false)
-                        if (response === "true") {
-                            return true; // El systemId es válido
-                        } else {
-                            return false; // El systemId ya está en uso
-                        }
-                    }
+				required:true
 			}
-				}
-		}
+			,
+	        'sIdAccount': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 255
+	        },
+	        'sAK': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 50
+	        },
+	        'sSK': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 50
+	        }
 		},
 		messages : {
-			'sRute' : {
+			'sFunction' : {
 				required :  "Ingrese un valor",
 				minlength : "Ingrese un valor",
 				maxlength : "No puede poseer mas de {0} caracteres"
@@ -273,7 +316,27 @@ function initbuttonFormValidation() {
 			'systemId':{
 				required :  "Ingrese un valor",
 				 remote: "Este ID ya esta en uso. Por favor, elija otro."
-			}
+			},
+			'sRegion': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sIdAccount': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sAK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sSK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        }
 		},
 		highlight,
 		unhighlight,

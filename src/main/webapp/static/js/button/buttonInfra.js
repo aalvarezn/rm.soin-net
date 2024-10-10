@@ -97,7 +97,6 @@ function actionButton(element) {
 	$.ajax({
 		type : "GET",
 		url : cont + "buttonInfra/" + "action /" + element,
-		timeout : 60000,
 		data : {},
 		success : function(response) {
 			switch (response.status) {
