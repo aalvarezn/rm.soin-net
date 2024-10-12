@@ -141,9 +141,9 @@
 									<thead>
 										<tr>
 											<th></th>
-											<th>Sistema</th>
 											<th>Nombre boton</th>
 											<th>Descripcion</th>
+											<th>Sistema</th>
 											<th class="actCol" style="text-align: center;">Accion</th>
 										</tr>
 									</thead>

@@ -44,10 +44,7 @@ function initRFCTable() {
 							"mDataProp" : "id",
 						},
 						
-						{
-							
-							"mDataProp" : "system.name"
-						},
+						
 						{
 						
 						"mDataProp" : "name"
@@ -55,6 +52,10 @@ function initRFCTable() {
 					{
 						
 						"mDataProp" : "description"
+					},
+					{
+						
+						"mDataProp" : "system.name"
 					}
 					 , {
 						"mRender" : function(data, type, row, meta) {

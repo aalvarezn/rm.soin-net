@@ -235,6 +235,7 @@ function addbutton(){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
 	$fmbutton.find('#systemId').selectpicker('val',"");
+	$fmbutton.find('#systemId').selectpicker('refresh');
 	$mdbutton.find('#save').show();
 	$mdbutton.find('#update').hide();
 	$mdbutton.find('#largeModalLabel').text("Agregar Boton Infra");

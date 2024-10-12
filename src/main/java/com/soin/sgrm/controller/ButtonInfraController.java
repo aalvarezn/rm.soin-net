@@ -124,25 +124,18 @@ public class ButtonInfraController extends BaseController {
 			Model model, HttpSession session) {
 		JsonResponse res = new JsonResponse();
 		try {
-			// curl basico
-			/*
-			 * RestTemplate restTemplate = new RestTemplate(); String url =
-			 * "https://api.agify.io?name=michael"; ResponseEntity<String> response =
-			 * restTemplate.getForEntity(url, String.class);
-			 * res.setData(response.getBody());
-			 */
-
+	
 			PButtonInfra button=pbuttonInfraService.findById(id);
 			
+			String id_cuenta = button.getIdAccount();
+			String function = button.getFunction();
+			String region = button.getRegion();
+			String ak = button.getAccessKey();
+			String sk = button.getSecretKey();
 			
 			if(button.getType().equals("HUAWEI")) {
 				// Invocacion si es Huaweii
 					
-				String id_cuenta = button.getIdAccount();
-				String function = button.getFunction();
-				String region = button.getRegion();
-				String ak = button.getAccessKey();
-				String sk = button.getSecretKey();
 				
 				ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
@@ -163,7 +156,13 @@ public class ButtonInfraController extends BaseController {
 				//Creacion aws
 		        // Convertir el mapa en un String JSON
 				 Map<String, String> payloadMap = new HashMap<>();
-			        payloadMap.put("user", getUserLogin().getFullName());
+				 if(button.getName().equals("PRUEBA AWS")) {
+						payloadMap.put("user", getUserLogin().getFullName());
+				 }else {
+					 	payloadMap.put("user_name", getUserLogin().getFullName());
+				        payloadMap.put("action_id", button.getFunction()); 
+				 }
+			        
 		        ObjectMapper objectMapper = new ObjectMapper();
 		        String payload = objectMapper.writeValueAsString(payloadMap);
 
@@ -174,7 +173,7 @@ public class ButtonInfraController extends BaseController {
 			        // Crear el cliente Lambda con las credenciales y región
 			        lambdaClient = LambdaClient.builder()
 			            .credentialsProvider(StaticCredentialsProvider.create(awsCreds))
-			            .region(Region.US_EAST_1)  // Especificar la región si es necesario
+			            .region(Region.of(region))  // Especificar la región si es necesario
 			            .build();
 			        InvokeRequest invokeRequest = InvokeRequest.builder()
 			                .functionName("bot-Genius-Ops")
@@ -187,10 +186,11 @@ public class ButtonInfraController extends BaseController {
 
 			        // Obtener la respuesta en formato String
 			        String responsePayload = invokeResponse.payload().asUtf8String();
-				System.out.println(responsePayload.toString());
+				
 				res.setStatus("success");
 				res.setData(responsePayload);
 			}
+			
 			return res;
 
 		} catch (Exception e) {
