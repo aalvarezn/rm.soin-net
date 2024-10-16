@@ -137,5 +137,38 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 		return dao.findAll(sEcho, iDisplayStart, iDisplayLength, columns, qSrch, fetchs, alias,4);
 	}
 
+	@Override
+	public JsonSheet<?> findAllButton(Integer sEcho, Integer iDisplayStart, Integer iDisplayLength, String sSearch,
+			String dateRange, Integer systemId) {
+		
+		Map<String, Object> columns = new HashMap<String, Object>();
+
+		Map<String, String> alias = new HashMap<String, String>();
+
+		alias.put("system", "system");
+
+		Criterion qSrch = null;
+		if (sSearch != null && sSearch.length() > 0) {
+			qSrch = Restrictions.or(
+
+					Restrictions.like("name", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("description", sSearch, MatchMode.ANYWHERE).ignoreCase()
+
+			);
+		}
+		if (systemId != 0) {
+			
+			columns.put("system", Restrictions.or(Restrictions.eq("system.id", systemId)));
+
+		} 
+
+		List<String> fetchs = new ArrayList<String>();
+		/*fetchs.add("releases");
+		fetchs.add("files");
+		fetchs.add("tracking");
+		*/
+		fetchs.add("user");
+		return dao.findAll(sEcho, iDisplayStart, iDisplayLength, columns, qSrch, fetchs, alias,4);
+	}
 
 }

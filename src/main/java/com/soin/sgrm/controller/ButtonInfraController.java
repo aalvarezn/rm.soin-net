@@ -1,6 +1,8 @@
 package com.soin.sgrm.controller;
 
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -11,16 +13,15 @@ import javax.servlet.http.HttpSession;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.huaweicloud.sdk.core.auth.BasicCredentials;
 import com.huaweicloud.sdk.core.auth.ICredential;
@@ -29,14 +30,12 @@ import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionRequest;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionResponse;
 import com.huaweicloud.sdk.functiongraph.v2.region.FunctionGraphRegion;
 import com.soin.sgrm.exception.Sentry;
-import com.soin.sgrm.model.RequestBaseR1;
-import com.soin.sgrm.model.RequestBaseTrackingShow;
-import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.pos.PButtonInfra;
-import com.soin.sgrm.model.pos.PRequestBaseTrackingShow;
+import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.service.pos.PButtonInfraService;
+import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PSystemService;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
@@ -58,6 +57,9 @@ public class ButtonInfraController extends BaseController {
 
 	@Autowired
 	PButtonInfraService pbuttonInfraService;
+	
+	@Autowired
+	PButtonInfralogService pbuttonInfralogService;
 
 	private final Environment environment;
 
@@ -126,7 +128,11 @@ public class ButtonInfraController extends BaseController {
 		try {
 	
 			PButtonInfra button=pbuttonInfraService.findById(id);
-			
+			PButtonInfraLog logButtonAction =new PButtonInfraLog();
+			logButtonAction.setUserName(getUserLogin().getFullName());
+			logButtonAction.setName(button.getName());
+			logButtonAction.setPbutton(button);
+			logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 			String id_cuenta = button.getIdAccount();
 			String function = button.getFunction();
 			String region = button.getRegion();
@@ -150,8 +156,15 @@ public class ButtonInfraController extends BaseController {
 				request2.withXCFFRequestVersion("v1");
 
 				InvokeFunctionResponse response = client.invokeFunction(request2);
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode jsonNode = mapper.readTree(response.getResult());
+		        int statusCode = jsonNode.get("statusCode").asInt();
+		        String body = jsonNode.get("body").asText();
+		        if(statusCode==200) {
+		        	pbuttonInfralogService.save(logButtonAction);
+		        }
 				res.setStatus("success");
-				res.setData(response.getResult());
+				res.setData(body);
 			}else {
 				//Creacion aws
 		        // Convertir el mapa en un String JSON
@@ -186,9 +199,15 @@ public class ButtonInfraController extends BaseController {
 
 			        // Obtener la respuesta en formato String
 			        String responsePayload = invokeResponse.payload().asUtf8String();
-				
+			        ObjectMapper mapper = new ObjectMapper();
+					JsonNode jsonNode = mapper.readTree(responsePayload);
+			        int statusCode = jsonNode.get("statusCode").asInt();
+			        String body = jsonNode.get("body").asText();
+			        if(statusCode==200) {
+			        	pbuttonInfralogService.save(logButtonAction);
+			        }
 				res.setStatus("success");
-				res.setData(responsePayload);
+				res.setData(body);
 			}
 			
 			return res;

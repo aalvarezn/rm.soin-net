@@ -71,9 +71,26 @@ public class ButtonManagerController extends BaseController {
 	public @ResponseBody JsonSheet list(HttpServletRequest request, Locale locale, Model model) {
 
 		try {
-			JsonSheet<PButtonInfra> buttons = new JsonSheet<>();
-			buttons.setData(pButtonInfraService.findAll());
-			return buttons;
+			Integer sEcho = Integer.parseInt(request.getParameter("sEcho"));
+			Integer iDisplayStart = Integer.parseInt(request.getParameter("iDisplayStart"));
+			Integer iDisplayLength = Integer.parseInt(request.getParameter("iDisplayLength"));
+			String sSearch = request.getParameter("sSearch");
+			Integer systemId;
+			if (request.getParameter("systemId").equals("")) {
+				systemId = 0;
+			} else {
+				systemId = Integer.parseInt(request.getParameter("systemId"));
+			}
+
+			String dateRange = request.getParameter("dateRange");
+			if(systemId==0) {
+				JsonSheet<PButtonInfra> buttons = new JsonSheet<>();
+				buttons.setData(pButtonInfraService.findAll());
+				return buttons;
+			}else {
+				return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange, systemId);
+			}
+			
 
 		} catch (Exception e) {
 			e.printStackTrace();

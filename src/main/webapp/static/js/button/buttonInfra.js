@@ -31,7 +31,6 @@ function initRFCTable() {
 					"iDisplayLength" : 10,
 					"language" : optionLanguaje,
 					"iDisplayStart" : 0,
-					"processing" : true,
 					"serverSide" : true,
 					"sAjaxSource" : getCont() + "buttonInfra/list",
 					"fnServerParams" : function(aoData) {

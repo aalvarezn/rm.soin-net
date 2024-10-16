@@ -10,25 +10,40 @@ $(function() {
 	initbuttonFormValidation();
 	
 	toggleAccountFields();
-
+	refreshTable();
     // Detectar el cambio en el campo "sType"
     $('#sType').change(function() {
         toggleAccountFields();
     });
 });
 
+$('#tableFilters #systemId').change(function() {
+	$dtbutton.ajax.reload();
+});
 
+function refreshTable(){
+	$dtRequests.ajax.reload();
+}
 function initDataTable() {
 	$dtbutton = $('#buttonTable')
 	.DataTable(
 			{
+				'columnDefs' : [ {
+					'visible' : false,
+					'targets' : [ 0]
+				} ],
 				lengthMenu : [ [ 10, 25, 50, -1 ],
 					[ '10', '25', '50', 'Mostrar todo' ] ],
 					"iDisplayLength" : 10,
 					"language" : optionLanguaje,
 					"iDisplayStart" : 0,
+					"processing" : true,
+					"serverSide" : true,
 					"sAjaxSource" : getCont() + "management/buttonInfra/list",
 					"fnServerParams" : function(aoData) {
+						aoData.push(
+								{"name": "systemId", "value": $('#tableFilters #systemId').children("option:selected").val()}
+						);
 					},
 					"aoColumns" : [
 						{
@@ -231,6 +246,7 @@ function toggleAccountFields() {
         $('.account-info').show();
     }
 }
+
 function addbutton(){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
