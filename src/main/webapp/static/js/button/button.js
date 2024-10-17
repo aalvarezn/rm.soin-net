@@ -1,0 +1,362 @@
+
+var $dtbutton;
+var $mdbutton = $('#buttonModal');
+var $fmbutton = $('#buttonModalForm');
+
+$(function() {
+	
+	activeItemMenu("managerButtonItem");
+	initDataTable();
+	initbuttonFormValidation();
+	
+	toggleAccountFields();
+	refreshTable();
+    // Detectar el cambio en el campo "sType"
+    $('#sType').change(function() {
+        toggleAccountFields();
+    });
+});
+
+$('#tableFilters #systemId').change(function() {
+	$dtbutton.ajax.reload();
+});
+
+function refreshTable(){
+	$dtRequests.ajax.reload();
+}
+function initDataTable() {
+	$dtbutton = $('#buttonTable')
+	.DataTable(
+			{
+				'columnDefs' : [ {
+					'visible' : false,
+					'targets' : [ 0]
+				} ],
+				lengthMenu : [ [ 10, 25, 50, -1 ],
+					[ '10', '25', '50', 'Mostrar todo' ] ],
+					"iDisplayLength" : 10,
+					"language" : optionLanguaje,
+					"iDisplayStart" : 0,
+					"processing" : true,
+					"serverSide" : true,
+					"sAjaxSource" : getCont() + "management/buttonInfra/list",
+					"fnServerParams" : function(aoData) {
+						aoData.push(
+								{"name": "systemId", "value": $('#tableFilters #systemId').children("option:selected").val()}
+						);
+					},
+					"aoColumns" : [
+						{
+							"mDataProp" : 'name'
+						},
+						{
+							"mDataProp" : 'function'
+						},
+						{
+							"mDataProp" : 'description'
+						},
+						{
+							"mDataProp" : 'type'
+						},
+						{
+							"mDataProp" : 'idAccount'
+						},
+						{
+							"mDataProp" : 'region'
+						},
+						{
+							"mDataProp" : 'accessKey'
+						},
+						{
+							"mDataProp" : 'secretKey'
+						},
+						{
+							"mDataProp" : 'system.name'
+						},
+						{
+							render : function(data, type, row, meta) {
+								var options = '<div class="iconLineC">';
+
+								options += '<a onclick="showbutton('
+									+ meta.row
+									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
+
+								options += '<a onclick="deletebutton('
+									+ meta.row
+									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
+
+								options += ' </div>';
+
+								return options;
+							}
+						} ],
+						ordering : false,
+			});
+}
+
+function showbutton(index){
+	$fmbutton.validate().resetForm();
+	$fmbutton[0].reset();
+	var obj = $dtbutton.row(index).data();
+	$fmbutton.find('#sId').val(obj.id);
+	$fmbutton.find('#sName').val(obj.name);
+	$fmbutton.find('#sFunction').val(obj.function);
+	$fmbutton.find('#sIdAccount').val(obj.idAccount);
+	$fmbutton.find('#sRegion').val(obj.region);
+	$fmbutton.find('#sAK').val(obj.accessKey);
+	$fmbutton.find('#sSK').val(obj.secretKey);
+	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
+	$fmbutton.find('#sDescription').val(obj.description);
+	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);
+	$fmbutton.find('#sType').selectpicker('val',obj.type);
+	toggleAccountFields();
+	$('#systemId').prop('disabled', true);
+	$mdbutton.find('#update').show();
+	$mdbutton.find('#save').hide();
+	$mdbutton.modal('show');
+}
+
+function updatebutton() {
+	if (!$fmbutton.valid())
+		return;
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea actualizar el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "PUT",
+				url : getCont() + "management/buttonInfra/" ,
+				dataType : "json",
+				contentType: "application/json; charset=utf-8",
+				timeout : 60000,
+				data : JSON.stringify({
+					id : $fmbutton.find('#sId').val(),
+					name : $fmbutton.find('#sName').val(),
+					function : $fmbutton.find('#sFunction').val(),
+					idAccount : $fmbutton.find('#sIdAccount').val(),
+					region : $fmbutton.find('#sRegion').val(),
+					type : $fmbutton.find('#sType').val(),
+					secretKey : $fmbutton.find('#sSK').val(),
+					accessKey : $fmbutton.find('#sAK').val(),
+					systemId :$fmbutton.find('#systemId').val(),
+					description:$fmbutton.find('#sDescription').val(),
+				}),
+				success : function(response) {
+					unblockUI();
+					notifyMs(response.message, response.status)
+					$dtbutton.ajax.reload();
+					$mdbutton.modal('hide');
+				},
+				error : function(x, t, m) {
+					unblockUI();
+					
+				}
+			});
+		}
+	});
+}
+
+
+function savebutton() {
+	
+	if (!$fmbutton.valid())
+		return;
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea crear el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "POST",
+				url : getCont() + "management/buttonInfra/" ,
+				dataType : "json",
+				contentType: "application/json; charset=utf-8",
+				timeout : 60000,
+				data : JSON.stringify({
+					name : $fmbutton.find('#sName').val(),
+					function : $fmbutton.find('#sFunction').val(),
+					idAccount : $fmbutton.find('#sIdAccount').val(),
+					region : $fmbutton.find('#sRegion').val(),
+					type : $fmbutton.find('#sType').val(),
+					secretKey : $fmbutton.find('#sSK').val(),
+					accessKey : $fmbutton.find('#sAK').val(),
+					systemId :$fmbutton.find('#systemId').val(),
+					description:$fmbutton.find('#sDescription').val(),
+				}),
+				success : function(response) {
+					unblockUI();
+					if(response.status==="error"){
+						notifyMs(response.message, response.status)
+					}else{
+						notifyMs(response.message, response.status)
+						$dtbutton.ajax.reload();
+						$mdbutton.modal('hide');
+					}
+					
+				},
+				error : function(x, t, m) {
+					unblockUI();
+				
+				}
+			});
+		}
+	});
+}
+
+function deletebutton(index) {
+	var obj = $dtbutton.row(index).data();
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea eliminar el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "DELETE",
+				url : getCont() + "management/buttonInfra/"+obj.id ,
+				timeout : 60000,
+				data : {},
+				success : function(response) {
+					unblockUI();
+					notifyMs(response.message, response.status)
+					$dtbutton.ajax.reload();
+					$mdbutton.modal('hide');
+				},
+				error : function(x, t, m) {
+					unblockUI();
+					
+				}
+			});
+		}
+	});
+}
+function toggleAccountFields() {
+    var selectedType = $('#sType').val();
+    if (selectedType == 'AWS') {
+        // Ocultar campos si el tipo seleccionado no es AWS
+        $('.account-info').hide();
+    } else {
+        // Mostrar campos si el tipo seleccionado es AWS
+        $('.account-info').show();
+    }
+}
+
+function addbutton(){
+	$fmbutton.validate().resetForm();
+	$fmbutton[0].reset();
+	$fmbutton.find('#systemId').selectpicker('val',"");
+	$fmbutton.find('#systemId').selectpicker('refresh');
+	$mdbutton.find('#save').show();
+	$mdbutton.find('#update').hide();
+	$mdbutton.find('#largeModalLabel').text("Agregar Boton Infra");
+	$('#systemId').prop('disabled', false);
+	$mdbutton.modal('show');
+}
+
+function closebutton(){
+	$mdbutton.modal('hide');
+}
+
+function initbuttonFormValidation() {
+	$fmbutton.validate({
+		rules : {
+			'sFunction' : {
+				required : true,
+				minlength : 1,
+				maxlength : 100,
+			},
+			
+			'sRegion' : {
+				required : true,
+				minlength : 1,
+				maxlength : 50,
+			},
+			'sName' : {
+				required : true,
+				minlength : 1,
+				maxlength : 50,
+			},
+			'sDescription' : {
+				minlength : 1,
+				maxlength : 100,
+			},
+			'systemId':{
+				required:true
+			}
+			,
+	        'sIdAccount': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 255
+	        },
+	        'sAK': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 50
+	        },
+	        'sSK': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 50
+	        }
+		},
+		messages : {
+			'sFunction' : {
+				required :  "Ingrese un valor",
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'sName' : {
+				required :  "Ingrese un valor",
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'sDescription' : {
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'systemId':{
+				required :  "Ingrese un valor",
+				 remote: "Este ID ya esta en uso. Por favor, elija otro."
+			},
+			'sRegion': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sIdAccount': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sAK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sSK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        }
+		},
+		highlight,
+		unhighlight,
+		errorPlacement
+	});
+}
