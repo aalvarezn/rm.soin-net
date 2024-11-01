@@ -909,7 +909,7 @@ public class RFCController extends BaseController {
 
 				model.addAttribute("systems", systems);
 				model.addAttribute("impacts", pimpactService.list());
-				model.addAttribute("typeChange", ptypeChangeService.findAll());
+				model.addAttribute("typeChange", ptypeChangeService.listWithOut());
 				model.addAttribute("priorities", ppriorityService.list());
 				model.addAttribute("rfc", rfcEdit);
 				model.addAttribute("senders", rfcEdit.getSenders());
