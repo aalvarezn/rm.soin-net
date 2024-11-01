@@ -17,7 +17,6 @@ public class PTypeChangeDaoImpl extends AbstractDao<Long, PTypeChange> implement
 	@Autowired
 	@Qualifier("sessionFactoryPos")
 	private SessionFactory sessionFactory;
-
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<PTypeChange> listWithOut() {
