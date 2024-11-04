@@ -246,7 +246,8 @@ public class ReleaseController extends BaseController {
 	private PReleaseObjectService preleaseObjectService;
 	@Autowired
 	private PErrorReleaseService perrorService;
-
+	@Autowired
+	private PParameterService pparamService;
 	@Autowired
 	PProjectService pprojectService;
 	@Autowired
@@ -1798,7 +1799,7 @@ public class ReleaseController extends BaseController {
 					release.setMotive(status.getMotive());
 					release.setOperator(getUserLogin().getFullName());
 
-					if (Boolean.valueOf(paramService.findByCode(1).getParamValue())) {
+					if (Boolean.valueOf(pparamService.findByCode(1).getParamValue())) {
 						if (release.getSystem().getEmailTemplate().iterator().hasNext()) {
 							PEmailTemplate email = release.getSystem().getEmailTemplate().iterator().next();
 							PReleaseEditWithOutObjects releaseEmail = release;
@@ -1832,7 +1833,7 @@ public class ReleaseController extends BaseController {
 						releaseComplete.setStatus(node.getStatus());
 						// si tiene un nodo y ademas tiene actor se notifica por correo
 						if (node != null && node.getActors().size() > 0) {
-							Integer idTemplate = Integer.parseInt(paramService.findByCode(22).getParamValue());
+							Integer idTemplate = Integer.parseInt(pparamService.findByCode(22).getParamValue());
 							PEmailTemplate emailActor = pemailService.findById(idTemplate);
 							PWFRelease releaseEmail = new PWFRelease();
 							releaseEmail.convertReleaseToWFRelease(releaseComplete);
@@ -1849,7 +1850,7 @@ public class ReleaseController extends BaseController {
 
 						// si tiene un nodo y ademas tiene actor se notifica por correo
 						if (node != null && node.getUsers().size() > 0) {
-							Integer idTemplate = Integer.parseInt(paramService.findByCode(23).getParamValue());
+							Integer idTemplate = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 							PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 							PWFRelease releaseEmail = new PWFRelease();
@@ -1897,7 +1898,7 @@ public class ReleaseController extends BaseController {
 						release.setMotive(status.getMotive());
 						release.setOperator(getUserLogin().getFullName());
 						release.setNode(node);
-						if (Boolean.valueOf(paramService.findByCode(1).getParamValue())) {
+						if (Boolean.valueOf(pparamService.findByCode(1).getParamValue())) {
 							if (release.getSystem().getEmailTemplate().iterator().hasNext()) {
 								PEmailTemplate email = release.getSystem().getEmailTemplate().iterator().next();
 								PReleaseEditWithOutObjects releaseEmail = release;
@@ -1935,7 +1936,7 @@ public class ReleaseController extends BaseController {
 							if (nodeId1 == nodeId2) {
 								// si tiene un nodo y ademas tiene actor se notifica por correo
 								if (node != null && node.getActors().size() > 0) {
-									Integer idTemplate = Integer.parseInt(paramService.findByCode(22).getParamValue());
+									Integer idTemplate = Integer.parseInt(pparamService.findByCode(22).getParamValue());
 									PEmailTemplate emailActor = pemailService.findById(idTemplate);
 									PWFRelease releaseEmail = new PWFRelease();
 									releaseEmail.convertReleaseToWFRelease(releaseComplete);
@@ -1952,7 +1953,7 @@ public class ReleaseController extends BaseController {
 
 								// si tiene un nodo y ademas tiene actor se notifica por correo
 								if (node != null && node.getUsers().size() > 0) {
-									Integer idTemplate = Integer.parseInt(paramService.findByCode(23).getParamValue());
+									Integer idTemplate = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 									PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 									PWFRelease releaseEmail = new PWFRelease();
@@ -1989,7 +1990,7 @@ public class ReleaseController extends BaseController {
 						release.setMotive(status.getMotive());
 						release.setOperator(getUserLogin().getFullName());
 
-						if (Boolean.valueOf(paramService.findByCode(1).getParamValue())) {
+						if (Boolean.valueOf(pparamService.findByCode(1).getParamValue())) {
 							if (release.getSystem().getEmailTemplate().iterator().hasNext()) {
 								PEmailTemplate email = release.getSystem().getEmailTemplate().iterator().next();
 								PReleaseEditWithOutObjects releaseEmail = release;
@@ -2023,7 +2024,7 @@ public class ReleaseController extends BaseController {
 
 							// si tiene un nodo y ademas tiene actor se notifica por correo
 							if (node != null && node.getActors().size() > 0) {
-								Integer idTemplate = Integer.parseInt(paramService.findByCode(22).getParamValue());
+								Integer idTemplate = Integer.parseInt(pparamService.findByCode(22).getParamValue());
 								PEmailTemplate emailActor = pemailService.findById(idTemplate);
 								PWFRelease releaseEmail = new PWFRelease();
 								releaseEmail.convertReleaseToWFRelease(releaseComplete);
@@ -2040,7 +2041,7 @@ public class ReleaseController extends BaseController {
 
 							// si tiene un nodo y ademas tiene actor se notifica por correo
 							if (node != null && node.getUsers().size() > 0) {
-								Integer idTemplate = Integer.parseInt(paramService.findByCode(23).getParamValue());
+								Integer idTemplate = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 								PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 								PWFRelease releaseEmail = new PWFRelease();

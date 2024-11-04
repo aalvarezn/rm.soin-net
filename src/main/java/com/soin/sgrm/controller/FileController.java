@@ -66,6 +66,7 @@ import com.soin.sgrm.model.pos.PBaseKnowledgeFile;
 import com.soin.sgrm.model.pos.PDocTemplate;
 import com.soin.sgrm.model.pos.PIncidence;
 import com.soin.sgrm.model.pos.PIncidenceFile;
+import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRFC;
 import com.soin.sgrm.model.pos.PRFCFile;
 import com.soin.sgrm.model.pos.PRFCTrackingShow;
@@ -519,7 +520,7 @@ public class FileController extends BaseController {
 	 **/
 	public String createPath(PReleaseSummaryFile release, String basePath) throws SQLException {
 
-			Project project = projectService.findById(release.getSystem().getProyectId());
+			PProject project = pprojectService.findById(release.getSystem().getProyectId());
 			String path = project.getCode() + "/" + release.getSystem().getName() + "/";
 			if (release.getRequestList().size() != 0) {
 				PRequest request = release.getRequestList().iterator().next();
@@ -569,7 +570,7 @@ public class FileController extends BaseController {
 	 **/
 	public String createPathDownload(PReleaseSummary release, String basePath) throws SQLException {
 
-			Project project = projectService.findById(release.getSystem().getProyectId());
+			PProject project = pprojectService.findById(release.getSystem().getProyectId());
 			String path = project.getCode() + "/" + release.getSystem().getName() + "/";
 			if (release.getRequestList().size() != 0) {
 				PRequest request = release.getRequestList().iterator().next();
