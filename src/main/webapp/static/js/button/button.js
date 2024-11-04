@@ -2,13 +2,27 @@
 var $dtbutton;
 var $mdbutton = $('#buttonModal');
 var $fmbutton = $('#buttonModalForm');
+var $dtbuttons;
+var $mdbuttons = $('#buttonsModal');
+var $fmbuttons = $('#buttonsModalForm');
 
 $(function() {
 	
 	activeItemMenu("managerButtonItem");
+	
+        $("#colorPicker").spectrum({
+            color: "rgb(0, 150, 136)", // Color inicial
+            showInput: true,
+            preferredFormat: "rgb",
+            showPalette: true,
+            palette: [
+                ['rgb(0, 150, 136)', 'rgb(255, 87, 34)', 'rgb(63, 81, 181)'],
+                ['rgb(255, 193, 7)', 'rgb(139, 195, 74)', 'rgb(233, 30, 99)']
+            ]
+        });
 	initDataTable();
 	initbuttonFormValidation();
-	
+	initbuttonsFormValidation();
 	toggleAccountFields();
 	refreshTable();
     // Detectar el cambio en el campo "sType"
@@ -22,7 +36,7 @@ $('#tableFilters #systemId').change(function() {
 });
 
 function refreshTable(){
-	$dtRequests.ajax.reload();
+	$dtbutton.ajax.reload();
 }
 function initDataTable() {
 	$dtbutton = $('#buttonTable')
@@ -47,10 +61,10 @@ function initDataTable() {
 					},
 					"aoColumns" : [
 						{
-							"mDataProp" : 'name'
+							"mDataProp" : 'id'
 						},
 						{
-							"mDataProp" : 'function'
+							"mDataProp" : 'name'
 						},
 						{
 							"mDataProp" : 'description'
@@ -80,7 +94,9 @@ function initDataTable() {
 								options += '<a onclick="showbutton('
 									+ meta.row
 									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
-
+								options += '<a onclick="addbuttons('
+								    + row.id
+								    + ')" title="A\u00F1adir bot\u00F3n"><i class="material-icons gris">add_circle</i></a>';
 								options += '<a onclick="deletebutton('
 									+ meta.row
 									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
@@ -93,7 +109,66 @@ function initDataTable() {
 						ordering : false,
 			});
 }
+function initbuttonsTable(index) {
+	if ($dtbuttons != undefined) {
+		$dtbuttons.destroy();
+	}
+	$dtbuttons = $('#dtButtons')
+	.DataTable(
+			{
+				'columnDefs' : [ {
+					'visible' : false,
+					'targets' : [ 0]
+				} ],
+				lengthMenu : [ [ 10, 25, 50, -1 ],
+					[ '10', '25', '50', 'Mostrar todo' ] ],
+					"iDisplayLength" : 10,
+					"language" : optionLanguaje,
+					"iDisplayStart" : 0,
+					"processing" : true,
+					"serverSide" : true,
+					"sAjaxSource" : getCont() + "management/buttonInfra/listButtons/"+index,
+					"aoColumns" : [
+						{
+							"mDataProp" : 'id'
+						},
+						{
+							"mDataProp" : 'name'
+						},
+						{
+							"mDataProp" : 'function'
+						},
+						
+						{
+					        // Columna para mostrar el input con el color seleccionado
+					        "mDataProp": 'color',
+					        "render": function(data, type, row, meta) {
+					            // Crear un input de tipo text que muestra el color seleccionado como fondo y valor
+					            return '<input type="text" id="colorPickerSelected" value="' + data + '" style="background-color: ' + data + '; width: 100px; color: white; border: none; text-align: center;" readonly />';
+					        }
+					    },
+						{
+							"mDataProp" : 'description'
+						},
+						{
+							render : function(data, type, row, meta) {
+								var options = '<div class="iconLineC">';
 
+								options += '<a onclick="showbutton('
+									+ meta.row
+									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
+								options += '<a onclick="deletebuttonAction('
+									+ meta.row
+									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
+
+								options += ' </div>';
+
+								return options;
+							}
+						} ],
+						ordering : false,
+			});
+}
 function showbutton(index){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
@@ -207,7 +282,50 @@ function savebutton() {
 		}
 	});
 }
-
+function savebuttons() {
+	 var selectedColor = $("#colorPicker").spectrum("get").toRgbString();
+	 console.log(selectedColor);
+	if (!$fmbuttons.valid())
+		return;
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea crear el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "POST",
+				url : getCont() + "management/buttonInfra/saveButtons" ,
+				dataType : "json",
+				contentType: "application/json; charset=utf-8",
+				timeout : 60000,
+				data : JSON.stringify({
+					name : $fmbuttons.find('#sName').val(),
+					function : $fmbuttons.find('#sFunction').val(),
+					buttonId : $fmbuttons.find('#idButton').val(),
+					color : selectedColor,
+					description:$fmbuttons.find('#sDescription').val(),
+				}),
+				success : function(response) {
+					unblockUI();
+					if(response.status==="error"){
+						notifyMs(response.message, response.status)
+					}else{
+						notifyMs(response.message, response.status)
+						$dtbuttons.ajax.reload();
+						
+					}
+					
+				},
+				error : function(x, t, m) {
+					unblockUI();
+				
+				}
+			});
+		}
+	});
+}
 function deletebutton(index) {
 	var obj = $dtbutton.row(index).data();
 	Swal.fire({
@@ -227,6 +345,35 @@ function deletebutton(index) {
 					notifyMs(response.message, response.status)
 					$dtbutton.ajax.reload();
 					$mdbutton.modal('hide');
+				},
+				error : function(x, t, m) {
+					unblockUI();
+					
+				}
+			});
+		}
+	});
+}
+
+function deletebuttonAction(index) {
+	var obj = $dtbuttons.row(index).data();
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea eliminar el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "DELETE",
+				url : getCont() + "management/buttonInfra/deleteButton/"+obj.id ,
+				timeout : 60000,
+				data : {},
+				success : function(response) {
+					unblockUI();
+					notifyMs(response.message, response.status)
+					$dtbuttons.ajax.reload();
+					
 				},
 				error : function(x, t, m) {
 					unblockUI();
@@ -258,11 +405,127 @@ function addbutton(){
 	$('#systemId').prop('disabled', false);
 	$mdbutton.modal('show');
 }
+function addbuttons(index){
+	$fmbuttons.find('#idButton').val(index);
+	
+	initbuttonsTable(index);
+	$('#dtButtons').DataTable().ajax.reload(function() {
+		unblockUI();
+	});
+	
+	$fmbuttons.validate().resetForm();
+	$fmbuttons[0].reset();
+	$mdbuttons.find('#save').show();
+	$mdbuttons.find('#update').hide();
+	$mdbuttons.find('#largeModalLabel').text("Agregar Boton Infra");
+	$('#systemId').prop('disabled', false);
+	$mdbuttons.modal('show');
+}
 
 function closebutton(){
 	$mdbutton.modal('hide');
 }
 
+function closebuttons(){
+	$mdbuttons.modal('hide');
+}
+function initbuttonsFormValidation() {
+	$fmbuttons.validate({
+		rules : {
+			'sFunction' : {
+				required : true,
+				minlength : 1,
+				maxlength : 100,
+			},
+			
+			'sRegion' : {
+				required : true,
+				minlength : 1,
+				maxlength : 50,
+			},
+			'sName' : {
+				required : true,
+				minlength : 1,
+				maxlength : 50,
+			},
+			'sDescription' : {
+				minlength : 1,
+				maxlength : 100,
+			},
+			'systemId':{
+				required:true
+			}
+			,
+	        'sIdAccount': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 255
+	        },
+	        'sAK': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 50
+	        },
+	        'sSK': {
+	            required: function() {
+	                // Requerido solo si el tipo es HUAWEI
+	                return $('#sType').val() === 'HUAWEI';
+	            },
+	            minlength: 1,
+	            maxlength: 50
+	        }
+		},
+		messages : {
+			'sFunction' : {
+				required :  "Ingrese un valor",
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'sName' : {
+				required :  "Ingrese un valor",
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'sDescription' : {
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'systemId':{
+				required :  "Ingrese un valor",
+				 remote: "Este ID ya esta en uso. Por favor, elija otro."
+			},
+			'sRegion': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sIdAccount': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sAK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'sSK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        }
+		},
+		highlight,
+		unhighlight,
+		errorPlacement
+	});
+}
 function initbuttonFormValidation() {
 	$fmbutton.validate({
 		rules : {

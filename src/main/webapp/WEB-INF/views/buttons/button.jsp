@@ -7,6 +7,8 @@
 <%@include file="../plantilla/header.jsp"%>
 <!-- Style Section -->
 <%@include file="../plantilla/styleSection.jsp"%>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css">
+    
 <!-- #END# Style Section -->
 </head>
 <body class="theme-grey">
@@ -29,6 +31,8 @@
 	<%@include file="../plantilla/topbar.jsp"%>
 	<!-- #Top Bar -->
 	<%@include file="../buttons/buttonModal.jsp"%>
+	<!-- #Top Bar -->
+	<%@include file="../buttons/buttonsModal.jsp"%>
 	<section>
 		<!-- Left Sidebar -->
 		<%@include file="../plantilla/leftbar.jsp"%>
@@ -105,7 +109,7 @@
 	<%@include file="../plantilla/scriptSection.jsp"%>
 	<!-- #END# Script Section -->
 	<script src="<c:url value='/static/js/button/button.js'/>"></script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.js"></script>
 
 </body>
 

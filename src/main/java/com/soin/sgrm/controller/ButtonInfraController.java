@@ -30,10 +30,14 @@ import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionRequest;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionResponse;
 import com.huaweicloud.sdk.functiongraph.v2.region.FunctionGraphRegion;
 import com.soin.sgrm.exception.Sentry;
+import com.soin.sgrm.model.RequestRM_P1_R4;
 import com.soin.sgrm.model.pos.PButtonInfra;
+import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
+import com.soin.sgrm.model.pos.PRequestRM_P1_R4;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.response.JsonSheet;
+import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PSystemService;
@@ -57,6 +61,9 @@ public class ButtonInfraController extends BaseController {
 
 	@Autowired
 	PButtonInfraService pbuttonInfraService;
+	
+	@Autowired
+	PButtonInfraFunctionService pbuttonFunctionInfraService;
 	
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
@@ -120,7 +127,7 @@ public class ButtonInfraController extends BaseController {
 		}
 		return null;
 	}
-
+	
 	@RequestMapping(value = "/action/{id}", method = RequestMethod.GET)
 	public @ResponseBody JsonResponse actionButton(@PathVariable Long id, HttpServletRequest request, Locale locale,
 			Model model, HttpSession session) {

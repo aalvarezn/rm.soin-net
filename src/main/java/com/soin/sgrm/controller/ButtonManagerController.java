@@ -20,10 +20,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.soin.sgrm.controller.BaseController;
 import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.pos.PButtonInfra;
+import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PSystemInfo;
 import com.soin.sgrm.response.JsonSheet;
+import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PSystemService;
 import com.soin.sgrm.utils.JsonResponse;
@@ -40,6 +42,8 @@ public class ButtonManagerController extends BaseController {
 	@Autowired
 	PSystemService psystemService;
 
+	@Autowired
+	PButtonInfraFunctionService pbuttonFunctionInfraService;
 	private final Environment environment;
 
 	@Autowired
@@ -98,6 +102,21 @@ public class ButtonManagerController extends BaseController {
 
 		return null;
 	}
+	@RequestMapping(value = { "/listButtons/{id}" }, method = RequestMethod.GET)
+	public @ResponseBody JsonSheet<?> listButtons(@PathVariable Long id, Locale locale, Model model) {
+
+		try {
+				JsonSheet<PButtonInfraFunction> listButtons = new JsonSheet<>();
+				listButtons.setData(pbuttonFunctionInfraService.listButtons(id));
+				return listButtons;
+		} catch (Exception e) {
+			Sentry.capture(e, "listButtons");
+
+			e.printStackTrace();
+		}
+
+		return null;
+	}
 
 	@RequestMapping(path = "", method = RequestMethod.POST)
 	public @ResponseBody JsonResponse save(HttpServletRequest request, @RequestBody PButtonInfra pbuttonInfra) {
@@ -115,6 +134,44 @@ public class ButtonManagerController extends BaseController {
 			Sentry.capture(e, "pbuttonInfra");
 			res.setStatus("error");
 			res.setMessage("Error al agregar boton!");
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return res;
+	}
+	
+	@RequestMapping(path = "saveButtons", method = RequestMethod.POST)
+	public @ResponseBody JsonResponse saveButtons(HttpServletRequest request, @RequestBody PButtonInfraFunction pButtonInfraFunction) {
+		JsonResponse res = new JsonResponse();
+		try {
+			res.setStatus("success");
+			
+				PButtonInfra button=pButtonInfraService.findById(pButtonInfraFunction.getButtonId());
+				pButtonInfraFunction.setButton(button);
+				pbuttonFunctionInfraService.save(pButtonInfraFunction);
+				res.setMessage("Se agrego correctamente el boton!");
+			
+		
+		} catch (Exception e) {
+			Sentry.capture(e, "pbuttonInfra");
+			res.setStatus("error");
+			res.setMessage("Error al agregar boton!");
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return res;
+	}
+	
+	@RequestMapping(value = "deleteButton/{id}", method = RequestMethod.DELETE)
+	public @ResponseBody JsonResponse deleteButton(@PathVariable Long id, Model model) {
+		JsonResponse res = new JsonResponse();
+		try {
+			res.setStatus("success");
+			pbuttonFunctionInfraService.delete(id);
+
+			res.setMessage("Boton eliminado!");
+		} catch (Exception e) {
+			Sentry.capture(e, "pbuttonInfra");
+			res.setStatus("error");
+			res.setMessage("Error al eliminar el boton!");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;
