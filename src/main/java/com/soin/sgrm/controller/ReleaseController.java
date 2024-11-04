@@ -400,7 +400,7 @@ public class ReleaseController extends BaseController {
 			} else if (profileActive().equals("postgres")) {
 				JsonSheet<?> releases = new JsonSheet<>();		
 				String dateRange2 = request.getParameter("dateRange");
-				releases= preleaseService.listByTeams(name, sEcho, iDisplayStart, iDisplayLength, sSearch,systemService.myTeams(name), dateRange2,
+				releases= preleaseService.listByTeams(name, sEcho, iDisplayStart, iDisplayLength, sSearch,psystemService.myTeams(name), dateRange2,
 						systemId, statusId);
 				return releases;
 				
