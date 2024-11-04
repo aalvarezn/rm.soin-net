@@ -63,6 +63,7 @@ import com.soin.sgrm.model.pos.PDocTemplate;
 import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PModifiedComponent;
 import com.soin.sgrm.model.pos.PModule;
+import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRelease;
 import com.soin.sgrm.model.pos.PReleaseEdit;
 import com.soin.sgrm.model.pos.PReleaseEditWithOutObjects;
@@ -2663,7 +2664,7 @@ public class ReleaseController extends BaseController {
 	 **/
 	public String createPathPRelease(Integer idRelease) throws SQLException {
 			PReleaseSummary release=preleaseService.findById(idRelease);
-			Project project = projectService.findById(release.getSystem().getProyectId());
+			PProject project = pprojectService.findById(release.getSystem().getProyectId());
 			String basePath = environment.getProperty("fileStore.path");
 			String path = project.getCode() + "/" + release.getSystem().getName() + "/";
 			if (release.getRequestList().size() != 0) {
