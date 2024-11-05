@@ -1334,7 +1334,7 @@ public class WorkFlowManagerController extends BaseController {
 
 				// si tiene un nodo y ademas tiene actor se notifica por correo
 				if (node != null && node.getActors().size() > 0) {
-					Integer idTemplate = Integer.parseInt(paramService.findByCode(27).getParamValue());
+					Integer idTemplate = Integer.parseInt(pparamService.findByCode(27).getParamValue());
 					PEmailTemplate emailActor = pemailService.findById(idTemplate);
 					PWFRFC rfcEmail = rfc;
 					Thread newThread = new Thread(() -> {

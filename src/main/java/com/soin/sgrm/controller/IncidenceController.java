@@ -955,7 +955,7 @@ public class IncidenceController extends BaseController {
 				incidence.setExitOptimalDate(timestamp);
 				
 				}
-				if (Boolean.valueOf(parameterService.getParameterByCode(1).getParamValue())) {
+				if (Boolean.valueOf(pparameterService.getParameterByCode(1).getParamValue())) {
 					if (incidence.getTypeIncidence().getEmailTemplate() != null) {
 						PEmailTemplate email = incidence.getTypeIncidence().getEmailTemplate();
 						PIncidence incidenceEmail = incidence;
