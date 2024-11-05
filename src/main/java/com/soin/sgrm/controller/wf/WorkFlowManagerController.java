@@ -224,7 +224,7 @@ public class WorkFlowManagerController extends BaseController {
 				model.addAttribute("errors", errorReleaseService.findAll());
 				loadCountsRelease(request, systemIds, getUserLogin().getId());
 			} else if (profileActive().equals("postgres")) {
-				Object[] systemIds = systemService.myTeams(name);
+				Object[] systemIds = psystemService.myTeams(name);
 				model.addAttribute("system", new PSystemUser());
 				model.addAttribute("systems", psystemService.listSystemUserByIds(systemIds));
 				model.addAttribute("status", new PStatus());

@@ -505,7 +505,7 @@ public class WorkFlowManagementController extends BaseController {
 
 					// Si esta marcado para enviar correo
 					if (node.getSendEmail()) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(21).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(21).getParamValue());
 						PEmailTemplate email = pemailService.findById(idTemplate);
 						PWFRelease releaseEmail = release;
 						final String[] motiveNow = new String[1];
