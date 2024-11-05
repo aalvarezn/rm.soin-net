@@ -194,6 +194,8 @@ public class ReleaseController extends BaseController {
 	@Autowired
 	private ParameterService paramService;
 	@Autowired
+	private PTypeDetailService ptypeDetail;
+	@Autowired
 	private NodeService nodeService;
 	@Autowired
 	ReleaseObjectService releaseObjectService;
@@ -836,7 +838,7 @@ public class ReleaseController extends BaseController {
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
 
 				if (release.getSystem().getImportObjects()) {
-					model.addAttribute("typeDetailList", typeDetail.list());
+					model.addAttribute("typeDetailList", ptypeDetail.list());
 				}
 
 				List<PRelease_Objects> listObjects = preleaseObjectService.listObjectsSql(idRelease);
