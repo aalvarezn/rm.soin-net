@@ -977,7 +977,7 @@ public class IncidenceController extends BaseController {
 
 					// si tiene un nodo y ademas tiene actor se notifica por correo
 					if (node != null && node.getActors().size() > 0) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(25).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(25).getParamValue());
 						PEmailTemplate emailActor = pemailService.findById(idTemplate);
 						PWFIncidence incidenceEmail = new PWFIncidence();
 						incidenceEmail.convertReleaseToWFIncidence(incidence);
@@ -994,7 +994,7 @@ public class IncidenceController extends BaseController {
 
 					// si tiene un nodo y ademas tiene actor se notifica por correo
 					if (node != null && node.getUsers().size() > 0) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(26).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(26).getParamValue());
 
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						PWFIncidence incidenceEmail = new PWFIncidence();

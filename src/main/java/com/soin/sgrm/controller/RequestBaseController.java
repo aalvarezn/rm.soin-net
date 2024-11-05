@@ -1578,7 +1578,7 @@ public class RequestBaseController extends BaseController {
 
 				requestBase.setOperator(getUserLogin().getFullName());
 				PTypePetition typePettion = requestBase.getTypePetition();
-				if (Boolean.valueOf(parameterService.getParameterByCode(1).getParamValue())) {
+				if (Boolean.valueOf(pparameterService.getParameterByCode(1).getParamValue())) {
 					if (typePettion.getEmailTemplate() != null) {
 						PEmailTemplate email = typePettion.getEmailTemplate();
 						PRequestBaseR1 requestEmail = requestBase;

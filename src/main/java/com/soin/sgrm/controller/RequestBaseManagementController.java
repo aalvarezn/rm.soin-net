@@ -545,7 +545,7 @@ public class RequestBaseManagementController extends BaseController {
 				if (sendEmail) {
 
 					if (!errorVer) {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(30).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						String statusName = status.getName();
 						PEmailTemplate email = new PEmailTemplate();
@@ -571,7 +571,7 @@ public class RequestBaseManagementController extends BaseController {
 						});
 						newThread.start();
 					} else {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(31).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(31).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						String statusName = status.getName();
 						String typeError = error.getName();
