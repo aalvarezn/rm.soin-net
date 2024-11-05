@@ -14,6 +14,7 @@
 					<div class="row clearfix">
 						<input type="hidden" name="${_csrf.parameterName}"
 							value="${_csrf.token}" /> <input type="hidden" id="idButton" value="" />
+							<input type="hidden" id="sId" value="" />
 					</div>
 					<div class="row clearfix">
 						<div class="row m-t-20">

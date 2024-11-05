@@ -154,7 +154,7 @@ function initbuttonsTable(index) {
 							render : function(data, type, row, meta) {
 								var options = '<div class="iconLineC">';
 
-								options += '<a onclick="showbutton('
+								options += '<a onclick="showbuttons('
 									+ meta.row
 									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
 								options += '<a onclick="deletebuttonAction('
@@ -169,6 +169,25 @@ function initbuttonsTable(index) {
 						ordering : false,
 			});
 }
+
+function showbuttons(index){
+	var idButton=$fmbuttons.find('#idButton').val();
+	
+	$fmbuttons.validate().resetForm();
+	$fmbuttons[0].reset();
+	var obj = $dtbuttons.row(index).data();
+	console.log(obj);
+	$fmbuttons.find('#sId').val(obj.id);
+	$fmbuttons.find('#sName').val(obj.name);
+	$fmbuttons.find('#sFunction').val(obj.function);
+	$fmbuttons.find('#idButton').val(idButton);
+	$mdbuttons.find('#largeModalLabel').text("Editar Boton Infra");
+	$fmbuttons.find('#sDescription').val(obj.description);
+	$mdbuttons.find('#update').show();
+	$mdbuttons.find('#save').hide();
+	
+}
+
 function showbutton(index){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
@@ -189,6 +208,52 @@ function showbutton(index){
 	$mdbutton.find('#update').show();
 	$mdbutton.find('#save').hide();
 	$mdbutton.modal('show');
+}
+function updatebuttons() {
+	var selectedColor = $("#colorPicker").spectrum("get").toRgbString();
+	
+	if (!$fmbutton.valid())
+		return;
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea actualizar el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "PUT",
+				url : getCont() + "management/buttonInfra/updateButtons" ,
+				dataType : "json",
+				contentType: "application/json; charset=utf-8",
+				timeout : 60000,
+				data : JSON.stringify({
+					id : $fmbuttons.find('#sId').val(),
+					name : $fmbuttons.find('#sName').val(),
+					buttonId :$fmbuttons.find('#idButton').val(),
+					function : $fmbuttons.find('#sFunction').val(),
+					description:$fmbuttons.find('#sDescription').val(),
+					color:selectedColor,
+				}),
+				success : function(response) {
+					unblockUI();
+					notifyMs(response.message, response.status)
+					$dtbuttons.ajax.reload();
+					$mdbuttons.find('#largeModalLabel').text("Agregar Boton Infra");
+					var idButton=$fmbuttons.find('#idButton').val();
+					$fmbuttons.validate().resetForm();
+					$fmbuttons[0].reset();
+					$fmbuttons.find('#idButton').val(idButton);
+					$mdbuttons.find('#save').show();
+					$mdbuttons.find('#update').hide();
+				},
+				error : function(x, t, m) {
+					unblockUI();
+					
+				}
+			});
+		}
+	});
 }
 
 function updatebutton() {
@@ -284,7 +349,6 @@ function savebutton() {
 }
 function savebuttons() {
 	 var selectedColor = $("#colorPicker").spectrum("get").toRgbString();
-	 console.log(selectedColor);
 	if (!$fmbuttons.valid())
 		return;
 	Swal.fire({
@@ -314,6 +378,10 @@ function savebuttons() {
 					}else{
 						notifyMs(response.message, response.status)
 						$dtbuttons.ajax.reload();
+						var idButton= $fmbuttons.find('#idButton').val();
+						$fmbuttons.validate().resetForm();
+						$fmbuttons[0].reset();
+						var obj = $dtbuttons.row(index).data();
 						
 					}
 					

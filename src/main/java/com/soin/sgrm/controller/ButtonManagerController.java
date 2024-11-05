@@ -159,7 +159,23 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
-	
+	@RequestMapping(value = "/updateButtons", method = RequestMethod.PUT)
+	public @ResponseBody JsonResponse update(HttpServletRequest request,@RequestBody PButtonInfraFunction uptpbuttonInfra) {
+		JsonResponse res = new JsonResponse();
+		try {
+			res.setStatus("success");
+			PButtonInfra button=pButtonInfraService.findById(uptpbuttonInfra.getButtonId());
+			uptpbuttonInfra.setButton(button);
+			pbuttonFunctionInfraService.update(uptpbuttonInfra);
+			res.setMessage("Se modifico correctamente el boton!");
+		} catch (Exception e) {
+			Sentry.capture(e, "pbuttonInfraFunction");
+			res.setStatus("error");
+			res.setMessage("Error al modificar boton!");
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return res;
+	}
 	@RequestMapping(value = "deleteButton/{id}", method = RequestMethod.DELETE)
 	public @ResponseBody JsonResponse deleteButton(@PathVariable Long id, Model model) {
 		JsonResponse res = new JsonResponse();
@@ -176,6 +192,7 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
+	
 
 	@RequestMapping(value = "/", method = RequestMethod.PUT)
 	public @ResponseBody JsonResponse update(HttpServletRequest request,@RequestBody PButtonInfra uptpbuttonInfra) {
