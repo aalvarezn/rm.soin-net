@@ -1489,7 +1489,7 @@ public class RFCController extends BaseController {
 		}
 		
 		if(rfc.getIsRequest()==1) {
-			TypeChange typeChange=typeChangeService.findById(rfc.getTypeChangeId());
+			PTypeChange typeChange=ptypeChangeService.findById(rfc.getTypeChangeId());
 			if(!typeChange.getName().equals("Emergencia")) {
 			if(!rfc.getRequestDateBegin().trim().equals("")) {
 				Timestamp requestDate=CommonUtils.getSystemTimestamp();
