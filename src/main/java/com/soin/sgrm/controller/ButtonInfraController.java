@@ -61,10 +61,10 @@ public class ButtonInfraController extends BaseController {
 
 	@Autowired
 	PButtonInfraService pbuttonInfraService;
-	
+
 	@Autowired
 	PButtonInfraFunctionService pbuttonFunctionInfraService;
-	
+
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
 
@@ -127,96 +127,93 @@ public class ButtonInfraController extends BaseController {
 		}
 		return null;
 	}
-	
+
 	@RequestMapping(value = "/action/{id}", method = RequestMethod.GET)
 	public @ResponseBody JsonResponse actionButton(@PathVariable Long id, HttpServletRequest request, Locale locale,
 			Model model, HttpSession session) {
 		JsonResponse res = new JsonResponse();
 		try {
-	
-			PButtonInfra button=pbuttonInfraService.findById(id);
-			PButtonInfraLog logButtonAction =new PButtonInfraLog();
+
+			PButtonInfraFunction buttonAction = pbuttonFunctionInfraService.findById(id);
+			PButtonInfra button=buttonAction.getButton();
+			PButtonInfraLog logButtonAction = new PButtonInfraLog();
+			logButtonAction.setButtonAction(buttonAction);
 			logButtonAction.setUserName(getUserLogin().getFullName());
-			logButtonAction.setName(button.getName());
+			logButtonAction.setName(buttonAction.getName());
 			logButtonAction.setPbutton(button);
 			logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 			String id_cuenta = button.getIdAccount();
-			String function = button.getFunction();
+			String function = buttonAction.getFunction();
 			String region = button.getRegion();
 			String ak = button.getAccessKey();
 			String sk = button.getSecretKey();
-			
-			if(button.getType().equals("HUAWEI")) {
+
+			if (button.getType().equals("HUAWEI")) {
 				// Invocacion si es Huaweii
-					
-				
+
 				ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
 				FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
 						.withRegion(FunctionGraphRegion.valueOf(region)).build();
 				InvokeFunctionRequest request2 = new InvokeFunctionRequest();
 				Map<String, Object> listbodyInvokeFunctionRequestBody = new HashMap<>();
-			
+
 				request2.withBody(listbodyInvokeFunctionRequestBody);
-				request2.withFunctionUrn("urn:fss:"+region+":"+id_cuenta+":function:"+function);
+				request2.withFunctionUrn("urn:fss:" + region + ":" + id_cuenta + ":function:" + function);
 				request2.withXCffLogType("tail");
 				request2.withXCFFRequestVersion("v1");
 
 				InvokeFunctionResponse response = client.invokeFunction(request2);
 				ObjectMapper mapper = new ObjectMapper();
 				JsonNode jsonNode = mapper.readTree(response.getResult());
-		        int statusCode = jsonNode.get("statusCode").asInt();
-		        String body = jsonNode.get("body").asText();
-		        if(statusCode==200) {
-		        	pbuttonInfralogService.save(logButtonAction);
-		        }
+				int statusCode = jsonNode.get("statusCode").asInt();
+				String body = jsonNode.get("body").asText();
+				logButtonAction.setMessage(body); 
+				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
-			}else {
-				//Creacion aws
-		        // Convertir el mapa en un String JSON
-				 Map<String, String> payloadMap = new HashMap<>();
-				 if(button.getName().equals("PRUEBA AWS")) {
-						payloadMap.put("user", getUserLogin().getFullName());
-				 }else {
-					 	payloadMap.put("user_name", getUserLogin().getFullName());
-				        payloadMap.put("action_id", button.getFunction()); 
-				 }
-			        
-		        ObjectMapper objectMapper = new ObjectMapper();
-		        String payload = objectMapper.writeValueAsString(payloadMap);
+			} else {
+				// Creacion aws
+				// Convertir el mapa en un String JSON
+				Map<String, String> payloadMap = new HashMap<>();
+				if (button.getName().equals("PRUEBA AWS")) {
+					payloadMap.put("user", getUserLogin().getFullName());
+				} else {
+					payloadMap.put("user_name", getUserLogin().getFullName());
+					payloadMap.put("action_id", buttonAction.getFunction());
+				}
 
-		        // Convertir el String a SdkBytes
-		        SdkBytes payloadBytes = SdkBytes.fromString(payload, StandardCharsets.UTF_8);
-				 AwsBasicCredentials awsCreds = AwsBasicCredentials.create("AKIAQGEPW2VULPXV7Q7A", "1dogiHAmKP8Y35yYQl/OdUQb5dqxo95vRTwkflej");
-				 LambdaClient lambdaClient;
-			        // Crear el cliente Lambda con las credenciales y región
-			        lambdaClient = LambdaClient.builder()
-			            .credentialsProvider(StaticCredentialsProvider.create(awsCreds))
-			            .region(Region.of(region))  // Especificar la región si es necesario
-			            .build();
-			        InvokeRequest invokeRequest = InvokeRequest.builder()
-			                .functionName("bot-Genius-Ops")
-			                .payload(payloadBytes)
-			                .invocationType("RequestResponse") // Similar a InvocationType en Python
-			                .build();
+				ObjectMapper objectMapper = new ObjectMapper();
+				String payload = objectMapper.writeValueAsString(payloadMap);
 
-			        // Invocar la función Lambda
-			        InvokeResponse invokeResponse = lambdaClient.invoke(invokeRequest);
+				// Convertir el String a SdkBytes
+				SdkBytes payloadBytes = SdkBytes.fromString(payload, StandardCharsets.UTF_8);
+				AwsBasicCredentials awsCreds = AwsBasicCredentials.create("AKIAQGEPW2VULPXV7Q7A",
+						"1dogiHAmKP8Y35yYQl/OdUQb5dqxo95vRTwkflej");
+				LambdaClient lambdaClient;
+				// Crear el cliente Lambda con las credenciales y región
+				lambdaClient = LambdaClient.builder().credentialsProvider(StaticCredentialsProvider.create(awsCreds))
+						.region(Region.of(region)) // Especificar la región si es necesario
+						.build();
+				InvokeRequest invokeRequest = InvokeRequest.builder().functionName("bot-Genius-Ops")
+						.payload(payloadBytes).invocationType("RequestResponse") // Similar a InvocationType en Python
+						.build();
 
-			        // Obtener la respuesta en formato String
-			        String responsePayload = invokeResponse.payload().asUtf8String();
-			        ObjectMapper mapper = new ObjectMapper();
-					JsonNode jsonNode = mapper.readTree(responsePayload);
-			        int statusCode = jsonNode.get("statusCode").asInt();
-			        String body = jsonNode.get("body").asText();
-			        if(statusCode==200) {
-			        	pbuttonInfralogService.save(logButtonAction);
-			        }
+				// Invocar la función Lambda
+				InvokeResponse invokeResponse = lambdaClient.invoke(invokeRequest);
+
+				// Obtener la respuesta en formato String
+				String responsePayload = invokeResponse.payload().asUtf8String();
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode jsonNode = mapper.readTree(responsePayload);
+				int statusCode = jsonNode.get("statusCode").asInt();
+				String body = jsonNode.get("body").asText();
+				logButtonAction.setMessage(body); 
+				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
 			}
-			
+
 			return res;
 
 		} catch (Exception e) {
@@ -228,4 +225,19 @@ public class ButtonInfraController extends BaseController {
 		return res;
 	}
 
+	@RequestMapping(value = { "/listButtons/{id}" }, method = RequestMethod.GET)
+	public @ResponseBody JsonSheet<?> listButtons(@PathVariable Long id, Locale locale, Model model) {
+
+		try {
+			JsonSheet<PButtonInfraFunction> listButtons = new JsonSheet<>();
+			listButtons.setData(pbuttonFunctionInfraService.listButtons(id));
+			return listButtons;
+		} catch (Exception e) {
+			Sentry.capture(e, "listButtons");
+
+			e.printStackTrace();
+		}
+
+		return null;
+	}
 }

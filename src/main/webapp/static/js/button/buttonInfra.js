@@ -1,25 +1,27 @@
-var $dtRequests;
-
+var $dtButtonInfra;
+var $dtbutton;
+var $mdbuttonsInfra = $('#buttonsInfraModal');
+var $fmbuttonsInfra = $('#buttonsInfraModalForm');
 var $formChangeStatus = $('#changeStatusForm');
 var $formChangeUser = $('#changeUserForm');
 var $trackingRequestForm = $('#trackingRequestForm');
 var switchStatus=false;
 $(document).ready(function() {
 	// initImpactFormValidation
-	activeItemMenu("managerRequestItem");
-	initRFCTable();
+	activeItemMenu("buttonInfraItem");
+	initButtonTable();
 });
 
 $('#tableFilters #systemId').change(function() {
-	$dtRequests.ajax.reload();
+	$dtButtonInfra.ajax.reload();
 });
 
 function refreshTable(){
-	$dtRequests.ajax.reload();
+	$dtButtonInfra.ajax.reload();
 }
 
-function initRFCTable() {
-	$dtRequests = $('#dtButtonInfra').DataTable(
+function initButtonTable() {
+	$dtButtonInfra = $('#dtButtonInfra').DataTable(
 			{
 				
 				'columnDefs' : [ {
@@ -59,8 +61,8 @@ function initRFCTable() {
 					 , {
 						"mRender" : function(data, type, row, meta) {
 							var options = '<div class="iconLine">';
-							options += '<button title="Accionar bot\u00F3n" type="button" class="btn btn-primary setIcon" onclick="actionButton('+row.id+')">';
-							options += '<span><i class="material-icons m-t--2" style="font-size: 25px;">offline_pin</i></span>Accionar';
+							options += '<button title="Accionar bot\u00F3n" type="button" class="btn btn-primary setIcon" onclick="openButtonAction('+row.id+')">';
+							options += '<span><i class="material-icons m-t--2" style="font-size: 25px;">offline_pin</i></span>Botones';
 							options += '</button>';
 							options += '</div>';
 
@@ -71,7 +73,46 @@ function initRFCTable() {
 					ordering : false,
 			});
 }
+function openButtonAction(index){
+	 
+	  
+	    $.ajax({
+	      url: getCont() + "buttonInfra/listButtons/"+index, // Reemplaza con la URL de tu API
+	      method: 'GET',
+	      success: function(response) {
+	        // Limpia el contenedor de botones antes de agregar nuevos
+	        $('#dynamicButtonsContainer').empty();
+	        console.log(response.data);
+	        var data=response.data;
+	        console.log(data.length);
+	        // Iterar sobre la respuesta y crear botones dinámicamente
+	        if(data.length===0){
+	        	swal("Error!", "Se necesita asignar botones para poder ver este apartado", "warning")
+	        }
+	        data.forEach(function(button) {
+	        	 var buttonHtml = `
+	                 <button id="${button.id}" 
+	                        class="btn  setIcon"
+	                         style="background-color: ${button.color}; border: 1px solid black; color: white; margin: 5px;" 
+	                         onclick="actionButton('${button.id}')">
+	                   ${button.name}
+	                 </button>`;
+	          $('#dynamicButtonsContainer').append(buttonHtml);
+	          // Mostrar el modal
+		        $mdbuttonsInfra.modal('show');
+	        });
 
+	      
+	      },
+	      error: function() {
+	        alert('Error al cargar los botones.');
+	      }
+	    });
+	  
+}
+function closebuttons(){
+	$mdbuttonsInfra.modal('hide');
+}
 function confirmAction(element) {
 	// $('#deleteReleaseModal').modal('show');
 	Swal.fire({
@@ -92,6 +133,7 @@ function confirmAction(element) {
 }
 
 function actionButton(element) {
+	event.preventDefault();
 	blockUI();
 	var cont = getCont();
 	$.ajax({
@@ -101,9 +143,9 @@ function actionButton(element) {
 		success : function(response) {
 			switch (response.status) {
 			case 'success':
-				swal("Correcto!", "La accion se ha sido realizado exitosamente.",
-						"success", 2000);
-				console.log(response.data);
+				swal("Respuesta del servidor!",response.data,
+						"success", 4000);
+				
 						
 				break;
 			case 'fail':

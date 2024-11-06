@@ -27,14 +27,23 @@ public class PButtonInfraLog implements Serializable{
 	private Long id;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "\"ID_ACCIONBOTON\"", nullable = true)
+	@JoinColumn(name = "\"ID_BOTONINFRA\"", nullable = true)
 	private PButtonInfra pbutton;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "\"ID_ACCION\"", nullable = true)
+	private PButtonInfraFunction buttonAction;
+
 
 	@Column(name = "NOMBRE")
 	private String name;
 
 	@Column(name = "USUARIO")
 	private String userName;
+	
+	@Column(name = "MENSAJE")
+	private String message;
+	
 	
 	@DateTimeFormat(pattern = "dd-MM-yyyy")
 	@Column(name = "ACTUALIZACION")
@@ -80,9 +89,22 @@ public class PButtonInfraLog implements Serializable{
 	public void setUpdateDate(Timestamp updateDate) {
 		this.updateDate = updateDate;
 	}
-	
 
-	
-	
+	public PButtonInfraFunction getButtonAction() {
+		return buttonAction;
+	}
+
+	public void setButtonAction(PButtonInfraFunction buttonAction) {
+		this.buttonAction = buttonAction;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
 	
 }

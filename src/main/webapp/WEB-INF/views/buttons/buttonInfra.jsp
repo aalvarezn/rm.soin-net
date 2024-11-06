@@ -86,7 +86,7 @@
 	<!-- Top Bar -->
 	<%@include file="../plantilla/topbar.jsp"%>
 	<!-- #Top Bar -->
-
+	<%@include file="../buttons/buttonsInfraModal.jsp"%>
 	<section>
 		<!-- Left Sidebar -->
 		<%@include file="../plantilla/leftbar.jsp"%>
@@ -110,6 +110,14 @@
 
 			<!-- tableFilters -->
 			<div id="tableFilters" class="row clearfix m-t-20">
+			<div class="row clearfix">
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+						<div class="" style="padding-top: -5pc;">
+							<h2 class="title-Adm m-t-0">Botones Infraestructura</h2>
+						</div>
+						<hr>
+					</div>
+				</div>
 				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
 					<label>Sistemas</label>
 					<div class="form-group m-b-0">
@@ -141,7 +149,7 @@
 									<thead>
 										<tr>
 											<th></th>
-											<th>Nombre boton</th>
+											<th>Nombre</th>
 											<th>Descripcion</th>
 											<th>Sistema</th>
 											<th class="actCol" style="text-align: center;">Accion</th>

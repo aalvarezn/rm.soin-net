@@ -31,9 +31,7 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "NOMBRE")
 	private String name;
 	
-	@Column(name = "FUNCION")
-	private String function;
-	
+
 	@Column(name = "TIPO")
 	private String type;
 
@@ -79,15 +77,7 @@ public class PButtonInfra implements Serializable{
 	public void setName(String name) {
 		this.name = name;
 	}
-
-	public String getFunction() {
-		return function;
-	}
-
-	public void setFunction(String function) {
-		this.function = function;
-	}
-
+	
 	public String getDescription() {
 		return description;
 	}

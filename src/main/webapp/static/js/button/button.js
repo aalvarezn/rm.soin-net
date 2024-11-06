@@ -11,7 +11,7 @@ $(function() {
 	activeItemMenu("managerButtonItem");
 	
         $("#colorPicker").spectrum({
-            color: "rgb(0, 150, 136)", // Color inicial
+            color: "rgbrgb(0, 181, 212)", // Color inicial
             showInput: true,
             preferredFormat: "rgb",
             showPalette: true,
@@ -194,7 +194,6 @@ function showbutton(index){
 	var obj = $dtbutton.row(index).data();
 	$fmbutton.find('#sId').val(obj.id);
 	$fmbutton.find('#sName').val(obj.name);
-	$fmbutton.find('#sFunction').val(obj.function);
 	$fmbutton.find('#sIdAccount').val(obj.idAccount);
 	$fmbutton.find('#sRegion').val(obj.region);
 	$fmbutton.find('#sAK').val(obj.accessKey);
@@ -275,7 +274,6 @@ function updatebutton() {
 				data : JSON.stringify({
 					id : $fmbutton.find('#sId').val(),
 					name : $fmbutton.find('#sName').val(),
-					function : $fmbutton.find('#sFunction').val(),
 					idAccount : $fmbutton.find('#sIdAccount').val(),
 					region : $fmbutton.find('#sRegion').val(),
 					type : $fmbutton.find('#sType').val(),
@@ -319,7 +317,6 @@ function savebutton() {
 				timeout : 60000,
 				data : JSON.stringify({
 					name : $fmbutton.find('#sName').val(),
-					function : $fmbutton.find('#sFunction').val(),
 					idAccount : $fmbutton.find('#sIdAccount').val(),
 					region : $fmbutton.find('#sRegion').val(),
 					type : $fmbutton.find('#sType').val(),
@@ -381,7 +378,7 @@ function savebuttons() {
 						var idButton= $fmbuttons.find('#idButton').val();
 						$fmbuttons.validate().resetForm();
 						$fmbuttons[0].reset();
-						var obj = $dtbuttons.row(index).data();
+					
 						
 					}
 					
@@ -597,12 +594,6 @@ function initbuttonsFormValidation() {
 function initbuttonFormValidation() {
 	$fmbutton.validate({
 		rules : {
-			'sFunction' : {
-				required : true,
-				minlength : 1,
-				maxlength : 100,
-			},
-			
 			'sRegion' : {
 				required : true,
 				minlength : 1,
@@ -647,11 +638,7 @@ function initbuttonFormValidation() {
 	        }
 		},
 		messages : {
-			'sFunction' : {
-				required :  "Ingrese un valor",
-				minlength : "Ingrese un valor",
-				maxlength : "No puede poseer mas de {0} caracteres"
-			},
+	
 			'sName' : {
 				required :  "Ingrese un valor",
 				minlength : "Ingrese un valor",

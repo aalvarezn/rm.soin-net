@@ -7,8 +7,9 @@
 <%@include file="../plantilla/header.jsp"%>
 <!-- Style Section -->
 <%@include file="../plantilla/styleSection.jsp"%>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css">
-    
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css">
+
 <!-- #END# Style Section -->
 </head>
 <body class="theme-grey">
@@ -79,8 +80,8 @@
 							id="buttonTable" style="width: 100%;">
 							<thead>
 								<tr>
+									<th></th>
 									<th>Nombre</th>
-									<th>Funcion</th>
 									<th>Descripción</th>
 									<th>Tipo</th>
 									<th>ID_Cuenta</th>
@@ -109,7 +110,8 @@
 	<%@include file="../plantilla/scriptSection.jsp"%>
 	<!-- #END# Script Section -->
 	<script src="<c:url value='/static/js/button/button.js'/>"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.js"></script>
+	<script
+		src="https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.js"></script>
 
 </body>
 
