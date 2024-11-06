@@ -323,9 +323,9 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			}
 		}
 
-		Request request = new Request();
+		PRequest request = new PRequest();
 		if (tpo != "") {
-			request = requestService.findByNameCode(tpo);
+			request = prequestService.findByNameCode(tpo);
 		}
 
 		/* ------ body ------ */
@@ -500,9 +500,9 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			}
 		}
 
-		Request request = new Request();
+		PRequest request = new PRequest();
 		if (tpo != "") {
-			request = requestService.findByNameCode(tpo);
+			request = prequestService.findByNameCode(tpo);
 		}
 
 		/* ------ body ------ */

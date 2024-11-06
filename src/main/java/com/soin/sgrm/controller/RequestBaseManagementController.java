@@ -198,7 +198,7 @@ public class RequestBaseManagementController extends BaseController {
 			if (profileActive().equals("oracle")) {
 				List<System> systems = systemService.list();
 				List<StatusRequest> statuses = statusService.findAll();
-				List<TypePetition> typePetitions = typePetitionService.findAll();
+				List<TypePetition> typePetitions = typePetitionService.listTypePetition();
 				List<Errors_Requests> errors = errorService.findAll();
 				model.addAttribute("statuses", statuses);
 				model.addAttribute("typePetitions", typePetitions);
@@ -207,7 +207,7 @@ public class RequestBaseManagementController extends BaseController {
 			} else if (profileActive().equals("postgres")) {
 				List<PSystem> systems = psystemService.list();
 				List<PStatusRequest> statuses = pstatusService.findAll();
-				List<PTypePetition> typePetitions = ptypePetitionService.findAll();
+				List<PTypePetition> typePetitions = ptypePetitionService.listTypePetition();
 				List<PErrors_Requests> errors = perrorService.findAll();
 				model.addAttribute("statuses", statuses);
 				model.addAttribute("typePetitions", typePetitions);
@@ -545,7 +545,7 @@ public class RequestBaseManagementController extends BaseController {
 				if (sendEmail) {
 
 					if (!errorVer) {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(30).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						String statusName = status.getName();
 						PEmailTemplate email = new PEmailTemplate();
@@ -571,7 +571,7 @@ public class RequestBaseManagementController extends BaseController {
 						});
 						newThread.start();
 					} else {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(31).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(31).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						String statusName = status.getName();
 						String typeError = error.getName();

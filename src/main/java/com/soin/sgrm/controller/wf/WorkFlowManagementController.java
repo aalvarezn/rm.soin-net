@@ -505,7 +505,7 @@ public class WorkFlowManagementController extends BaseController {
 
 					// Si esta marcado para enviar correo
 					if (node.getSendEmail()) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(21).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(21).getParamValue());
 						PEmailTemplate email = pemailService.findById(idTemplate);
 						PWFRelease releaseEmail = release;
 						final String[] motiveNow = new String[1];
@@ -528,7 +528,7 @@ public class WorkFlowManagementController extends BaseController {
 
 					// Si esta marcado para enviar correo
 					if (node.getUsers().size() > 0) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(23).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 
@@ -558,7 +558,7 @@ public class WorkFlowManagementController extends BaseController {
 					release.setStatus(node.getStatus());
 					// Si esta marcado para enviar correo
 					if (node.getSendEmail()) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(21).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(21).getParamValue());
 						PEmailTemplate email = pemailService.findById(idTemplate);
 						PWFRelease releaseEmail = release;
 						Thread newThread = new Thread(() -> {
@@ -573,7 +573,7 @@ public class WorkFlowManagementController extends BaseController {
 					}
 					// Si esta marcado para enviar correo
 					if (node.getUsers().size() > 0) {
-						Integer idTemplate2 = Integer.parseInt(paramService.findByCode(23).getParamValue());
+						Integer idTemplate2 = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate2);
 
@@ -591,7 +591,7 @@ public class WorkFlowManagementController extends BaseController {
 
 					// si tiene un nodo y ademas tiene actor se notifica por correo
 					if (node != null && node.getActors().size() > 0) {
-						Integer idTemplate3 = Integer.parseInt(paramService.findByCode(22).getParamValue());
+						Integer idTemplate3 = Integer.parseInt(pparamService.findByCode(22).getParamValue());
 						PEmailTemplate emailActor = pemailService.findById(idTemplate3);
 						PWFRelease releaseEmail = release;
 						Thread newThread = new Thread(() -> {

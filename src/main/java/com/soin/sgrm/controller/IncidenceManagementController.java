@@ -386,7 +386,7 @@ public class IncidenceManagementController extends BaseController {
 				incidence.setUpdateDate(CommonUtils.getSystemTimestamp());
 				pincidenceService.update(incidence);
 
-				Integer idTemplate = Integer.parseInt(parameterService.findByCode(32).getParamValue());
+				Integer idTemplate = Integer.parseInt(pparameterService.findByCode(32).getParamValue());
 				PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 				Thread newThread = new Thread(() -> {
 					try {
@@ -624,7 +624,7 @@ public class IncidenceManagementController extends BaseController {
 
 				if (node.getSendEmail()) {
 					if (node != null && node.getActors().size() > 0) {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(25).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(25).getParamValue());
 						PEmailTemplate emailActor = pemailService.findById(idTemplate);
 						PWFIncidence incidenceEmail = new PWFIncidence();
 						incidenceEmail.convertReleaseToWFIncidence(incidence);
@@ -641,7 +641,7 @@ public class IncidenceManagementController extends BaseController {
 
 					// si tiene un nodo y ademas tiene actor se notifica por correo
 					if (node != null && node.getUsers().size() > 0) {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(26).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(26).getParamValue());
 
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						PWFIncidence incidenceEmail = new PWFIncidence();

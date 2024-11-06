@@ -49,4 +49,10 @@ public class PTypeChangeServiceImpl implements PTypeChangeService {
 		dao.update(model);
 	}
 
+	@Override
+	public List<PTypeChange> listWithOut() {
+		
+		return dao.listWithOut();
+	}
+
 }
