@@ -91,13 +91,16 @@ function openButtonAction(index){
 	        }
 	        data.forEach(function(button) {
 	        	 var buttonHtml = `
+	        	 <div class="row">
 	                 <button id="${button.id}" 
 	                        class="btn  setIcon"
 	                        title=${button.description}
 	                         style="background-color: ${button.color}; border: 1px solid black; color: white; margin: 5px;" 
 	                         onclick="actionButton('${button.id}')">
 	                   ${button.name}
-	                 </button>`;
+	                 </button>
+	                 <div>
+	                 `;
 	          $('#dynamicButtonsContainer').append(buttonHtml);
 	          // Mostrar el modal
 		        $mdbuttonsInfra.modal('show');

@@ -214,7 +214,7 @@ function showbutton(index){
 function updatebuttons() {
 	var selectedColor = $("#colorPicker").spectrum("get").toRgbString();
 	
-	if (!$fmbutton.valid())
+	if (!$fmbuttons.valid())
 		return;
 	Swal.fire({
 		title: '\u00BFEst\u00e1s seguro que desea actualizar el registro?',
