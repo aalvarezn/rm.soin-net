@@ -261,7 +261,7 @@ public class RequestBaseController extends BaseController {
 				List<System> systems = systemService.listProjects(getUserLogin().getId());
 				List<StatusRequest> statuses = statusService.findAll();
 				List<TypePetition> typePetitionsFilter = typePetitionService.listTypePetition();
-				List<TypePetition> typePetitions = typePetitionService.findAll();
+				List<TypePetition> typePetitions = typePetitionService.listTypePetition();
 				List<Project> proyects = projectService.listAll();
 				model.addAttribute("users", userInfoService.list());
 				model.addAttribute("user", new UserInfo());
@@ -274,7 +274,7 @@ public class RequestBaseController extends BaseController {
 				List<PSystem> systems = psystemService.listProjects(getUserLogin().getId());
 				List<PStatusRequest> statuses = pstatusService.findAll();
 				List<PTypePetition> typePetitionsFilter = ptypePetitionService.listTypePetition();
-				List<PTypePetition> typePetitions = ptypePetitionService.findAll();
+				List<PTypePetition> typePetitions = ptypePetitionService.listTypePetition();
 				List<PProject> proyects = pprojectService.listAll();
 				model.addAttribute("users", puserInfoService.list());
 				model.addAttribute("user", new PUserInfo());
