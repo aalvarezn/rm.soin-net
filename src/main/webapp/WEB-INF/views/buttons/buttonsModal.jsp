@@ -23,7 +23,7 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sName"
-											maxlength="50" name="sName" placeholder="Ingrese un nombre"
+											maxlength="20" name="sName" placeholder="Ingrese un nombre"
 											style="height: 60px;">
 										<div class="help-info">Máx. 20 caracteres</div>
 									</div>
@@ -35,7 +35,7 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sFunction"
-											maxlength="50" name="sFunction"
+											maxlength="20" name="sFunction"
 											placeholder="Ingrese una funcion valida"
 											style="height: 60px;">
 										<div class="help-info">Máx. 20 caracteres</div>
@@ -48,13 +48,16 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sDescription"
-											maxlength="50" name="sDescription"
+											maxlength="100" name="sDescription"
 											placeholder="Ingrese una descripción" style="height: 60px;">
 										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
 								</div>
 							</div>
-							<div class="col-lg-2 col-md-2 col-sm-2 col-xs-2">
+							
+						</div>
+						<div class="row m-t-20">
+						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-2">
 								<label for="name">Color</label>
 								<div class="form-group">
 

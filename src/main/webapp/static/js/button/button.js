@@ -30,7 +30,9 @@ $(function() {
         toggleAccountFields();
     });
 });
-
+function changeColor(newColor) {
+    $("#colorPicker").spectrum("set", newColor);
+}
 $('#tableFilters #systemId').change(function() {
 	$dtbutton.ajax.reload();
 });
@@ -181,6 +183,7 @@ function showbuttons(index){
 	$fmbuttons.find('#sName').val(obj.name);
 	$fmbuttons.find('#sFunction').val(obj.function);
 	$fmbuttons.find('#idButton').val(idButton);
+	changeColor(obj.color);
 	$mdbuttons.find('#largeModalLabel').text("Editar Boton Infra");
 	$fmbuttons.find('#sDescription').val(obj.description);
 	$mdbuttons.find('#update').show();
@@ -245,6 +248,7 @@ function updatebuttons() {
 					$fmbuttons.find('#idButton').val(idButton);
 					$mdbuttons.find('#save').show();
 					$mdbuttons.find('#update').hide();
+					changeColor("rgbrgb(0, 181, 212)");
 				},
 				error : function(x, t, m) {
 					unblockUI();
@@ -378,7 +382,7 @@ function savebuttons() {
 						var idButton= $fmbuttons.find('#idButton').val();
 						$fmbuttons.validate().resetForm();
 						$fmbuttons[0].reset();
-					
+						changeColor("rgbrgb(0, 181, 212)");
 						
 					}
 					
@@ -480,6 +484,7 @@ function addbuttons(index){
 	
 	$fmbuttons.validate().resetForm();
 	$fmbuttons[0].reset();
+	changeColor("rgbrgb(0, 181, 212)");
 	$mdbuttons.find('#save').show();
 	$mdbuttons.find('#update').hide();
 	$mdbuttons.find('#largeModalLabel').text("Agregar Boton Infra");
@@ -500,51 +505,18 @@ function initbuttonsFormValidation() {
 			'sFunction' : {
 				required : true,
 				minlength : 1,
-				maxlength : 100,
-			},
-			
-			'sRegion' : {
-				required : true,
-				minlength : 1,
-				maxlength : 50,
+				maxlength : 20,
 			},
 			'sName' : {
 				required : true,
 				minlength : 1,
-				maxlength : 50,
+				maxlength : 20,
 			},
 			'sDescription' : {
+				required : true,
 				minlength : 1,
 				maxlength : 100,
-			},
-			'systemId':{
-				required:true
 			}
-			,
-	        'sIdAccount': {
-	            required: function() {
-	                // Requerido solo si el tipo es HUAWEI
-	                return $('#sType').val() === 'HUAWEI';
-	            },
-	            minlength: 1,
-	            maxlength: 255
-	        },
-	        'sAK': {
-	            required: function() {
-	                // Requerido solo si el tipo es HUAWEI
-	                return $('#sType').val() === 'HUAWEI';
-	            },
-	            minlength: 1,
-	            maxlength: 50
-	        },
-	        'sSK': {
-	            required: function() {
-	                // Requerido solo si el tipo es HUAWEI
-	                return $('#sType').val() === 'HUAWEI';
-	            },
-	            minlength: 1,
-	            maxlength: 50
-	        }
 		},
 		messages : {
 			'sFunction' : {
@@ -558,33 +530,10 @@ function initbuttonsFormValidation() {
 				maxlength : "No puede poseer mas de {0} caracteres"
 			},
 			'sDescription' : {
+				required :  "Ingrese un valor",
 				minlength : "Ingrese un valor",
 				maxlength : "No puede poseer mas de {0} caracteres"
-			},
-			'systemId':{
-				required :  "Ingrese un valor",
-				 remote: "Este ID ya esta en uso. Por favor, elija otro."
-			},
-			'sRegion': {
-	            required: "Ingrese un valor",
-	            minlength: "Ingrese un valor válido",
-	            maxlength: "No puede poseer más de {0} caracteres"
-	        },
-	        'sIdAccount': {
-	            required: "Ingrese un valor",
-	            minlength: "Ingrese un valor válido",
-	            maxlength: "No puede poseer más de {0} caracteres"
-	        },
-	        'sAK': {
-	            required: "Ingrese un valor",
-	            minlength: "Ingrese un valor válido",
-	            maxlength: "No puede poseer más de {0} caracteres"
-	        },
-	        'sSK': {
-	            required: "Ingrese un valor",
-	            minlength: "Ingrese un valor válido",
-	            maxlength: "No puede poseer más de {0} caracteres"
-	        }
+			}
 		},
 		highlight,
 		unhighlight,
@@ -597,12 +546,12 @@ function initbuttonFormValidation() {
 			'sRegion' : {
 				required : true,
 				minlength : 1,
-				maxlength : 50,
+				maxlength : 20,
 			},
 			'sName' : {
 				required : true,
 				minlength : 1,
-				maxlength : 50,
+				maxlength : 20,
 			},
 			'sDescription' : {
 				minlength : 1,
@@ -618,7 +567,7 @@ function initbuttonFormValidation() {
 	                return $('#sType').val() === 'HUAWEI';
 	            },
 	            minlength: 1,
-	            maxlength: 255
+	            maxlength: 100
 	        },
 	        'sAK': {
 	            required: function() {
@@ -626,7 +575,7 @@ function initbuttonFormValidation() {
 	                return $('#sType').val() === 'HUAWEI';
 	            },
 	            minlength: 1,
-	            maxlength: 50
+	            maxlength: 100
 	        },
 	        'sSK': {
 	            required: function() {
@@ -634,7 +583,7 @@ function initbuttonFormValidation() {
 	                return $('#sType').val() === 'HUAWEI';
 	            },
 	            minlength: 1,
-	            maxlength: 50
+	            maxlength: 100
 	        }
 		},
 		messages : {

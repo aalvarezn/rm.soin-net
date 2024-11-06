@@ -61,7 +61,7 @@ function initButtonTable() {
 					 , {
 						"mRender" : function(data, type, row, meta) {
 							var options = '<div class="iconLine">';
-							options += '<button title="Accionar bot\u00F3n" type="button" class="btn btn-primary setIcon" onclick="openButtonAction('+row.id+')">';
+							options += '<button title="Mostrar botones" type="button" class="btn btn-primary setIcon" onclick="openButtonAction('+row.id+')">';
 							options += '<span><i class="material-icons m-t--2" style="font-size: 25px;">offline_pin</i></span>Botones';
 							options += '</button>';
 							options += '</div>';
@@ -93,6 +93,7 @@ function openButtonAction(index){
 	        	 var buttonHtml = `
 	                 <button id="${button.id}" 
 	                        class="btn  setIcon"
+	                        title=${button.description}
 	                         style="background-color: ${button.color}; border: 1px solid black; color: white; margin: 5px;" 
 	                         onclick="actionButton('${button.id}')">
 	                   ${button.name}

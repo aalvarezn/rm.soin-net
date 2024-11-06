@@ -23,7 +23,7 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sName"
-											maxlength="50" name="sName" placeholder="Ingrese un nombre"
+											maxlength="20" name="sName" placeholder="Ingrese un nombre"
 											style="height: 60px;">
 										<div class="help-info">Máx. 20 caracteres</div>
 									</div>
@@ -35,7 +35,7 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sRegion"
-											maxlength="50" name="sRegion"
+											maxlength="20" name="sRegion"
 											placeholder="Ingrese una region valida" style="height: 60px;">
 										<div class="help-info">Máx. 20 caracteres</div>
 									</div>
@@ -46,7 +46,7 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sDescription"
-											maxlength="50" name="sDescription"
+											maxlength="100" name="sDescription"
 											placeholder="Ingrese una descripción" style="height: 60px;">
 										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
@@ -86,10 +86,10 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sIdAccount"
-											maxlength="50" name="sIdAccount"
+											maxlength="100" name="sIdAccount"
 											placeholder="Ingrese un id de cuenta valido"
 											style="height: 60px;">
-										<div class="help-info">Máx. 255 caracteres</div>
+										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
 								</div>
 							</div>
@@ -99,9 +99,9 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sAK"
-											maxlength="50" name="sAK" placeholder="Ingrese una ak valida"
+											maxlength="100" name="sAK" placeholder="Ingrese una ak valida"
 											style="height: 60px;">
-										<div class="help-info">Máx. 50 caracteres</div>
+										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
 								</div>
 							</div>
@@ -111,9 +111,9 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sSK"
-											maxlength="50" name="sSK" placeholder="Ingrese una sk valida"
+											maxlength="100" name="sSK" placeholder="Ingrese una sk valida"
 											style="height: 60px;">
-										<div class="help-info">Máx. 50 caracteres</div>
+										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
 								</div>
 							</div>
