@@ -1832,7 +1832,7 @@ public class ReportController extends BaseController {
 					systems = psystemService.list();
 				}
 
-				statusService.listWithOutAnul();
+				pstatusService.listWithOutAnul();
 
 				int valueComplete = 0;
 				int valuePendent = 0;
@@ -2243,7 +2243,7 @@ public class ReportController extends BaseController {
 				List<PReleaseObjectClean> listObjects = new ArrayList<PReleaseObjectClean>();
 				Set<PRelease_RFCFast> releases = rfc.getReleases();
 				List<String> systemsImplicated = new ArrayList<String>();
-				Siges codeSiges = sigesService.findByKey("codeSiges", rfc.getCodeProyect());
+				PSiges codeSiges = psigesService.findByKey("codeSiges", rfc.getCodeProyect());
 				rfc.setSigesName(codeSiges.getCodeSiges());
 				systemsImplicated.add(codeSiges.getSystem().getName());
 				String nameSystem = "";
