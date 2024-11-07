@@ -286,7 +286,7 @@ public class WorkFlowManagerController extends BaseController {
 				}
 				model.addAttribute("projects", projects);
 				model.addAttribute("project", new Project());
-				model.addAttribute("typeRequests", typeRequestService.list());
+				model.addAttribute("typeRequests", ptypeRequestService.list());
 				model.addAttribute("typeRequest", new TypeRequest());
 			}
 
@@ -531,7 +531,7 @@ public class WorkFlowManagerController extends BaseController {
 						dateRange, systemId, statusId, systemService.myTeams(name));
 			} else if (profileActive().equals("postgres")) {
 				return pwfrfcService.listWorkFlowManager(name, sEcho, iDisplayStart, iDisplayLength, sSearch, null,
-						dateRange, systemId, statusId, systemService.myTeams(name));
+						dateRange, systemId, statusId, psystemService.myTeams(name));
 			}
 
 		} catch (Exception e) {
