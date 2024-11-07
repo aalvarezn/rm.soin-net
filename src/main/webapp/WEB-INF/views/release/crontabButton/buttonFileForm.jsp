@@ -9,9 +9,9 @@
 		<label for="email_address">Descripci&oacute;n</label>
 		<div class="form-group m-b-0i">
 			<div class="form-line">
-				<input type="text" id="description" maxlength="100" value=""
+				<input type="text" id="description" maxlength="255" value=""
 					class="form-control" placeholder="Ingrese un valor..">
-				<div class="help-info">M&aacute;x. 100 caracteres</div>
+				<div class="help-info">M&aacute;x. 255 caracteres</div>
 			</div>
 			<label id="description_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Valor requerido.</label>

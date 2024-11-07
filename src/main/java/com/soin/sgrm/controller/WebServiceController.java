@@ -71,6 +71,7 @@ import com.soin.sgrm.model.pos.PDependency;
 import com.soin.sgrm.model.pos.PImpact;
 import com.soin.sgrm.model.pos.PModule;
 import com.soin.sgrm.model.pos.PPriority;
+import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRelease;
 import com.soin.sgrm.model.pos.PReleaseEdit;
 import com.soin.sgrm.model.pos.PReleaseObjectEdit;
@@ -105,6 +106,7 @@ import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
 import com.soin.sgrm.service.pos.PDependencyService;
 import com.soin.sgrm.service.pos.PModuleService;
+import com.soin.sgrm.service.pos.PProjectService;
 import com.soin.sgrm.service.pos.PRFCService;
 import com.soin.sgrm.service.pos.PReleaseObjectService;
 import com.soin.sgrm.service.pos.PReleaseService;
@@ -168,6 +170,8 @@ public class WebServiceController extends BaseController {
 	@Autowired
 	private ProjectService projectService;
 
+	@Autowired
+	private PProjectService pprojectService;
 	@Autowired
 	PReleaseService preleaseService;
 	@Autowired
@@ -493,7 +497,7 @@ public class WebServiceController extends BaseController {
 				res.setData(release.getReleaseNumber() + "");
 				String basePath = env.getProperty("fileStore.path");
 				PReleaseSummaryFile releaseSummary = preleaseService.findByIdSummaryFile(release.getId());
-				Project project = projectService.findById(release.getSystem().getProyectId());
+				PProject project = pprojectService.findById(release.getSystem().getProyectId());
 				res.setPath(CommonUtils.createPath(release.getId(),basePath,releaseSummary,project));
 				if (addObjects(releaseWs.getObjects(), release.getId())) {
 					System.out.print("si");
