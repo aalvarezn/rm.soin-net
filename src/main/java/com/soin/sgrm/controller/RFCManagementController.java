@@ -118,18 +118,18 @@ public class RFCManagementController extends BaseController {
 
 	@Autowired
 	RFCErrorService rfcErrorService;
-	
+
 	@Autowired
 	ParameterService parameterService;
 
 	@Autowired
 	EmailTemplateService emailService;
-	
+
 	@Autowired
 	PRFCService prfcService;
 
 	@Autowired
-	PRFCWithoutReleaseService  prfcWRService;
+	PRFCWithoutReleaseService prfcWRService;
 	@Autowired
 	PStatusRFCService pstatusService;
 
@@ -159,7 +159,7 @@ public class RFCManagementController extends BaseController {
 
 	@Autowired
 	PRFCErrorService prfcErrorService;
-	
+
 	@Autowired
 	PParameterService pparameterService;
 
@@ -180,7 +180,6 @@ public class RFCManagementController extends BaseController {
 		}
 		return "";
 	}
-
 
 	@RequestMapping(value = "/", method = RequestMethod.GET)
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
@@ -210,9 +209,7 @@ public class RFCManagementController extends BaseController {
 				model.addAttribute("systems", systems);
 				model.addAttribute("errors", errors);
 			}
-			
-			
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "rfc");
 			e.printStackTrace();
@@ -224,7 +221,7 @@ public class RFCManagementController extends BaseController {
 	@SuppressWarnings("rawtypes")
 	@RequestMapping(value = { "/list" }, method = RequestMethod.GET)
 	public @ResponseBody JsonSheet list(HttpServletRequest request, Locale locale, Model model) {
-		
+
 		try {
 			Integer sEcho = Integer.parseInt(request.getParameter("sEcho"));
 			Integer iDisplayStart = Integer.parseInt(request.getParameter("iDisplayStart"));
@@ -247,17 +244,17 @@ public class RFCManagementController extends BaseController {
 			String dateRange = request.getParameter("dateRange");
 
 			if (profileActive().equals("oracle")) {
-				JsonSheet<RFC_WithoutRelease> rfcs = new JsonSheet<>();		
-				rfcs = rfcWRService.findAll1(sEcho, iDisplayStart, iDisplayLength, sSearch, statusId, dateRange, priorityId,
-						systemId);
+				JsonSheet<RFC_WithoutRelease> rfcs = new JsonSheet<>();
+				rfcs = rfcWRService.findAll1(sEcho, iDisplayStart, iDisplayLength, sSearch, statusId, dateRange,
+						priorityId, systemId);
 				return rfcs;
 			} else if (profileActive().equals("postgres")) {
-				JsonSheet<PRFC_WithoutRelease> rfcs = new JsonSheet<>();		
-				rfcs = prfcWRService.findAll1(sEcho, iDisplayStart, iDisplayLength, sSearch, statusId, dateRange, priorityId,
-						systemId);
+				JsonSheet<PRFC_WithoutRelease> rfcs = new JsonSheet<>();
+				rfcs = prfcWRService.findAll1(sEcho, iDisplayStart, iDisplayLength, sSearch, statusId, dateRange,
+						priorityId, systemId);
 				return rfcs;
 			}
-			
+
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -285,7 +282,7 @@ public class RFCManagementController extends BaseController {
 				rfc.setMotive(status.getReason());
 				prfcService.update(rfc);
 			}
-			
+
 			res.setStatus("success");
 
 		} catch (Exception e) {
@@ -309,15 +306,15 @@ public class RFCManagementController extends BaseController {
 			@RequestParam(value = "note", required = false) String note) {
 		JsonResponse res = new JsonResponse();
 		try {
-			
+
 			if (profileActive().equals("oracle")) {
 				RFC rfc = rfcService.findById(idRFC);
 				StatusRFC status = statusService.findById(idStatus);
 				String user = getUserLogin().getFullName();
-				UserLogin userLogin=getUserLogin();
-				Errors_RFC error= new Errors_RFC();
-				boolean errorVer=false;
-				
+				UserLogin userLogin = getUserLogin();
+				Errors_RFC error = new Errors_RFC();
+				boolean errorVer = false;
+
 				if (status != null && status.getName().equals("Borrador")) {
 					Set<Release_RFCFast> releases = rfc.getReleases();
 					for (Release_RFCFast release : releases) {
@@ -331,9 +328,9 @@ public class RFCManagementController extends BaseController {
 					 * release.setRetries(release.getRetries() + 1);
 					 */
 				} else if (status != null && status.getName().equals("Error")) {
-					 error = errorService.findById(idError);
-					errorVer=true;
-					
+					error = errorService.findById(idError);
+					errorVer = true;
+
 					RFCError rfcError = new RFCError();
 					rfcError.setSystem(rfc.getSystemInfo());
 					rfcError.setSiges(sigesService.findByKey("codeSiges", rfc.getCodeProyect()));
@@ -382,39 +379,45 @@ public class RFCManagementController extends BaseController {
 				rfcService.update(rfc);
 				if (sendEmail) {
 
-					if(!errorVer) {
-					Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
-					EmailTemplate emailNotify = emailService.findById(idTemplate);
-					String statusName=status.getName();
-					EmailTemplate email= rfc.getSiges().getEmailTemplate();
-					if(email==null) {
-						 email=new EmailTemplate();
-						 email.setSubject("[RFC - "+rfc.getSystemInfo().getName()+" ]:{{rfcNumber}}");
-					 }
-					String subject=getSubject(email,rfc);
-					Thread newThread = new Thread(() -> {
-						try {
-							emailService.sendMailNotifyChangeStatus(rfc.getNumRequest()," del RFC",statusName,rfc.getOperator(),rfc.getRequestDate(),userLogin,senders,emailNotify,subject,rfc.getMotive(),note,"RM-P2-R5|Registro evidencia de instalación",rfc.getUser().getEmail());
-						} catch (Exception e) {
-							Sentry.capture(e, "rfc");
-						}
-
-					});
-					newThread.start();
-					}else {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(31).getParamValue());
+					if (!errorVer) {
+						Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
 						EmailTemplate emailNotify = emailService.findById(idTemplate);
-						String statusName=status.getName();
-						String typeError=error.getName();
-						EmailTemplate email= rfc.getSiges().getEmailTemplate();
-						if(email==null) {
-							 email=new EmailTemplate();
-							 email.setSubject("[RFC - "+rfc.getSystemInfo().getName()+" ]:{{rfcNumber}}");
-						 }
-						String subject=getSubject(email,rfc);
+						String statusName = status.getName();
+						EmailTemplate email = rfc.getSiges().getEmailTemplate();
+						if (email == null) {
+							email = new EmailTemplate();
+							email.setSubject("[RFC - " + rfc.getSystemInfo().getName() + " ]:{{rfcNumber}}");
+						}
+						String subject = getSubject(email, rfc);
 						Thread newThread = new Thread(() -> {
 							try {
-								emailService.sendMailNotifyChangeStatusError(typeError,rfc.getNumRequest()," del RFC",statusName,rfc.getOperator(),rfc.getRequestDate(),userLogin,senders,emailNotify,subject,rfc.getMotive(),note,"RM-P2-R5|Registro evidencia de instalación",rfc.getUser().getEmail());
+								emailService.sendMailNotifyChangeStatus(rfc.getNumRequest(), " del RFC", statusName,
+										rfc.getOperator(), rfc.getRequestDate(), userLogin, senders, emailNotify,
+										subject, rfc.getMotive(), note, "RM-P2-R5|Registro evidencia de instalación",
+										rfc.getUser().getEmail());
+							} catch (Exception e) {
+								Sentry.capture(e, "rfc");
+							}
+
+						});
+						newThread.start();
+					} else {
+						Integer idTemplate = Integer.parseInt(parameterService.findByCode(31).getParamValue());
+						EmailTemplate emailNotify = emailService.findById(idTemplate);
+						String statusName = status.getName();
+						String typeError = error.getName();
+						EmailTemplate email = rfc.getSiges().getEmailTemplate();
+						if (email == null) {
+							email = new EmailTemplate();
+							email.setSubject("[RFC - " + rfc.getSystemInfo().getName() + " ]:{{rfcNumber}}");
+						}
+						String subject = getSubject(email, rfc);
+						Thread newThread = new Thread(() -> {
+							try {
+								emailService.sendMailNotifyChangeStatusError(typeError, rfc.getNumRequest(), " del RFC",
+										statusName, rfc.getOperator(), rfc.getRequestDate(), userLogin, senders,
+										emailNotify, subject, rfc.getMotive(), note,
+										"RM-P2-R5|Registro evidencia de instalación", rfc.getUser().getEmail());
 							} catch (Exception e) {
 								Sentry.capture(e, "rfc");
 							}
@@ -428,10 +431,10 @@ public class RFCManagementController extends BaseController {
 				PRFC rfc = prfcService.findById(idRFC);
 				PStatusRFC status = pstatusService.findById(idStatus);
 				String user = getUserLogin().getFullName();
-				UserLogin userLogin=getUserLogin();
-				PErrors_RFC error= new PErrors_RFC();
-				boolean errorVer=false;
-				
+				UserLogin userLogin = getUserLogin();
+				PErrors_RFC error = new PErrors_RFC();
+				boolean errorVer = false;
+
 				if (status != null && status.getName().equals("Borrador")) {
 					Set<PRelease_RFCFast> releases = rfc.getReleases();
 					for (PRelease_RFCFast release : releases) {
@@ -445,9 +448,9 @@ public class RFCManagementController extends BaseController {
 					 * release.setRetries(release.getRetries() + 1);
 					 */
 				} else if (status != null && status.getName().equals("Error")) {
-					 error = perrorService.findById(idError);
-					errorVer=true;
-					
+					error = perrorService.findById(idError);
+					errorVer = true;
+
 					PRFCError rfcError = new PRFCError();
 					rfcError.setSystem(rfc.getSystemInfo());
 					rfcError.setSiges(psigesService.findByKey("codeSiges", rfc.getCodeProyect()));
@@ -496,39 +499,45 @@ public class RFCManagementController extends BaseController {
 				prfcService.update(rfc);
 				if (sendEmail) {
 
-					if(!errorVer) {
-					Integer idTemplate = Integer.parseInt(pparameterService.findByCode(30).getParamValue());
-					PEmailTemplate emailNotify = pemailService.findById(idTemplate);
-					String statusName=status.getName();
-					PEmailTemplate email= rfc.getSiges().getEmailTemplate();
-					if(email==null) {
-						 email=new PEmailTemplate();
-						 email.setSubject("[RFC - "+rfc.getSystemInfo().getName()+" ]:{{rfcNumber}}");
-					 }
-					String subject=getSubject(email,rfc);
-					Thread newThread = new Thread(() -> {
-						try {
-							pemailService.sendMailNotifyChangeStatus(rfc.getNumRequest()," del RFC",statusName,rfc.getOperator(),rfc.getRequestDate(),userLogin,senders,emailNotify,subject,rfc.getMotive(),note,"RM-P2-R5|Registro evidencia de instalación",rfc.getUser().getEmail());
-						} catch (Exception e) {
-							Sentry.capture(e, "rfc");
-						}
-
-					});
-					newThread.start();
-					}else {
-						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(31).getParamValue());
+					if (!errorVer) {
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(30).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
-						String statusName=status.getName();
-						String typeError=error.getName();
-						PEmailTemplate email= rfc.getSiges().getEmailTemplate();
-						if(email==null) {
-							 email=new PEmailTemplate();
-							 email.setSubject("[RFC - "+rfc.getSystemInfo().getName()+" ]:{{rfcNumber}}");
-						 }
-						String subject=getSubject(email,rfc);
+						String statusName = status.getName();
+						PEmailTemplate email = rfc.getSiges().getEmailTemplate();
+						if (email == null) {
+							email = new PEmailTemplate();
+							email.setSubject("[RFC - " + rfc.getSystemInfo().getName() + " ]:{{rfcNumber}}");
+						}
+						String subject = getSubject(email, rfc);
 						Thread newThread = new Thread(() -> {
 							try {
-								pemailService.sendMailNotifyChangeStatusError(typeError,rfc.getNumRequest()," del RFC",statusName,rfc.getOperator(),rfc.getRequestDate(),userLogin,senders,emailNotify,subject,rfc.getMotive(),note,"RM-P2-R5|Registro evidencia de instalación",rfc.getUser().getEmail());
+								pemailService.sendMailNotifyChangeStatus(rfc.getNumRequest(), " del RFC", statusName,
+										rfc.getOperator(), rfc.getRequestDate(), userLogin, senders, emailNotify,
+										subject, rfc.getMotive(), note, "RM-P2-R5|Registro evidencia de instalación",
+										rfc.getUser().getEmail());
+							} catch (Exception e) {
+								Sentry.capture(e, "rfc");
+							}
+
+						});
+						newThread.start();
+					} else {
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(31).getParamValue());
+						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
+						String statusName = status.getName();
+						String typeError = error.getName();
+						PEmailTemplate email = rfc.getSiges().getEmailTemplate();
+						if (email == null) {
+							email = new PEmailTemplate();
+							email.setSubject("[RFC - " + rfc.getSystemInfo().getName() + " ]:{{rfcNumber}}");
+						}
+						String subject = getSubject(email, rfc);
+						Thread newThread = new Thread(() -> {
+							try {
+								pemailService.sendMailNotifyChangeStatusError(typeError, rfc.getNumRequest(),
+										" del RFC", statusName, rfc.getOperator(), rfc.getRequestDate(), userLogin,
+										senders, emailNotify, subject, rfc.getMotive(), note,
+										"RM-P2-R5|Registro evidencia de instalación", rfc.getUser().getEmail());
 							} catch (Exception e) {
 								Sentry.capture(e, "rfc");
 							}
@@ -539,7 +548,6 @@ public class RFCManagementController extends BaseController {
 				}
 				res.setStatus("success");
 			}
-			
 
 		} catch (Exception e) {
 			Sentry.capture(e, "rfcManagement");
@@ -555,37 +563,25 @@ public class RFCManagementController extends BaseController {
 		JsonResponse res = new JsonResponse();
 		try {
 			res.setStatus("success");
-			
+
 			if (profileActive().equals("oracle")) {
 				RFC rfc = rfcService.findById(id);
-				if (rfc.getStatus().getName().equals("Borrador")) {
+				StatusRFC status = statusService.findByKey("name", "Anulado");
+				rfc.setStatus(status);
+				rfc.setMotive(status.getReason());
+				rfc.setOperator(getUserLogin().getFullName());
+				rfcService.update(rfc);
 
-					StatusRFC status = statusService.findByKey("name", "Anulado");
-					rfc.setStatus(status);
-					rfc.setMotive(status.getReason());
-					rfc.setOperator(getUserLogin().getFullName());
-					rfcService.update(rfc);
-
-				} else {
-					res.setStatus("fail");
-					res.setException("La acción no se pudo completar, el release no esta en estado de Borrador.");
-				}
 			} else if (profileActive().equals("postgres")) {
 				PRFC rfc = prfcService.findById(id);
-				if (rfc.getStatus().getName().equals("Borrador")) {
 
-					PStatusRFC status = pstatusService.findByKey("name", "Anulado");
-					rfc.setStatus(status);
-					rfc.setMotive(status.getReason());
-					rfc.setOperator(getUserLogin().getFullName());
-					prfcService.update(rfc);
-
-				} else {
-					res.setStatus("fail");
-					res.setException("La acción no se pudo completar, el release no esta en estado de Borrador.");
-				}
+				PStatusRFC status = pstatusService.findByKey("name", "Anulado");
+				rfc.setStatus(status);
+				rfc.setMotive(status.getReason());
+				rfc.setOperator(getUserLogin().getFullName());
+				prfcService.update(rfc);
 			}
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "release");
 			res.setStatus("exception");
@@ -613,13 +609,11 @@ public class RFCManagementController extends BaseController {
 			rfcC.put("all", (rfcC.get("draft") + rfcC.get("requested") + rfcC.get("completed")));
 			request.setAttribute("rfcC", rfcC);
 		}
-		
 
 	}
-	
-	public String getSubject(EmailTemplate email,RFC rfc) {
-		
-		
+
+	public String getSubject(EmailTemplate email, RFC rfc) {
+
 		String temp = "";
 		/* ------ Subject ------ */
 		if (email.getSubject().contains("{{rfcNumber}}")) {
@@ -656,10 +650,9 @@ public class RFCManagementController extends BaseController {
 		}
 		return email.getSubject();
 	}
-	
-public String getSubject(PEmailTemplate email,PRFC rfc) {
-		
-		
+
+	public String getSubject(PEmailTemplate email, PRFC rfc) {
+
 		String temp = "";
 		/* ------ Subject ------ */
 		if (email.getSubject().contains("{{rfcNumber}}")) {
