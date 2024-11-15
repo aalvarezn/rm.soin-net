@@ -434,7 +434,8 @@ public class RFCManagementController extends BaseController {
 				UserLogin userLogin = getUserLogin();
 				PErrors_RFC error = new PErrors_RFC();
 				boolean errorVer = false;
-
+				rfc.setMotive(motive);
+				String motiveNote = rfc.getMotive();
 				if (status != null && status.getName().equals("Borrador")) {
 					Set<PRelease_RFCFast> releases = rfc.getReleases();
 					for (PRelease_RFCFast release : releases) {
@@ -464,6 +465,7 @@ public class RFCManagementController extends BaseController {
 					rfc.setStatus(status);
 					rfc.setOperator(getUserLogin().getFullName());
 					rfc.setMotive(motive);
+
 					rfc.setRequestDate(dateFormat);
 					prfcService.update(rfc);
 
@@ -511,10 +513,12 @@ public class RFCManagementController extends BaseController {
 						String subject = getSubject(email, rfc);
 						Thread newThread = new Thread(() -> {
 							try {
+
 								pemailService.sendMailNotifyChangeStatus(rfc.getNumRequest(), " del RFC", statusName,
 										rfc.getOperator(), rfc.getRequestDate(), userLogin, senders, emailNotify,
 										subject, rfc.getMotive(), note, "RM-P2-R5|Registro evidencia de instalación",
 										rfc.getUser().getEmail());
+
 							} catch (Exception e) {
 								Sentry.capture(e, "rfc");
 							}
@@ -534,10 +538,22 @@ public class RFCManagementController extends BaseController {
 						String subject = getSubject(email, rfc);
 						Thread newThread = new Thread(() -> {
 							try {
-								pemailService.sendMailNotifyChangeStatusError(typeError, rfc.getNumRequest(),
-										" del RFC", statusName, rfc.getOperator(), rfc.getRequestDate(), userLogin,
-										senders, emailNotify, subject, rfc.getMotive(), note,
-										"RM-P2-R5|Registro evidencia de instalación", rfc.getUser().getEmail());
+								
+								if(note.trim().equals("")) {
+
+									pemailService.sendMailNotifyChangeStatusError(typeError, rfc.getNumRequest(),
+											" del RFC", statusName, rfc.getOperator(), rfc.getRequestDate(), userLogin,
+											senders, emailNotify, subject, rfc.getMotive(), motiveNote,
+											"RM-P2-R5|Registro evidencia de instalación", rfc.getUser().getEmail());
+								}else {
+							
+									pemailService.sendMailNotifyChangeStatusError(typeError, rfc.getNumRequest(),
+											" del RFC", statusName, rfc.getOperator(), rfc.getRequestDate(), userLogin,
+											senders, emailNotify, subject, rfc.getMotive(), note,
+											"RM-P2-R5|Registro evidencia de instalación", rfc.getUser().getEmail());
+									
+								}
+								
 							} catch (Exception e) {
 								Sentry.capture(e, "rfc");
 							}

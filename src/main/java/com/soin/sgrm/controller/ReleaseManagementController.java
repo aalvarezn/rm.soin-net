@@ -369,6 +369,9 @@ public class ReleaseManagementController extends BaseController {
 				UserLogin userLogin = getUserLogin();
 				PErrors_Release error = new PErrors_Release();
 				Boolean errorVer = false;
+				release.setMotive(motive);
+				String motiveNote=release.getMotive();
+			
 				if (status != null && status.getName().equals("Borrador")) {
 					if (release.getStatus().getId() != status.getId())
 						release.setRetries(release.getRetries() + 1);
@@ -387,7 +390,7 @@ public class ReleaseManagementController extends BaseController {
 					preleaseErrorService.save(releaseError);
 					release.setStatus(status);
 					release.setOperator(getUserLogin().getFullName());
-					release.setMotive(motive);
+				
 					release.setDateChange(dateChange);
 					preleaseService.updateStatusRelease(release);
 					release.setTimeNew(null);
@@ -457,10 +460,19 @@ public class ReleaseManagementController extends BaseController {
 						String typeError = error.getName();
 						Thread newThread = new Thread(() -> {
 							try {
-								pemailService.sendMailNotifyChangeStatusError(typeError, release.getReleaseNumber(),
-										" del Release", statusName, release.getOperator(),
-										CommonUtils.convertStringToTimestamp(release.getDateChange(), "dd/MM/yyyy hh:mm a"),
-										userLogin, senders, emailNotify,subject, release.getMotive(),note,"RM-P2-R5|Registro evidencia de instalación",release.getUser().getEmail());
+								if(note.trim().equals("")) {
+									pemailService.sendMailNotifyChangeStatusError(typeError, release.getReleaseNumber(),
+											" del Release", statusName, release.getOperator(),
+											CommonUtils.convertStringToTimestamp(release.getDateChange(), "dd/MM/yyyy hh:mm a"),
+											userLogin, senders, emailNotify,subject, release.getMotive(),note,"RM-P2-R5|Registro evidencia de instalación",release.getUser().getEmail());	
+								}else {
+									pemailService.sendMailNotifyChangeStatusError(typeError, release.getReleaseNumber(),
+											" del Release", statusName, release.getOperator(),
+											CommonUtils.convertStringToTimestamp(release.getDateChange(), "dd/MM/yyyy hh:mm a"),
+											userLogin, senders, emailNotify,subject, release.getMotive(),motiveNote,"RM-P2-R5|Registro evidencia de instalación",release.getUser().getEmail());
+								}
+								
+								
 							} catch (Exception e) {
 								Sentry.capture(e, "release");
 							}
