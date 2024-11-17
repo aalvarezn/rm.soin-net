@@ -147,6 +147,7 @@ public class ButtonManagerController extends BaseController {
 			
 				PButtonInfra button=pButtonInfraService.findById(pButtonInfraFunction.getButtonId());
 				pButtonInfraFunction.setButton(button);
+				pButtonInfraFunction.setStatus(false);
 				pbuttonFunctionInfraService.save(pButtonInfraFunction);
 				res.setMessage("Se agrego correctamente el boton!");
 			
@@ -166,6 +167,8 @@ public class ButtonManagerController extends BaseController {
 			res.setStatus("success");
 			PButtonInfra button=pButtonInfraService.findById(uptpbuttonInfra.getButtonId());
 			uptpbuttonInfra.setButton(button);
+			PButtonInfraFunction oldStatusButtonInfra=pbuttonFunctionInfraService.findById(uptpbuttonInfra.getId());
+			uptpbuttonInfra.setStatus(oldStatusButtonInfra.getStatus());
 			pbuttonFunctionInfraService.update(uptpbuttonInfra);
 			res.setMessage("Se modifico correctamente el boton!");
 		} catch (Exception e) {

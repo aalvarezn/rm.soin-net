@@ -74,44 +74,8 @@ function initButtonTable() {
 			});
 }
 function openButtonAction(index){
-	 
-	  
-	    $.ajax({
-	      url: getCont() + "buttonInfra/listButtons/"+index, // Reemplaza con la URL de tu API
-	      method: 'GET',
-	      success: function(response) {
-	        // Limpia el contenedor de botones antes de agregar nuevos
-	        $('#dynamicButtonsContainer').empty();
-	        console.log(response.data);
-	        var data=response.data;
-	        console.log(data.length);
-	        // Iterar sobre la respuesta y crear botones dinámicamente
-	        if(data.length===0){
-	        	swal("Error!", "Se necesita asignar botones para poder ver este apartado", "warning")
-	        }
-	        data.forEach(function(button) {
-	        	 var buttonHtml = `
-	        	 <div class="row">
-	                 <button id="${button.id}" 
-	                        class="btn  setIcon"
-	                        title=${button.description}
-	                         style="background-color: ${button.color}; border: 1px solid black; color: white; margin: 5px;" 
-	                         onclick="actionButton('${button.id}')">
-	                   ${button.name}
-	                 </button>
-	                 <div>
-	                 `;
-	          $('#dynamicButtonsContainer').append(buttonHtml);
-	          // Mostrar el modal
-		        $mdbuttonsInfra.modal('show');
-	        });
-
-	      
-	      },
-	      error: function() {
-	        alert('Error al cargar los botones.');
-	      }
-	    });
+	 	let firsTime=true;
+	 	rechargeButtons(index,firsTime);
 	  
 }
 function closebuttons(){
@@ -135,21 +99,67 @@ function confirmAction(element) {
 		}		
 	});
 }
+function rechargeButtons(index,firstTime){
+	console.log(firstTime+"si estoy haciendo recarga");
+	
+		$.ajax({
+		      url: getCont() + "buttonInfra/listButtons/"+index, // Reemplaza con la URL de tu API
+		      method: 'GET',
+		      success: function(response) {
+		        // Limpia el contenedor de botones antes de agregar nuevos
+		        $('#dynamicButtonsContainer').empty();
+		        console.log(response.data);
+		        var data=response.data;
+		        console.log(data.length);
+		        // Iterar sobre la respuesta y crear botones dinámicamente
+		        if(data.length===0){
+		        	swal("Error!", "Se necesita asignar botones para poder ver este apartado", "warning")
+		        }
+		        data.forEach(function(button) {
+		        	 var buttonHtml = `
+		        	 <div class="row">
+		                 <button id="${button.id}" 
+		                        class="btn  setIcon"
+		                        title=${button.description}
+		                         style="background-color: ${button.color}; border: 1px solid black; color: white; margin: 5px;" 
+		                         onclick="actionButton('${button.id}',${button.status},${index})">
+		                   ${button.name}
+		                 </button>
+		                 <div>
+		                 `;
+		          $('#dynamicButtonsContainer').append(buttonHtml);
+		      	if(firstTime){
+		      		 // Mostrar el modal
+			        $mdbuttonsInfra.modal('show');
+		      	}
+		         
+		        });
 
-function actionButton(element) {
+		      
+		      },
+		      error: function() {
+		        alert('Error al cargar los botones.');
+		      }
+		    });
+
+}
+function actionButton(index,status,indexRecharge) {
 	event.preventDefault();
 	blockUI();
 	var cont = getCont();
+console.log(index+"  status:"+status);
+	if(status===false){
 	$.ajax({
 		type : "GET",
-		url : cont + "buttonInfra/" + "action /" + element,
+		url : cont + "buttonInfra/" + "action /" + index,
 		data : {},
 		success : function(response) {
 			switch (response.status) {
 			case 'success':
 				swal("Respuesta del servidor!",response.data,
 						"success", 4000);
-				
+				let firsTime=false;
+			 	rechargeButtons(indexRecharge,firsTime);
 						
 				break;
 			case 'fail':
@@ -160,11 +170,16 @@ function actionButton(element) {
 				break;
 			default:
 				location.reload();
+			
 			}
 		},
 		error : function(x, t, m) {
 			notifyAjaxError(x, t, m);
 		}
 	});
+	
+	}else{
+		swal("Error!", "La acci\u00F3n no se puede realizar ya que ya hay una acci\u00F3n previa revisar el apartado de estado de botones", "warning")
+	}
 }
 

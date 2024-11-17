@@ -167,6 +167,10 @@ public class ButtonInfraController extends BaseController {
 				ObjectMapper mapper = new ObjectMapper();
 				JsonNode jsonNode = mapper.readTree(response.getResult());
 				int statusCode = jsonNode.get("statusCode").asInt();
+				if(statusCode==200) {
+					buttonAction.setStatus(true);	
+					pbuttonFunctionInfraService.update(buttonAction);
+				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 
 				pbuttonInfralogService.save(logButtonAction);
@@ -207,6 +211,9 @@ public class ButtonInfraController extends BaseController {
 				ObjectMapper mapper = new ObjectMapper();
 				JsonNode jsonNode = mapper.readTree(responsePayload);
 				int statusCode = jsonNode.get("statusCode").asInt();
+				if(statusCode==200) {
+					buttonAction.setStatus(true);	
+				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 
 				pbuttonInfralogService.save(logButtonAction);

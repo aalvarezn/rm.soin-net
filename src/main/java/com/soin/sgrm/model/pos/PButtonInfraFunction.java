@@ -41,7 +41,8 @@ public class PButtonInfraFunction implements Serializable{
 	@Column(name = "COLOR")
 	private String color;
 	
-	
+	@Column(name = "ESTADO")
+	private boolean status;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"ID_BOTON\"")
@@ -109,6 +110,14 @@ public class PButtonInfraFunction implements Serializable{
 
 	public void setColor(String color) {
 		this.color = color;
+	}
+
+	public boolean getStatus() {
+		return status;
+	}
+
+	public void setStatus(boolean status) {
+		this.status = status;
 	}
 
 
