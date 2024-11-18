@@ -37,7 +37,10 @@
 						href="<c:url value='/management/request/'/> "> <span>Gesti&oacute;n
 								Solicitudes</span>
 					</a></li>
-
+					<li><a id="managerButtonItem"
+						href="<c:url value='/management/buttonInfra/'/> "> <span>Gesti&oacute;n
+								Botones</span>
+					</a></li>
 					<li class=""><a id="errorItem" href="javascript:void(0);"
 						class="menu-toggle"> <span>Gesti&oacute;n Salidas</span>
 					</a>
@@ -77,6 +80,9 @@
 				</c:if>
 				<c:if test="${authority.name == 'Gestor Incidencias'}">
 					<c:set var="managerIncidenceAccess" value="true"></c:set>
+				</c:if>
+					<c:if test="${authority.name == 'Infra'}">
+					<c:set var="infraAccess" value="true"></c:set>
 				</c:if>
 				<c:if
 					test="${authority.name == 'Gestor Basecono'or authority.name == 'Release Manager'}">
@@ -165,6 +171,11 @@
 			<c:if test="${incidenceAccess}">
 				<li><a id="incidenceItem" href="<c:url value='/incidence/'/> ">
 						<span>Mis tickets</span>
+				</a></li>
+			</c:if>
+			<c:if test="${infraAccess}">
+				<li><a id="buttonInfraItem" href="<c:url value='/buttonInfra/'/> ">
+						<span>Mis botones</span>
 				</a></li>
 			</c:if>
 

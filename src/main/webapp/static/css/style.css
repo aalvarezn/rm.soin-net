@@ -3261,6 +3261,13 @@ none
 	background-color: #00b5d4 !important;
 }
 
+
+.btn-buttons, .btn-buttons:hover, .btn-buttons:active, .btn-buttons:focus
+	{
+border: 2px solid black;
+}
+
+
 .btn-default, .btn-default:hover, .btn-default:active, .btn-default:focus
 	{
 	background-color: #fff !important;

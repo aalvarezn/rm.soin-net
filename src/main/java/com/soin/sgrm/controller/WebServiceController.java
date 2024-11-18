@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -66,6 +67,7 @@ import com.soin.sgrm.model.TypeObject;
 import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
 import com.soin.sgrm.model.wf.NodeRFC;
+import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PConfigurationItem;
 import com.soin.sgrm.model.pos.PDependency;
 import com.soin.sgrm.model.pos.PImpact;
@@ -103,6 +105,7 @@ import com.soin.sgrm.service.StatusRFCService;
 import com.soin.sgrm.service.StatusService;
 import com.soin.sgrm.service.TypeObjectService;
 import com.soin.sgrm.service.UserInfoService;
+import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
 import com.soin.sgrm.service.pos.PDependencyService;
 import com.soin.sgrm.service.pos.PModuleService;
@@ -169,7 +172,10 @@ public class WebServiceController extends BaseController {
 	private Environment env;
 	@Autowired
 	private ProjectService projectService;
+	
 
+	@Autowired
+	private PButtonInfraFunctionService pButtonInfraFunctionService;
 	@Autowired
 	private PProjectService pprojectService;
 	@Autowired
@@ -1165,4 +1171,19 @@ public class WebServiceController extends BaseController {
 		return "";
 
 	}
+	@RequestMapping(value = { "/updateButton" }, method = RequestMethod.PUT)
+	 
+	    @ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	    public String updateButton(@RequestBody Map<String, String> payload) {
+	        // Aquí puedes procesar el parámetro recibido
+			
+		 	String function = payload.get("function");
+		 	PButtonInfraFunction buttonAction= pButtonInfraFunctionService.findByKey("function", function);
+		 	buttonAction.setStatus(false);
+		 	pButtonInfraFunctionService.update(buttonAction);
+	        System.out.println("Received button status: " + function);
+
+	        // Retorna un mensaje de confirmación
+ 	        return "Se actualizo el estado del boton " + buttonAction.getName();
+	    }
 }
