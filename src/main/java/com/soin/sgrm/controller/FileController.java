@@ -892,6 +892,8 @@ public class FileController extends BaseController {
 		pdocxVariables.releaseActions(release);
 		pdocxVariables.releaseDataBaseInstructions(release);
 		pdocxVariables.releaseInstalationInstructions(release);
+		pdocxVariables.addVariable("{{r plan_de_rollback_base_datos_prd}}",
+				(release.getProdRollbackPlan() != null ? release.getProdRollbackPlan() : Constant.EMPTYVARDOC));
 		pdocxVariables.addVariable("{{r pruebas_minimas_sugeridas_en_qa}}",
 				(release.getMinimal_evidence() != null ? release.getMinimal_evidence() : Constant.EMPTYVARDOC));
 	}

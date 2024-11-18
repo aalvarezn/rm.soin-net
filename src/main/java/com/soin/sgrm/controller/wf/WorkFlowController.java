@@ -299,7 +299,7 @@ public class WorkFlowController extends BaseController {
 				WorkFlowRFC workFlow = workFlowService.findByIdRFC(id);
 				return workFlow;
 			} else if (profileActive().equals("postgres")) {
-				WorkFlowRFC workFlow = workFlowService.findByIdRFC(id);
+				PWorkFlowRFC workFlow = pworkFlowService.findByIdRFC(id);
 				return workFlow;
 			}
 		

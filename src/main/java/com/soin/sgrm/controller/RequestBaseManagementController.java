@@ -336,7 +336,7 @@ public class RequestBaseManagementController extends BaseController {
 					requestBaseNew.setMotive(motive);
 					requestBaseNew.setRequestDate(dateFormat);
 					requestBaseService.update(requestBaseNew);
-
+					
 					StatusRequest statusChange = statusService.findByKey("name", "Borrador");
 					requestBaseNew.setStatus(statusChange);
 
@@ -454,8 +454,9 @@ public class RequestBaseManagementController extends BaseController {
 				requestBase.setOperator(getUserLogin().getFullName());
 				Timestamp dateFormatNow = CommonUtils.convertStringToTimestamp(dateChange, "dd/MM/yyyy hh:mm a");
 				requestBase.setRequestDate(dateFormatNow);
-
+				
 				requestBase.setMotive(motive);
+				String motiveNote=requestBase.getMotive();
 				PRequestBase requestBaseNew = new PRequestBase();
 				requestBaseNew.setCodeProyect(requestBase.getCodeProyect());
 				requestBaseNew.setFiles(requestBase.getFiles());
@@ -483,6 +484,7 @@ public class RequestBaseManagementController extends BaseController {
 					requestError.setError(error);
 					requestError.setRequest(requestBaseNew);
 					requestError.setObservations(motive);
+					errorVer = true;
 					Timestamp dateFormat = CommonUtils.convertStringToTimestamp(dateChange, "dd/MM/yyyy hh:mm a");
 					requestError.setErrorDate(dateFormat);
 					prequestErrorService.save(requestError);
@@ -586,11 +588,20 @@ public class RequestBaseManagementController extends BaseController {
 						String subject = getSubject(email, requestBaseNew);
 						Thread newThread = new Thread(() -> {
 							try {
-								pemailService.sendMailNotifyChangeStatusError(typeError, requestBaseNew.getNumRequest(),
-										" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
-										requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
-										senders, emailNotify, subject, requestBaseNew.getMotive(), note,
-										"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+								if(note.trim().equals("")) {
+									pemailService.sendMailNotifyChangeStatusError(typeError, requestBaseNew.getNumRequest(),
+											" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
+											requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
+											senders, emailNotify, subject, requestBaseNew.getMotive(), motiveNote,
+											"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+								}else {
+									pemailService.sendMailNotifyChangeStatusError(typeError, requestBaseNew.getNumRequest(),
+											" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
+											requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
+											senders, emailNotify, subject, requestBaseNew.getMotive(), note,
+											"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+								}
+								
 							} catch (Exception e) {
 								Sentry.capture(e, "release");
 							}
