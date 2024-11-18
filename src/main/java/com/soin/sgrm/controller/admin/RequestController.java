@@ -550,6 +550,7 @@ public class RequestController extends BaseController {
 			PProject proyect = null;
 			PRequest request = null;
 			Boolean existRequest = false;
+			String numberList="";
 			// Se recorren las configuracion para acceder a la hoja de TPOs
 			for (PGDoc config : configs) {
 				List<List<Object>> values = pgetSheets(config, "TPO´s");
@@ -574,7 +575,6 @@ public class RequestController extends BaseController {
 						if (tpoIndex != -1) {
 							// Se verfica si el requerimiento ya existe
 							existRequest = false;
-							
 							PRequest req = prequestService.listByTypeAndCodeSoin(type,
 									((String) row.get(tpoIndex)).trim());
 
@@ -584,6 +584,7 @@ public class RequestController extends BaseController {
 							}
 
 							try {
+								// Se crea en caso de que no exista
 								// Se crea en caso de que no exista
 								request = (!existRequest) ? new PRequest() : request;
 								request.setCode_soin((String) row.get(tpoIndex));
@@ -608,11 +609,17 @@ public class RequestController extends BaseController {
 									request.setActive(true);
 								}
 
-								if (existRequest)
+								if (existRequest) {
 									prequestService.update(request);
-								else
-									prequestService.save(request);
-
+								}else {
+									PRequest reqValidation = prequestService.findByName(
+											((String) row.get(tpoIndex)).trim(),(String) row.get(idIceIndex));
+									//valida que el codigoIce al menos para los TPOs no sean iguales para que no permita guardar iguales
+									if(!reqValidation.getCode_ice().equals(request.getCode_ice())) {
+										prequestService.save(request);
+									}
+									
+								}
 							} catch (Exception e) {
 								Sentry.capture(e, "request");
 								logger.log(MyLevel.RELEASE_ERROR, e.toString());
@@ -1054,6 +1061,9 @@ public class RequestController extends BaseController {
 
 							try {
 								// Se crea en caso de que no exista
+								if(((String) row.get(tpoIndex)).equals("TPO-3426")) {
+									System.out.println("aca estamos");
+								}
 								request = (!existRequest) ? new Request() : request;
 								request.setCode_soin((String) row.get(tpoIndex));
 								request.setCode_ice((String) row.get(idIceIndex));
