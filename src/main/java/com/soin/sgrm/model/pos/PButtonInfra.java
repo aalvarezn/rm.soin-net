@@ -47,19 +47,30 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "ACCESS_KEY")
 	private String accessKey;
 	
-	@Column(name = "DESCRIPCION")
-	private String description;
+
 	
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"SISTEMA_ID\"")
 	private PSystemInfo system;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "\"ID_FUNC_ENC\"")
+	private PButtonInfraFunction buttonOn;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "\"ID_FUNC_APAG\"")
+	private PButtonInfraFunction buttonOff;
+	
 
 	@Transient
 	private int systemId;
 	
+	@Transient
+	private Long functionOffId;
 	
+	@Transient
+	private Long functionOnId;
 
 	public Long getId() {
 		return id;
@@ -76,14 +87,6 @@ public class PButtonInfra implements Serializable{
 
 	public void setName(String name) {
 		this.name = name;
-	}
-	
-	public String getDescription() {
-		return description;
-	}
-
-	public void setDescription(String description) {
-		this.description = description;
 	}
 
 	public PSystemInfo getSystem() {
@@ -141,6 +144,40 @@ public class PButtonInfra implements Serializable{
 	public void setAccessKey(String accessKey) {
 		this.accessKey = accessKey;
 	}
+
+	public PButtonInfraFunction getButtonOn() {
+		return buttonOn;
+	}
+
+	public void setButtonOn(PButtonInfraFunction buttonOn) {
+		this.buttonOn = buttonOn;
+	}
+
+	public PButtonInfraFunction getButtonOff() {
+		return buttonOff;
+	}
+
+	public void setButtonOff(PButtonInfraFunction buttonOff) {
+		this.buttonOff = buttonOff;
+	}
+
+	public Long getFunctionOffId() {
+		return functionOffId;
+	}
+
+	public void setFunctionOffId(Long functionOffId) {
+		this.functionOffId = functionOffId;
+	}
+
+	public Long getFunctionOnId() {
+		return functionOnId;
+	}
+
+	public void setFunctionOnId(Long functionOnId) {
+		this.functionOnId = functionOnId;
+	}
+	
+	
 
 
 }

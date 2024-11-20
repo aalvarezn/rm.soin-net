@@ -61,12 +61,14 @@ public class ButtonManagerController extends BaseController {
 
 	@RequestMapping(value = { "", "/" }, method = RequestMethod.GET)
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session) {
-
-	
-		model.addAttribute("systems", psystemService.listAll());
-		model.addAttribute("system", new PProject());
-		model.addAttribute("emailTemplate", new PEmailTemplate());
-
+		try {
+			model.addAttribute("functions", pbuttonFunctionInfraService.findAll());
+			model.addAttribute("systems", psystemService.listAll());
+			model.addAttribute("system", new PButtonInfraFunction());
+			model.addAttribute("emailTemplate", new PEmailTemplate());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return "buttons/button";
 	}
 
@@ -87,14 +89,14 @@ public class ButtonManagerController extends BaseController {
 			}
 
 			String dateRange = request.getParameter("dateRange");
-			if(systemId==0) {
+			if (systemId == 0) {
 				JsonSheet<PButtonInfra> buttons = new JsonSheet<>();
 				buttons.setData(pButtonInfraService.findAll());
 				return buttons;
-			}else {
-				return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange, systemId);
+			} else {
+				return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
+						systemId);
 			}
-			
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -102,13 +104,14 @@ public class ButtonManagerController extends BaseController {
 
 		return null;
 	}
+
 	@RequestMapping(value = { "/listButtons/{id}" }, method = RequestMethod.GET)
 	public @ResponseBody JsonSheet<?> listButtons(@PathVariable Long id, Locale locale, Model model) {
 
 		try {
-				JsonSheet<PButtonInfraFunction> listButtons = new JsonSheet<>();
-				listButtons.setData(pbuttonFunctionInfraService.listButtons(id));
-				return listButtons;
+			JsonSheet<PButtonInfraFunction> listButtons = new JsonSheet<>();
+			listButtons.setData(pbuttonFunctionInfraService.listButtons(id));
+			return listButtons;
 		} catch (Exception e) {
 			Sentry.capture(e, "listButtons");
 
@@ -123,13 +126,16 @@ public class ButtonManagerController extends BaseController {
 		JsonResponse res = new JsonResponse();
 		try {
 			res.setStatus("success");
-			
-				PSystemInfo system=psystemService.findById(pbuttonInfra.getSystemId());
-				pbuttonInfra.setSystem(system);
-				pButtonInfraService.save(pbuttonInfra);
-				res.setMessage("Se agrego correctamente el boton!");
-			
-		
+
+			PSystemInfo system = psystemService.findById(pbuttonInfra.getSystemId());
+			pbuttonInfra.setSystem(system);
+			PButtonInfraFunction buttonOn=pbuttonFunctionInfraService.findById(pbuttonInfra.getFunctionOnId());
+			PButtonInfraFunction buttonOff=pbuttonFunctionInfraService.findById(pbuttonInfra.getFunctionOffId());
+			pbuttonInfra.setButtonOn(buttonOn);
+			pbuttonInfra.setButtonOff(buttonOff);
+			pButtonInfraService.save(pbuttonInfra);
+			res.setMessage("Se agrego correctamente el boton!");
+
 		} catch (Exception e) {
 			Sentry.capture(e, "pbuttonInfra");
 			res.setStatus("error");
@@ -138,20 +144,20 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
-	
+
 	@RequestMapping(path = "saveButtons", method = RequestMethod.POST)
-	public @ResponseBody JsonResponse saveButtons(HttpServletRequest request, @RequestBody PButtonInfraFunction pButtonInfraFunction) {
+	public @ResponseBody JsonResponse saveButtons(HttpServletRequest request,
+			@RequestBody PButtonInfraFunction pButtonInfraFunction) {
 		JsonResponse res = new JsonResponse();
 		try {
 			res.setStatus("success");
+
 			
-				PButtonInfra button=pButtonInfraService.findById(pButtonInfraFunction.getButtonId());
-				pButtonInfraFunction.setButton(button);
-				pButtonInfraFunction.setStatus(false);
-				pbuttonFunctionInfraService.save(pButtonInfraFunction);
-				res.setMessage("Se agrego correctamente el boton!");
 			
-		
+			pButtonInfraFunction.setStatus("0");
+			pbuttonFunctionInfraService.save(pButtonInfraFunction);
+			res.setMessage("Se agrego correctamente el boton!");
+
 		} catch (Exception e) {
 			Sentry.capture(e, "pbuttonInfra");
 			res.setStatus("error");
@@ -160,14 +166,16 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
+
 	@RequestMapping(value = "/updateButtons", method = RequestMethod.PUT)
-	public @ResponseBody JsonResponse update(HttpServletRequest request,@RequestBody PButtonInfraFunction uptpbuttonInfra) {
+	public @ResponseBody JsonResponse update(HttpServletRequest request,
+			@RequestBody PButtonInfraFunction uptpbuttonInfra) {
 		JsonResponse res = new JsonResponse();
 		try {
 			res.setStatus("success");
-			PButtonInfra button=pButtonInfraService.findById(uptpbuttonInfra.getButtonId());
-			uptpbuttonInfra.setButton(button);
-			PButtonInfraFunction oldStatusButtonInfra=pbuttonFunctionInfraService.findById(uptpbuttonInfra.getId());
+			PButtonInfra button = pButtonInfraService.findById(uptpbuttonInfra.getButtonId());
+			
+			PButtonInfraFunction oldStatusButtonInfra = pbuttonFunctionInfraService.findById(uptpbuttonInfra.getId());
 			uptpbuttonInfra.setStatus(oldStatusButtonInfra.getStatus());
 			pbuttonFunctionInfraService.update(uptpbuttonInfra);
 			res.setMessage("Se modifico correctamente el boton!");
@@ -179,6 +187,7 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
+
 	@RequestMapping(value = "deleteButton/{id}", method = RequestMethod.DELETE)
 	public @ResponseBody JsonResponse deleteButton(@PathVariable Long id, Model model) {
 		JsonResponse res = new JsonResponse();
@@ -195,15 +204,18 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
-	
 
 	@RequestMapping(value = "/", method = RequestMethod.PUT)
-	public @ResponseBody JsonResponse update(HttpServletRequest request,@RequestBody PButtonInfra uptpbuttonInfra) {
+	public @ResponseBody JsonResponse update(HttpServletRequest request, @RequestBody PButtonInfra uptpbuttonInfra) {
 		JsonResponse res = new JsonResponse();
 		try {
 			res.setStatus("success");
-			PSystemInfo system=psystemService.findById(uptpbuttonInfra.getSystemId());
+			PSystemInfo system = psystemService.findById(uptpbuttonInfra.getSystemId());
 			uptpbuttonInfra.setSystem(system);
+			PButtonInfraFunction buttonOn=pbuttonFunctionInfraService.findById(uptpbuttonInfra.getFunctionOnId());
+			PButtonInfraFunction buttonOff=pbuttonFunctionInfraService.findById(uptpbuttonInfra.getFunctionOffId());
+			uptpbuttonInfra.setButtonOn(buttonOn);
+			uptpbuttonInfra.setButtonOff(buttonOff);
 			pButtonInfraService.update(uptpbuttonInfra);
 			res.setMessage("Se modifico correctamente el boton!");
 		} catch (Exception e) {
@@ -231,24 +243,25 @@ public class ButtonManagerController extends BaseController {
 		}
 		return res;
 	}
-	
+
 	@RequestMapping(path = "/validateSystemId", method = RequestMethod.POST)
-	public @ResponseBody String  checkSysName(HttpServletRequest request, @RequestParam("systemId") Integer systemId,@RequestParam("sId") Long sId) {
+	public @ResponseBody String checkSysName(HttpServletRequest request, @RequestParam("systemId") Integer systemId,
+			@RequestParam("sId") Long sId) {
 
 		try {
-			boolean exists=false;
-			if(sId==null) {
+			boolean exists = false;
+			if (sId == null) {
 				exists = pButtonInfraService.existsBySystemId(systemId);
-			}else {
-				 exists = pButtonInfraService.existsBySystemIdandId(sId,systemId);
+			} else {
+				exists = pButtonInfraService.existsBySystemIdandId(sId, systemId);
 			}
-			 
-			 return exists ? "false" : "true";
+
+			return exists ? "false" : "true";
 		} catch (Exception e) {
 			Sentry.capture(e, "request");
 
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
-		return "false" ;
+		return "false";
 	}
 }

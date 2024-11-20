@@ -69,9 +69,6 @@ function initDataTable() {
 							"mDataProp" : 'name'
 						},
 						{
-							"mDataProp" : 'description'
-						},
-						{
 							"mDataProp" : 'type'
 						},
 						{
@@ -202,7 +199,8 @@ function showbutton(index){
 	$fmbutton.find('#sAK').val(obj.accessKey);
 	$fmbutton.find('#sSK').val(obj.secretKey);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
-	$fmbutton.find('#sDescription').val(obj.description);
+	$fmbutton.find('#idFunctionOn').selectpicker('val',obj.buttonOn.id);
+	$fmbutton.find('#idFunctionOff').selectpicker('val',obj.buttonOff.id);
 	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);
 	$fmbutton.find('#sType').selectpicker('val',obj.type);
 	toggleAccountFields();
@@ -284,7 +282,8 @@ function updatebutton() {
 					secretKey : $fmbutton.find('#sSK').val(),
 					accessKey : $fmbutton.find('#sAK').val(),
 					systemId :$fmbutton.find('#systemId').val(),
-					description:$fmbutton.find('#sDescription').val(),
+					functionOnId :$fmbutton.find('#functionOnId').val(),
+					functionOffId :$fmbutton.find('#functionOffId').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -327,7 +326,8 @@ function savebutton() {
 					secretKey : $fmbutton.find('#sSK').val(),
 					accessKey : $fmbutton.find('#sAK').val(),
 					systemId :$fmbutton.find('#systemId').val(),
-					description:$fmbutton.find('#sDescription').val(),
+					functionOnId :$fmbutton.find('#functionOnId').val(),
+					functionOffId :$fmbutton.find('#functionOffId').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -467,7 +467,11 @@ function addbutton(){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
 	$fmbutton.find('#systemId').selectpicker('val',"");
+	$fmbutton.find('#functionOffId').selectpicker('val',"");
+	$fmbutton.find('#functionOnId').selectpicker('val',"");
 	$fmbutton.find('#systemId').selectpicker('refresh');
+	$fmbutton.find('#functionOffId').selectpicker('refresh');
+	$fmbutton.find('#functionOnId').selectpicker('refresh');
 	$mdbutton.find('#save').show();
 	$mdbutton.find('#update').hide();
 	$mdbutton.find('#largeModalLabel').text("Agregar Boton Infra");

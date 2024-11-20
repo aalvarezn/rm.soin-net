@@ -82,7 +82,6 @@
 								<tr>
 									<th></th>
 									<th>Nombre</th>
-									<th>Descripción</th>
 									<th>Tipo</th>
 									<th>ID_Cuenta</th>
 									<th>Region</th>

@@ -25,5 +25,7 @@ public interface PButtonInfraService extends BaseService<Long, PButtonInfra>{
 	public JsonSheet<?> findAllButton(Integer sEcho, Integer iDisplayStart, Integer iDisplayLength,
 			String sSearch, String dateRange, Integer systemId);
 
+	public List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem);
+
 
 }

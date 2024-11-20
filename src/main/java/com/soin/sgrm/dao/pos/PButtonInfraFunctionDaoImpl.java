@@ -2,12 +2,9 @@ package com.soin.sgrm.dao.pos;
 
 import java.util.List;
 
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
-import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PButtonInfraFunction;
 
 @Repository
@@ -20,4 +17,5 @@ public class PButtonInfraFunctionDaoImpl extends  AbstractDao<Long, PButtonInfra
     		.add(Restrictions.eq("button.id", id))
     		.list();
 	}
+
 }

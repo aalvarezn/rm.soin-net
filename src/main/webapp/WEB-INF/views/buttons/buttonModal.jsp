@@ -18,6 +18,19 @@
 					</div>
 					<div class="row clearfix">
 						<div class="row m-t-20">
+								<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
+								<label for="name">Sistema</label>
+								<div class="form-group">
+									<select id="systemId" name="systemId"
+										class="form-control show-tick selectpicker"
+										data-live-search="true">
+										<option value="">-- Seleccione una opci&oacute;n --</option>
+										<c:forEach items="${systems}" var="system">
+											<option value="${system.id}">${system.name }</option>
+										</c:forEach>
+									</select>
+								</div>
+							</div>
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
 								<label for="name">Nombre</label>
 								<div class="form-group">
@@ -41,29 +54,33 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
-								<label for="name">Descripción</label>
-								<div class="form-group">
-									<div class="form-line">
-										<input type="text" class="form-control" id="sDescription"
-											maxlength="100" name="sDescription"
-											placeholder="Ingrese una descripción" style="height: 60px;">
-										<div class="help-info">Máx. 100 caracteres</div>
-									</div>
-								</div>
-							</div>
+					
 						</div>
 						<div class="row">
 
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
-								<label for="name">Sistema</label>
+								<label for="name">Funcion encendido</label>
 								<div class="form-group">
-									<select id="systemId" name="systemId"
+									<select id="functionOnId" name="functionOnId"
 										class="form-control show-tick selectpicker"
 										data-live-search="true">
 										<option value="">-- Seleccione una opci&oacute;n --</option>
-										<c:forEach items="${systems}" var="system">
-											<option value="${system.id}">${system.name }</option>
+										<c:forEach items="${functions}" var="function">
+											<option value="${function.id}">${function.description }</option>
+										</c:forEach>
+									</select>
+								</div>
+							</div>
+							
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
+								<label for="name">Funcion apagado</label>
+								<div class="form-group">
+									<select id="functionOffId" name="functionOffId"
+										class="form-control show-tick selectpicker"
+										data-live-search="true">
+										<option value="">-- Seleccione una opci&oacute;n --</option>
+										<c:forEach items="${functions}" var="function">
+											<option value="${function.id}">${function.description }</option>
 										</c:forEach>
 									</select>
 								</div>
