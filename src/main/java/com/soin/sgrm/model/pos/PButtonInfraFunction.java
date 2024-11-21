@@ -27,10 +27,7 @@ public class PButtonInfraFunction implements Serializable{
 	@GenericGenerator(name = "increment", strategy = "increment")
 	@Column(name = "ID")
 	private Long id;
-	
-	@Column(name = "NOMBRE")
-	private String name;
-	
+
 	@Column(name = "FUNCION")
 	private String function;
 
@@ -38,15 +35,13 @@ public class PButtonInfraFunction implements Serializable{
 	@Column(name = "DESCRIPCION")
 	private String description;
 	
-	@Column(name = "COLOR")
+	@Column(name = "COLOR_FUNCION")
 	private String color;
 	
-	@Column(name = "ESTADO")
-	private boolean status;
+	@Column(name = "ESTADO_DEFAULT")
+	private String status;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "\"ID_BOTON\"")
-	private PButtonInfra button;
+
 	
 
 	@Transient
@@ -62,14 +57,6 @@ public class PButtonInfraFunction implements Serializable{
 		this.id = id;
 	}
 
-	
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
 
 	public String getFunction() {
 		return function;
@@ -85,15 +72,6 @@ public class PButtonInfraFunction implements Serializable{
 
 	public void setDescription(String description) {
 		this.description = description;
-	}
-
-	
-	public PButtonInfra getButton() {
-		return button;
-	}
-
-	public void setButton(PButtonInfra button) {
-		this.button = button;
 	}
 
 	public Long getButtonId() {
@@ -112,14 +90,12 @@ public class PButtonInfraFunction implements Serializable{
 		this.color = color;
 	}
 
-	public boolean getStatus() {
+	public String getStatus() {
 		return status;
 	}
 
-	public void setStatus(boolean status) {
+	public void setStatus(String status) {
 		this.status = status;
 	}
-
-
 
 }

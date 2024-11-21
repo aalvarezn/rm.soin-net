@@ -19,4 +19,6 @@ public interface PButtonInfraDao extends BaseDao<Long, PButtonInfra> {
 
 	public boolean existsBySystemIdandId(Long sId, Integer systemId);
 
+	List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem);
+
 }

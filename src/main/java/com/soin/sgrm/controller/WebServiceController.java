@@ -1179,11 +1179,11 @@ public class WebServiceController extends BaseController {
 			
 		 	String function = payload.get("function");
 		 	PButtonInfraFunction buttonAction= pButtonInfraFunctionService.findByKey("function", function);
-		 	buttonAction.setStatus(false);
+		 	buttonAction.setStatus("-1");
 		 	pButtonInfraFunctionService.update(buttonAction);
 	        System.out.println("Received button status: " + function);
 
 	        // Retorna un mensaje de confirmación
- 	        return "Se actualizo el estado del boton " + buttonAction.getName();
+ 	        return "Se actualizo el estado del boton " + buttonAction.getDescription();
 	    }
 }

@@ -3,6 +3,7 @@ package com.soin.sgrm.controller;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -90,7 +91,12 @@ public class ButtonInfraController extends BaseController {
 			RedirectAttributes redirectAttributes) {
 		try {
 			List<PSystem> systems = psystemService.listProjectsall(getUserLogin().getId());
-			model.addAttribute("systems", systems);
+			List<Integer> idsSystem=new ArrayList<>();
+			for(PSystem system: systems) {
+				idsSystem.add(system.getId());
+			}
+			List<PButtonInfra> buttons= pbuttonInfraService.listOrderBySystem(idsSystem);
+			model.addAttribute("buttons", buttons);
 		} catch (Exception e) {
 			Sentry.capture(e, "buttonInfra");
 			e.printStackTrace();
@@ -134,12 +140,18 @@ public class ButtonInfraController extends BaseController {
 		JsonResponse res = new JsonResponse();
 		try {
 
-			PButtonInfraFunction buttonAction = pbuttonFunctionInfraService.findById(id);
-			PButtonInfra button=buttonAction.getButton();
+			PButtonInfraFunction buttonAction =null;
+			PButtonInfra button=pbuttonInfraService.findById(id);
+			String validate="1";
+			if(validate.equals("1")) {
+				buttonAction=button.getButtonOn();
+			}else {
+				buttonAction=button.getButtonOff();
+			}
 			PButtonInfraLog logButtonAction = new PButtonInfraLog();
 			logButtonAction.setButtonAction(buttonAction);
 			logButtonAction.setUserName(getUserLogin().getFullName());
-			logButtonAction.setName(buttonAction.getName());
+			logButtonAction.setName(buttonAction.getDescription());
 			logButtonAction.setPbutton(button);
 			logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 			String id_cuenta = button.getIdAccount();
@@ -168,7 +180,7 @@ public class ButtonInfraController extends BaseController {
 				JsonNode jsonNode = mapper.readTree(response.getResult());
 				int statusCode = jsonNode.get("statusCode").asInt();
 				if(statusCode==200) {
-					buttonAction.setStatus(true);	
+					buttonAction.setStatus("2");	
 					pbuttonFunctionInfraService.update(buttonAction);
 				}
 				String body = jsonNode.get("body").asText();
@@ -212,7 +224,7 @@ public class ButtonInfraController extends BaseController {
 				JsonNode jsonNode = mapper.readTree(responsePayload);
 				int statusCode = jsonNode.get("statusCode").asInt();
 				if(statusCode==200) {
-					buttonAction.setStatus(true);	
+					buttonAction.setStatus("2");	
 				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 

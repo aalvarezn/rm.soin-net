@@ -3,11 +3,13 @@ package com.soin.sgrm.dao.pos;
 import java.util.List;
 
 import org.hibernate.Criteria;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
 import com.soin.sgrm.model.pos.PButtonInfra;
+import com.soin.sgrm.model.pos.PButtonInfraFunction;
 
 @Repository
 public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implements PButtonInfraDao{
@@ -67,6 +69,17 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 		crit.setProjection(Projections.rowCount());
 	    Long count = (Long) crit.uniqueResult();
 		return !(count > 0);
+	}
+	
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem) {
+		return getSession().createCriteria(PButtonInfra.class)
+		        .createAlias("system", "systems")
+		        .add(Restrictions.in("system.id", idsSystem))
+		        .addOrder(Order.asc("system.id")) 
+		        .list();
 	}
 
 

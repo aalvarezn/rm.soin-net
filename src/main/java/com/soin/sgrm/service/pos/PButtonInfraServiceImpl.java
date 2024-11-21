@@ -171,4 +171,9 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 		return dao.findAll(sEcho, iDisplayStart, iDisplayLength, columns, qSrch, fetchs, alias,4);
 	}
 
+	@Override
+	public List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem) {
+		return dao.listOrderBySystem(idsSystem);
+	}
+
 }

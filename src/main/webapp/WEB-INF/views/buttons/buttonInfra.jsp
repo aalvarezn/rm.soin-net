@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
@@ -64,7 +65,6 @@
 <style>
 @media ( max-width : 1864px) {
 	#requestDateEstimate+.bootstrap-datetimepicker-widget {
-		
 		position: relative;
 		/* Estilos personalizados para el calendario */
 		bottom: calc(100% + 2px) !important;
@@ -110,7 +110,7 @@
 
 			<!-- tableFilters -->
 			<div id="tableFilters" class="row clearfix m-t-20">
-			<div class="row clearfix">
+				<div class="row clearfix">
 					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 						<div class="" style="padding-top: -5pc;">
 							<h2 class="title-Adm m-t-0">Botones Infraestructura</h2>
@@ -118,52 +118,38 @@
 						<hr>
 					</div>
 				</div>
-				<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12">
-					<label>Sistemas</label>
-					<div class="form-group m-b-0">
-						<select id="systemId" class="form-control show-tick selectpicker"
-							data-live-search="true">
-							<option value="0">-- Todos --</option>
-							<c:forEach items="${systems}" var="system">
-								<option value="${system.id }">${system.name }</option>
-							</c:forEach>
-						</select>
-					</div>
-				</div>
-				<div class="col-lg-2 col-md-2 col-sm-12 col-xs-12">
-					<div class="button-demo-refresh" style="padding-top: 25px;">
-						<button title="Refrescar tabla con filtros!" type="button"
-							class="btn btn-primary setIcon" onclick="refreshTable()">
-							<span><i class="material-icons m-t--2 ">update</i></span>
-						</button>
-					</div>
-				</div>
 			</div>
-			<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
-				<div id="tableSection" class="row clearfix">
-					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-						<div class="body ">
-							<div class="body table-responsive">
-								<table id="dtButtonInfra"
-									class="table table-bordered table-striped table-hover dataTable">
-									<thead>
-										<tr>
-											<th></th>
-											<th>Nombre</th>
-											<th>Descripcion</th>
-											<th>Sistema</th>
-											<th class="actCol" style="text-align: center;">Accion</th>
-										</tr>
-									</thead>
 
-								</table>
-							</div>
-						</div>
-					</div>
-				</div>
-
-			</div>
 		</div>
+		<c:set var="lastSystem" value="" />
+
+		<!-- Iterar sobre los botones -->
+		<c:forEach var="boton" items="${buttons}">
+			<!-- Verifica si el sistema cambió -->
+			<c:if test="${boton.system.name != lastSystem}">
+				<!-- Si cambió, cierra el bloque anterior (si existe) -->
+				<c:if test="${lastSystem != ''}">
+					</div>
+					<!-- Cierre del bloque del sistema anterior -->
+				</c:if>
+
+				<!-- Abre un nuevo bloque para el sistema actual -->
+				<div>
+					<h3>${boton.system.name}</h3>
+			</c:if>
+
+			<!-- Renderiza el botón dentro del bloque del sistema -->
+			<button>${boton.name}</button>
+
+			<!-- Actualiza la variable para el sistema actual -->
+			<c:set var="lastSystem" value="${boton.system.name}" />
+		</c:forEach>
+
+		<!-- Cierra el último bloque -->
+		<c:if test="${lastSystem != ''}">
+			</div>
+			<!-- Cierre del último sistema -->
+		</c:if>
 	</section>
 
 	<%@include file="../plantilla/footer.jsp"%>
@@ -175,8 +161,7 @@
 		src="<c:url value='/static/js/pages/forms/basic-form-elements.js'/>"></script>
 	<script
 		src="<c:url value='/static/js/pages/tables/jquery-datatable.js'/>"></script>
-	<script
-		src="<c:url value='/static/js/button/buttonInfra.js'/>"></script>
+	<script src="<c:url value='/static/js/button/buttonInfra.js'/>"></script>
 
 	<script
 		src="<c:url value='/static/plugins/jquery-tag-input/jquery.tagsinput-revisited.js'/>"></script>
