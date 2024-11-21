@@ -3,7 +3,7 @@ var $dtRequests;
 var $formChangeStatus = $('#changeStatusForm');
 var $formChangeUser = $('#changeUserForm');
 var $trackingRequestForm = $('#trackingRequestForm');
-var switchStatus=false;
+var switchStatus=true;
 $(document).ready(function() {
 	$('input[name="daterange"]').daterangepicker({
 		"autoUpdateInput": false,
@@ -317,7 +317,8 @@ function changeStatusRequest(idRequest) {
 	$formChangeStatus.find('.form-line').removeClass('error');
 	$formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
+	$('#divEmailNot').attr( "hidden",true);
 	$('#divDateEstimate').attr( "hidden",true);
 	$('#changeStatusModal').modal('show');
 	
@@ -364,9 +365,11 @@ function showSendEmail(){
 			
 			 switchStatus= $(this).is(':checked');
 			 console.log(switchStatus);
+			 $('#divEmailNot').attr( "hidden",true);
 			$('#divEmail').attr( "hidden",false);
 		} else {
 			$('#divEmail').attr( "hidden",true);
+			$('#divEmailNot').attr( "hidden",false);
 			switchStatus= $(this).is(':checked');
 			 console.log(switchStatus);
 		}
@@ -388,7 +391,7 @@ function saveChangeStatusModal(){
 			idError: $formChangeStatus.find('#errorId').children("option:selected").val(),
 			dateChange: $formChangeStatus.find('#dateChange').val(),
 			requestDateEstimate: $formChangeStatus.find('#requestDateEstimate').val(),
-			motive: $formChangeStatus.find('#motive').val(),
+			motive: switchStatus?$formChangeStatus.find('#motive').val():$formChangeStatus.find('#motive').val()+" no se envia correo porque: "+$formChangeStatus.find('#emailNot').val(),
 			sendEmail:switchStatus,
 			senders:$formChangeStatus.find('#senders').val(),
 			note:$formChangeStatus.find('#note').val()
@@ -439,26 +442,42 @@ function validStatusRequest() {
 			
 			var statusSelected =$("#statusId").find("option:selected").text();
 			if(select.id==="errorId"&&statusSelected!=="Error"){
-				valid = true;
+			
 			}else{
 				$formChangeStatus.find('#'+select.id+"_error").css("visibility","visible");
 				$formChangeStatus.find('#'+select.id+"_error").addClass('activeError');
 				valid = false;
 			}
-		
+			console.log("estoy entrando aca"+select.id+valid);
 		}
 	});
 
 	$.each($formChangeStatus.find('textarea[required]'), function( index, textarea ) {
-		if($.trim(textarea.value).length == 0 || textarea.value == ""){
-			$formChangeStatus.find('#'+textarea.id+"_error").css("visibility","visible");
-			$formChangeStatus.find('#'+textarea.id+"_error").addClass('activeError');
-			$formChangeStatus.find('#'+textarea.id+"").parent().attr("class",
-			"form-line error focused");
-			valid = false;
+		console.log(textarea.id);
+		if(switchStatus){
+			if(textarea.id==="emailNot"){
+		
+			}else{
+				if($.trim(textarea.value).length == 0 || textarea.value == ""){
+				$formChangeStatus.find('#'+textarea.id+"_error").css("visibility","visible");
+				$formChangeStatus.find('#'+textarea.id+"_error").addClass('activeError');
+				$formChangeStatus.find('#'+textarea.id+"").parent().attr("class",
+				"form-line error focused");
+				valid = false;
+				}
+			}
+			
+		}else{
+			if($.trim(textarea.value).length == 0 || textarea.value == ""){
+				$formChangeStatus.find('#'+textarea.id+"_error").css("visibility","visible");
+				$formChangeStatus.find('#'+textarea.id+"_error").addClass('activeError');
+				$formChangeStatus.find('#'+textarea.id+"").parent().attr("class",
+				"form-line error focused");
+				valid = false;
+			}
 		}
+		
 	});
-	
 	$.each($formChangeStatus.find('input[required]'), function( index, input ) {
 		if($.trim(input.value) === ""){
 			console.log(input.id);
@@ -486,9 +505,7 @@ function validStatusRequest() {
 			"form-line error focused");
 			valid = false;
 			}
-		}
-	});
-
+		}});
 	return valid;
 }
 

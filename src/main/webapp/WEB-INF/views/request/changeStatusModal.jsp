@@ -63,8 +63,8 @@
 									<input required="required" type='text'
 										class="form-control datetimepicker" id='requestDateEstimate' />
 								</div>
-								<label id="requestDateEstimate_error" class="error fieldError" for="name"
-									style="visibility: hidden">Campo Requerido.</label>
+								<label id="requestDateEstimate_error" class="error fieldError"
+									for="name" style="visibility: hidden">Campo Requerido.</label>
 							</div>
 						</div>
 						<div id="divError" hidden
@@ -99,10 +99,28 @@
 							<div class="form-group m-b-0i" style="margin-top: 3%">
 								<div class="switch">
 									<label>NO<input id="sendMail" type="checkbox"
-										name="sendMail"><span class="lever"></span>S&Iacute;
+										name="sendMail" checked><span class="lever"></span>S&Iacute;
 									</label>
 								</div>
 							</div>
+						</div>
+						<div id="divEmailNot" hidden>
+							<div class="col-lg-12 col-md-12 col-sm-6 col-xs-12"
+								style="margin-top: 5%">
+								<label for="email_address">Justificaci&oacute;n de no
+									envio de correo</label>
+								<div class="form-group m-b-0i">
+									<div class="form-line">
+										<textarea required="required" rows="2" cols="" id="emailNot" name="emailNot"
+											class="form-control"
+											placeholder="Ingrese una nota del por que no se envia correo..."
+											style="height: 67px;" maxlength="200"></textarea>
+									</div>
+									<label id="emailNot_error" class="error fieldError" for="name"
+										style="visibility: hidden;">Campo Requerido.</label>
+								</div>
+							</div>
+
 						</div>
 						<div id="divEmail" hidden>
 							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12"
@@ -119,7 +137,7 @@
 								</div>
 
 							</div>
-							<div class="col-lg-12 col-md-12 col-sm-6 col-xs-6">
+							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 								<label for="email_address">Nota</label>
 								<div class="form-group m-b-0i">
 									<div class="form-line">
