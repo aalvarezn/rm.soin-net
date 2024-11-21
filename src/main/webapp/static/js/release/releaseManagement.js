@@ -2,7 +2,7 @@ var releaseTable = $('#dtReleases').DataTable();
 var formChangeUser = $('#changeUserForm');
 var formChangeStatus = $('#changeStatusForm');
 var trackingReleaseForm = $('#trackingReleaseForm');
-var switchStatus=false;
+var switchStatus=true;
 $(function() {
 	activeItemMenu("managemetReleaseItem");
 	$('input[name="daterange"]').daterangepicker({
@@ -281,7 +281,7 @@ function changeStatusRelease(releaseId) {
 	formChangeStatus.find('.form-line').removeClass('error');
 	formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
 	formChangeStatus.find('#dateChange').val(moment().format('DD/MM/YYYY hh:mm a'))
 	$('#changeStatusModal').modal('show');
 }

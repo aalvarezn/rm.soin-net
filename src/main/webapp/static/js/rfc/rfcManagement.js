@@ -3,7 +3,7 @@ var $dtRFCs;
 var $formChangeStatus = $('#changeStatusForm');
 var $formChangeUser = $('#changeUserForm');
 var $trackingRFCForm = $('#trackingRFCForm');
-var switchStatus=false;
+var switchStatus=true;
 $(document).ready(function() {
 	$('input[name="daterange"]').daterangepicker({
 		"autoUpdateInput": false,
@@ -300,7 +300,7 @@ function changeStatusRFC(idRFC) {
 	$formChangeStatus.find('.form-line').removeClass('error');
 	$formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
 	$('#changeStatusModal').modal('show');
 }
 

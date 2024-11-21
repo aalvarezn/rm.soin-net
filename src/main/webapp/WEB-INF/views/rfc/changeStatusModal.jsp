@@ -87,7 +87,7 @@
 							<div class="form-group m-b-0i" style="margin-top: 3%">
 								<div class="switch">
 									<label>NO<input id="sendMail" type="checkbox"
-										name="sendMail"><span class="lever"></span>S&Iacute;
+										name="sendMail" checked><span class="lever"></span>S&Iacute;
 									</label>
 								</div>
 							</div>

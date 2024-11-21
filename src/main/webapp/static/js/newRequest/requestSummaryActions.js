@@ -1,5 +1,5 @@
 var $formChangeStatus = $('#changeStatusForm');
-var switchStatus=false;
+var switchStatus=true;
 $(function() {
 	
 	$('.tableIni').DataTable({
@@ -156,7 +156,7 @@ function changeStatusRequest(requestId, requestNumRequest,ccs) {
 	$formChangeStatus.find('.form-line').removeClass('error');
 	$formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
 	$('#divDateEstimate').attr( "hidden",true);
 	$('#changeStatusModal').modal('show');
 }

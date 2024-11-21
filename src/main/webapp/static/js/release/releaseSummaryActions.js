@@ -1,6 +1,6 @@
 var $formChangeStatus = $('#changeStatusForm');
 var $dtRFCs;
-var switchStatus=false;
+var switchStatus=true;
 $(function() {
 	$("#contentSummary textarea").parent().removeClass(
 	'focused');
@@ -133,7 +133,7 @@ function changeStatusRelease(releaseId, releaseNumber,cc) {
 	$formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
 	$formChangeStatus.find('#dateChange').val(moment().format('DD/MM/YYYY hh:mm a'));
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
 	$('#changeStatusModal').modal('show');
 }
 

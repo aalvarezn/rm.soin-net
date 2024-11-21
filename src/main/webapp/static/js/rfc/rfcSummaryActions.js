@@ -1,5 +1,5 @@
 var $formChangeStatus = $('#changeStatusForm');
-var switchStatus=false;
+var switchStatus=true;
 $(function() {
 	//initImpactFormValidation();
 	$("#contentSummary textarea").parent().removeClass(
@@ -122,7 +122,7 @@ function changeStatusRFC(releaseId, rfcNumRequest,cc) {
 	$formChangeStatus.find('.form-line').removeClass('error');
 	$formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
 	$('#changeStatusModal').modal('show');
 }
 
