@@ -113,7 +113,7 @@
 				<div class="row clearfix">
 					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 						<div class="" style="padding-top: -5pc;">
-							<h2 class="title-Adm m-t-0">Botones Infraestructura</h2>
+							<h3 class="title-Adm m-t-0">Botones Infraestructura</h3>
 						</div>
 						<hr>
 					</div>
@@ -130,16 +130,22 @@
 				<!-- Si cambió, cierra el bloque anterior (si existe) -->
 				<c:if test="${lastSystem != ''}">
 					</div>
+					</div>
 					<!-- Cierre del bloque del sistema anterior -->
 				</c:if>
-
-				<!-- Abre un nuevo bloque para el sistema actual -->
-				<div>
-					<h3>${boton.system.name}</h3>
+				<div class="row clearfix activeSection">
+					<!-- Abre un nuevo bloque para el sistema actual -->
+					<div class="col-sm-12">
+						<h5 class="titularesbotones">${boton.system.name}</h5>
 			</c:if>
 
 			<!-- Renderiza el botón dentro del bloque del sistema -->
-			<button>${boton.name}</button>
+			
+			<button type="button" class="btn btn-default setIcon" style="margin-top:20px; margin-bottom:20px;"
+				onclick="actionButton'${boton.id}')">
+				<span>${boton.name}</span>
+			</button>
+		
 
 			<!-- Actualiza la variable para el sistema actual -->
 			<c:set var="lastSystem" value="${boton.system.name}" />

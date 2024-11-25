@@ -47,9 +47,9 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "ACCESS_KEY")
 	private String accessKey;
 	
-
+	@Column(name="ESTADO")
+	private String status;
 	
-
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"SISTEMA_ID\"")
 	private PSystemInfo system;
@@ -176,8 +176,13 @@ public class PButtonInfra implements Serializable{
 	public void setFunctionOnId(Long functionOnId) {
 		this.functionOnId = functionOnId;
 	}
-	
-	
 
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
 
 }

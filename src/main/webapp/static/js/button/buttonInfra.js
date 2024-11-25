@@ -9,7 +9,7 @@ var switchStatus=false;
 $(document).ready(function() {
 	// initImpactFormValidation
 	activeItemMenu("buttonInfraItem");
-	initButtonTable();
+	//initButtonTable();
 });
 
 $('#tableFilters #systemId').change(function() {
