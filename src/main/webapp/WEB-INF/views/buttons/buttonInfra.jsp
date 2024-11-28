@@ -70,6 +70,32 @@
 		bottom: calc(100% + 2px) !important;
 	}
 }
+button {
+    position: relative; /* Esto es importante para posicionar el spinner dentro del botón */
+    display: inline-block; /* Asegura que el botón sea un bloque en línea */
+    padding: 10px 20px; /* Puedes ajustar el padding según el tamaño de tu botón */
+    text-align: center; /* Asegura que el texto esté centrado */
+}
+/* Estilo para el spinner (círculo de progreso) */
+.spinner {
+    position: absolute;
+    top: 20%;  /* Centrar verticalmente */
+    left: 30%; /* Centrar horizontalmente */
+    transform: translate(-50%, -50%); /* Ajuste para que el spinner esté perfectamente centrado */
+    border: 4px solid #f3f3f3;  /* Fondo claro */
+    border-top: 4px solid #3498db; /* Color de la parte giratoria */
+    border-radius: 50%;
+    width: 24px; /* Tamaño del spinner */
+    height: 24px;
+    animation: spin 1s linear infinite; /* Animación de rotación */
+    display: none;  /* El spinner estará oculto por defecto */
+}
+
+/* Animación para hacer que gire */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
 </style>
 </head>
 
@@ -121,6 +147,7 @@
 			</div>
 
 		</div>
+		<div id="divButtons">
 		<c:set var="lastSystem" value="" />
 
 		<!-- Iterar sobre los botones -->
@@ -141,13 +168,12 @@
 
 			<!-- Renderiza el botón dentro del bloque del sistema -->
 			
-			<button type="button" class="btn btn-default setIcon" style="margin-top:20px; margin-bottom:20px;"
-				onclick="actionButton'${boton.id}')">
-				<span>${boton.name}</span>
+			<button type="button" id="${boton.id}" class="btn btn-default setIcon" title="${button.description }" style="margin-top:20px; margin-bottom:20px;"
+				onclick="actionButton'${boton.id}')" data-status="${boton.status}">
+				
+				 <span id="progress-${boton.id}" style="display:none;" class="spinner"></span>
+				  <span id="button-label-${boton.id}">${boton.name}</span>
 			</button>
-		
-
-			<!-- Actualiza la variable para el sistema actual -->
 			<c:set var="lastSystem" value="${boton.system.name}" />
 		</c:forEach>
 
@@ -156,6 +182,7 @@
 			</div>
 			<!-- Cierre del último sistema -->
 		</c:if>
+		</div>
 	</section>
 
 	<%@include file="../plantilla/footer.jsp"%>

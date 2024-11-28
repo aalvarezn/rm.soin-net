@@ -133,7 +133,15 @@ public class ButtonInfraController extends BaseController {
 		}
 		return null;
 	}
-
+	@RequestMapping(value = "/verifyButton/{id}", method = RequestMethod.GET)
+	public @ResponseBody Object verifyButton(@PathVariable Long id, HttpServletRequest request, Locale locale,
+			Model model, HttpSession session) {
+		JsonResponse res=new JsonResponse();
+		
+		PButtonInfra button=pbuttonInfraService.findById(id);
+		
+		return button;
+	}
 	@RequestMapping(value = "/action/{id}", method = RequestMethod.GET)
 	public @ResponseBody JsonResponse actionButton(@PathVariable Long id, HttpServletRequest request, Locale locale,
 			Model model, HttpSession session) {

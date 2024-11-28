@@ -6,10 +6,19 @@ var $formChangeStatus = $('#changeStatusForm');
 var $formChangeUser = $('#changeUserForm');
 var $trackingRequestForm = $('#trackingRequestForm');
 var switchStatus=false;
+const buttonStates = {
+        '-1': {  class: 'btn-danger', tooltip: 'Hubo un error por favor contarse con un administrador' },
+        '0': {class: 'btn-secondary', tooltip: 'El botón no se activado' },
+        '1': {  class: 'btn-success', tooltip: 'Encender servidor' },
+        '2': { class: 'btn-warning', tooltip: 'Apagar servidor' },
+        '3': {  class: 'btn-info', tooltip: 'El botón está procesando...' }
+    };
 $(document).ready(function() {
 	// initImpactFormValidation
 	activeItemMenu("buttonInfraItem");
 	//initButtonTable();
+	// Revisión del estado cada minuto
+	setInterval(checkButtonStates, 30000); // 60,000 ms = 1 min
 });
 
 $('#tableFilters #systemId').change(function() {
@@ -19,6 +28,64 @@ $('#tableFilters #systemId').change(function() {
 function refreshTable(){
 	$dtButtonInfra.ajax.reload();
 }
+function checkButtonStates(){
+	 const buttonElements = document.querySelectorAll('#divButtons button.btn[type="button"]');
+	 console.log(buttonElements);
+	    const buttonObjects = [];
+	    // Recorremos todos los botones encontrados
+	    buttonElements.forEach(button => {
+	        // Creamos un objeto con las propiedades del botón
+	        const buttonObject = {
+	            id: button.id,
+	            status: button.dataset.status
+	        };
+
+	        // Agregamos el objeto al arreglo
+	        buttonObjects.push(buttonObject);
+	    });
+	    console.log(buttonObjects);
+	    buttonObjects.forEach(button =>{
+	    	console.log(button)
+	    	const buttonId =button.id;
+	        const currentState = button.state;
+	    	$.ajax({
+	    		type : "GET",
+	    		url : getCont() + "buttonInfra/" + "verifyButton /" + buttonId,
+	    		data : {},
+	    		success : function(response) {
+	    			console.log(response);
+	    			
+	                    updateButtonState(buttonId, response.status);
+	                
+	    		},
+	    		error : function(x, t, m) {
+	    			notifyAjaxError(x, t, m);
+	    		}
+	    	});
+	    	
+	    	});
+
+	        
+	    }
+
+
+//Función para actualizar el estado de los botones
+function updateButtonState(buttonId, newState) {
+    const button = document.getElementById(`${buttonId}`);
+    const progress = document.getElementById(`progress-${buttonId}`);
+    console.log(button);
+    console.log(progress);
+    console.log(newState);
+    console.log(buttonStates[newState]);
+    if (buttonStates[newState]) {
+        const { class: newClass, tooltip } = buttonStates[newState];
+        console.log(buttonStates[newState]);
+        button.className = `btn m-1 ${newClass}`;
+        button.title = tooltip;
+        progress.style.display = newState == 3 ? 'inline-block' : 'none';
+    }
+}
+
 
 function initButtonTable() {
 	$dtButtonInfra = $('#dtButtonInfra').DataTable(
