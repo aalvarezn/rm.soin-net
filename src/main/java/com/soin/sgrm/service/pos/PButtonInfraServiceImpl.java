@@ -176,4 +176,10 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 		return dao.listOrderBySystem(idsSystem);
 	}
 
+	@Override
+	public PButtonInfra findByFunction(String function) {
+		
+		return dao.findByFunction(function);
+	}
+
 }

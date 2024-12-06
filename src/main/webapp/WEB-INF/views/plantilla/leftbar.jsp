@@ -37,10 +37,14 @@
 						href="<c:url value='/management/request/'/> "> <span>Gesti&oacute;n
 								Solicitudes</span>
 					</a></li>
-					<li><a id="managerButtonItem"
-						href="<c:url value='/management/buttonInfra/'/> "> <span>Gesti&oacute;n
-								Botones</span>
-					</a></li>
+					<li class=""><a id="managerButtonItem" href="javascript:void(0);"
+						class="menu-toggle"> <span>Gesti&oacute;n Botones</span>
+					</a>
+						<ul class="ml-menu">
+							<li><a href="<c:url value='/management/buttonStatus/'/>">Estado botones</a></li>
+							<li><a href="<c:url value='/management/buttonFunction/'/>">Funciones botones</a></li>
+							<li><a href="<c:url value='/management/buttonInfra/'/>">Botones</a></li>
+						</ul></li>
 					<li class=""><a id="errorItem" href="javascript:void(0);"
 						class="menu-toggle"> <span>Gesti&oacute;n Salidas</span>
 					</a>
@@ -81,7 +85,7 @@
 				<c:if test="${authority.name == 'Gestor Incidencias'}">
 					<c:set var="managerIncidenceAccess" value="true"></c:set>
 				</c:if>
-					<c:if test="${authority.name == 'Infra'}">
+				<c:if test="${authority.name == 'Infra'}">
 					<c:set var="infraAccess" value="true"></c:set>
 				</c:if>
 				<c:if
@@ -174,8 +178,9 @@
 				</a></li>
 			</c:if>
 			<c:if test="${infraAccess}">
-				<li><a id="buttonInfraItem" href="<c:url value='/buttonInfra/'/> ">
-						<span>Mis botones</span>
+				<li><a id="buttonInfraItem"
+					href="<c:url value='/buttonInfra/'/> "> <span>Mis
+							botones</span>
 				</a></li>
 			</c:if>
 

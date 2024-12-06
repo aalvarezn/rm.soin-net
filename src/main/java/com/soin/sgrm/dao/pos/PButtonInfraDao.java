@@ -21,4 +21,6 @@ public interface PButtonInfraDao extends BaseDao<Long, PButtonInfra> {
 
 	List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem);
 
+	public PButtonInfra findByFunction(String function);
+
 }

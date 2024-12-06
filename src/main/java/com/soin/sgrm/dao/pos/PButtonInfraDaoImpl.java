@@ -82,5 +82,17 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 		        .list();
 	}
 
+	@Override
+	public PButtonInfra findByFunction(String function) {
+		
+		Criteria crit = getSession().createCriteria(PButtonInfra.class);
+		crit.add(Restrictions.or(
+			    Restrictions.eq("buttonOn", function),
+			    Restrictions.eq("buttonOff", function)
+			));
+		return (PButtonInfra) crit.uniqueResult();
+		
+	}
+
 
 }

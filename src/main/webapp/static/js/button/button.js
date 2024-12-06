@@ -8,8 +8,8 @@ var $fmbuttons = $('#buttonsModalForm');
 
 $(function() {
 	
-	activeItemMenu("managerButtonItem");
 	
+	activeItemMenu("managerButtonItem",true);
         $("#colorPicker").spectrum({
             color: "rgbrgb(0, 181, 212)", // Color inicial
             showInput: true,

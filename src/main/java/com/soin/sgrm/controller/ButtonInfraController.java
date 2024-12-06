@@ -150,12 +150,23 @@ public class ButtonInfraController extends BaseController {
 
 			PButtonInfraFunction buttonAction =null;
 			PButtonInfra button=pbuttonInfraService.findById(id);
-			String validate="1";
-			if(validate.equals("1")) {
+			;
+			if(button.getStatus().equals("1")||button.getStatus().equals("0")) {
 				buttonAction=button.getButtonOn();
-			}else {
+			}else if(button.getStatus().equals("2")){
 				buttonAction=button.getButtonOff();
+			}else {
+				res.setStatus("exception");
+				if(button.getStatus().equals("3")) {
+					res.setException("Se encuentra en proceso");
+				}else if(button.getStatus().equals("-1")) {
+					res.setException("Se encuentra en error porfavor comunicarse con RM");
+				}
+				return res;
 			}
+			/*
+			 * 
+			 */
 			PButtonInfraLog logButtonAction = new PButtonInfraLog();
 			logButtonAction.setButtonAction(buttonAction);
 			logButtonAction.setUserName(getUserLogin().getFullName());
@@ -190,10 +201,13 @@ public class ButtonInfraController extends BaseController {
 				if(statusCode==200) {
 					buttonAction.setStatus("2");	
 					pbuttonFunctionInfraService.update(buttonAction);
+				}else {
+					buttonAction.setStatus("-1");	
+					pbuttonFunctionInfraService.update(buttonAction);
 				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 
-				pbuttonInfralogService.save(logButtonAction);
+				//pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
 			} else {
@@ -233,10 +247,12 @@ public class ButtonInfraController extends BaseController {
 				int statusCode = jsonNode.get("statusCode").asInt();
 				if(statusCode==200) {
 					buttonAction.setStatus("2");	
+				}else{
+					buttonAction.setStatus("-1");	
 				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 
-				pbuttonInfralogService.save(logButtonAction);
+				//pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
 			}

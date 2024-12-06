@@ -169,7 +169,7 @@ button {
 			<!-- Renderiza el botón dentro del bloque del sistema -->
 			
 			<button type="button" id="${boton.id}" class="btn btn-default setIcon" title="${button.description }" style="margin-top:20px; margin-bottom:20px;"
-				onclick="actionButton'${boton.id}')" data-status="${boton.status}">
+				onclick="actionButton('${boton.id}')" data-status="${boton.status}">
 				
 				 <span id="progress-${boton.id}" style="display:none;" class="spinner"></span>
 				  <span id="button-label-${boton.id}">${boton.name}</span>

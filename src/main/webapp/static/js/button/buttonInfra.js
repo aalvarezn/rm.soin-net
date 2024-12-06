@@ -16,6 +16,8 @@ const buttonStates = {
 $(document).ready(function() {
 	// initImpactFormValidation
 	activeItemMenu("buttonInfraItem");
+	
+	checkButtonStates();
 	//initButtonTable();
 	// Revisión del estado cada minuto
 	setInterval(checkButtonStates, 30000); // 60,000 ms = 1 min
@@ -214,8 +216,7 @@ function actionButton(index,status,indexRecharge) {
 	event.preventDefault();
 	blockUI();
 	var cont = getCont();
-console.log(index+"  status:"+status);
-	if(status===false){
+
 	$.ajax({
 		type : "GET",
 		url : cont + "buttonInfra/" + "action /" + index,
@@ -245,8 +246,6 @@ console.log(index+"  status:"+status);
 		}
 	});
 	
-	}else{
-		swal("Error!", "La acci\u00F3n no se puede realizar ya que ya hay una acci\u00F3n previa revisar el apartado de estado de botones", "warning")
-	}
+
 }
 

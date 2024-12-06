@@ -27,5 +27,7 @@ public interface PButtonInfraService extends BaseService<Long, PButtonInfra>{
 
 	public List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem);
 
+	public PButtonInfra findByFunction(String function);
+
 
 }
