@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gdata.data.appsforyourdomain.Login;
 import com.huaweicloud.sdk.core.auth.BasicCredentials;
 import com.huaweicloud.sdk.core.auth.ICredential;
 import com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient;
@@ -37,6 +38,7 @@ import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PRequestRM_P1_R4;
 import com.soin.sgrm.model.pos.PSystem;
+import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
@@ -150,7 +152,8 @@ public class ButtonInfraController extends BaseController {
 
 			PButtonInfraFunction buttonAction =null;
 			PButtonInfra button=pbuttonInfraService.findById(id);
-			;
+			
+			
 			if(button.getStatus().equals("1")||button.getStatus().equals("0")) {
 				buttonAction=button.getButtonOn();
 			}else if(button.getStatus().equals("2")){
@@ -207,7 +210,7 @@ public class ButtonInfraController extends BaseController {
 				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 
-				//pbuttonInfralogService.save(logButtonAction);
+				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
 			} else {
@@ -252,7 +255,7 @@ public class ButtonInfraController extends BaseController {
 				}
 				String body = jsonNode.get("body").asText();
 				logButtonAction.setMessage(body); 
-				//pbuttonInfralogService.save(logButtonAction);
+				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
 			}

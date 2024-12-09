@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -59,6 +60,7 @@ import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
 import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PButtonInfraFunction;
+import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PConfigurationItem;
 import com.soin.sgrm.model.pos.PDependency;
 import com.soin.sgrm.model.pos.PImpact;
@@ -93,6 +95,7 @@ import com.soin.sgrm.service.TypeObjectService;
 import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
+import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
 import com.soin.sgrm.service.pos.PDependencyService;
 import com.soin.sgrm.service.pos.PModuleService;
@@ -183,7 +186,8 @@ public class WebServiceController extends BaseController {
 	private final Environment environment;
 	@Autowired
 	PRequestService prequestService;
-
+	@Autowired
+	PButtonInfralogService pbuttonInfralogService;
 	@Autowired
 	public WebServiceController(Environment environment) {
 		this.environment = environment;
@@ -1162,7 +1166,9 @@ public class WebServiceController extends BaseController {
 		String function = payload.get("function");
 		String error = payload.get("error");
 		String message = "";
+		String action="";
 		PButtonInfra buttonAction = pButtonInfraService.findByFunction("function");
+		
 		if (error.equals("si")) {
 			buttonAction.setStatus("-1");
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
@@ -1180,7 +1186,14 @@ public class WebServiceController extends BaseController {
 				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOn().getDescription();
 			}
 		}
-
+		PButtonInfraFunction buutonInfraFunction= pButtonInfraFunctionService.findByKey("value", buttonAction.getStatus());
+		PButtonInfraLog logButtonAction = new PButtonInfraLog();
+		logButtonAction.setButtonAction(buutonInfraFunction);
+		logButtonAction.setUserName(getUserLogin().getFullName());
+		logButtonAction.setName(buutonInfraFunction.getDescription());
+		logButtonAction.setPbutton(buttonAction);
+		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
+		pbuttonInfralogService.save(logButtonAction);
 		pButtonInfraService.update(buttonAction);
 		System.out.println("Received button status: " + function);
 		return message;

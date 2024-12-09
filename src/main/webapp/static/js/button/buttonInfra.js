@@ -7,12 +7,13 @@ var $formChangeUser = $('#changeUserForm');
 var $trackingRequestForm = $('#trackingRequestForm');
 var switchStatus=false;
 const buttonStates = {
-        '-1': {  class: 'btn-danger', tooltip: 'Hubo un error por favor contarse con un administrador' },
-        '0': {class: 'btn-secondary', tooltip: 'El botón no se activado' },
-        '1': {  class: 'btn-success', tooltip: 'Encender servidor' },
-        '2': { class: 'btn-warning', tooltip: 'Apagar servidor' },
-        '3': {  class: 'btn-info', tooltip: 'El botón está procesando...' }
-    };
+	    '-1': { class: 'btn-danger', tooltip: 'Hubo un error, por favor cont\u00E1ctese con un administrador' },
+	    '0': { class: 'btn-purple', tooltip: 'El bot\u00F3n no se a activado' }, // Clase morada con letras blancas
+	    '1': { class: 'btn-success', tooltip: 'Encender servidor' },
+	    '2': { class: 'btn-warning', tooltip: 'Apagar servidor' },
+	    '3': { class: 'btn-info', tooltip: 'El bot\u00F3n est\u00E1 procesando...' }
+	};
+
 $(document).ready(function() {
 	// initImpactFormValidation
 	activeItemMenu("buttonInfraItem");

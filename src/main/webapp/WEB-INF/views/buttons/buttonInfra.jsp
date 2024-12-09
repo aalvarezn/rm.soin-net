@@ -70,6 +70,25 @@
 		bottom: calc(100% + 2px) !important;
 	}
 }
+.btn-purple {
+    background-color: #6f42c1; /* Color morado */
+    color: white; /* Letras blancas */
+    border: none; /* Opcional: eliminar bordes */
+}
+
+/* Botones base */
+.btn {
+    transition: background-color 0.3s ease, color 0.3s ease; /* Suave transición */
+}
+
+/* Hover general para todos los botones excepto el púrpura */
+.btn:hover {
+    filter: brightness(0.85); /* Oscurecer el fondo */
+    color: black; /* Cambiar letras a negro */
+}
+
+
+
 button {
     position: relative; /* Esto es importante para posicionar el spinner dentro del botón */
     display: inline-block; /* Asegura que el botón sea un bloque en línea */

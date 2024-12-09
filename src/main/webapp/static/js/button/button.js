@@ -93,9 +93,6 @@ function initDataTable() {
 								options += '<a onclick="showbutton('
 									+ meta.row
 									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
-								options += '<a onclick="addbuttons('
-								    + row.id
-								    + ')" title="A\u00F1adir bot\u00F3n"><i class="material-icons gris">add_circle</i></a>';
 								options += '<a onclick="deletebutton('
 									+ meta.row
 									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
@@ -192,6 +189,8 @@ function showbutton(index){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
 	var obj = $dtbutton.row(index).data();
+	console.log(obj);
+
 	$fmbutton.find('#sId').val(obj.id);
 	$fmbutton.find('#sName').val(obj.name);
 	$fmbutton.find('#sIdAccount').val(obj.idAccount);
@@ -199,10 +198,14 @@ function showbutton(index){
 	$fmbutton.find('#sAK').val(obj.accessKey);
 	$fmbutton.find('#sSK').val(obj.secretKey);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
-	$fmbutton.find('#idFunctionOn').selectpicker('val',obj.buttonOn.id);
-	$fmbutton.find('#idFunctionOff').selectpicker('val',obj.buttonOff.id);
+	$fmbutton.find('#functionOnId').selectpicker('val',obj.buttonOn.id);
+	$fmbutton.find('#functionOffId').selectpicker('val',obj.buttonOff.id);
 	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);
 	$fmbutton.find('#sType').selectpicker('val',obj.type);
+	$fmbutton.find('#functionOffId').selectpicker('refresh');
+	$fmbutton.find('#functionOnId').selectpicker('refresh');
+	$fmbutton.find('#systemId').selectpicker('refresh');
+	$fmbutton.find('#sType').selectpicker('refresh');
 	toggleAccountFields();
 	$('#systemId').prop('disabled', true);
 	$mdbutton.find('#update').show();
@@ -466,6 +469,9 @@ function toggleAccountFields() {
 function addbutton(){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
+	 $('#sType').val('AWS'); 
+     $('#sType').selectpicker('refresh');
+	toggleAccountFields();
 	$fmbutton.find('#systemId').selectpicker('val',"");
 	$fmbutton.find('#functionOffId').selectpicker('val',"");
 	$fmbutton.find('#functionOnId').selectpicker('val',"");
