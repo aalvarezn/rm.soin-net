@@ -100,15 +100,15 @@ public class PRequestDaoImpl implements PRequestDao {
 	@Override
 	public PRequest findByName(String code_soin, String code_ice) {
 		Criteria crit = sessionFactory.getCurrentSession().createCriteria(PRequest.class);
-		crit.add(Restrictions.eqProperty("code_soin", code_soin));
-		crit.add(Restrictions.eqProperty("code_ice", code_ice));
+		crit.add(Restrictions.eq("code_soin", code_soin));
+		crit.add(Restrictions.eq("code_ice", code_ice));
 		return (PRequest) crit.uniqueResult();
 	}
 
 	@Override
 	public PRequest findByName(String code_soin) {
 		Criteria crit = sessionFactory.getCurrentSession().createCriteria(PRequest.class);
-		crit.add(Restrictions.eqProperty("code_soin", code_soin));
+		crit.add(Restrictions.eq("code_soin", code_soin));
 		return (PRequest) crit.uniqueResult();
 	}
 
