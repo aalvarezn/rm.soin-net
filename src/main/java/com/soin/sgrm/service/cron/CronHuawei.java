@@ -1,8 +1,10 @@
 package com.soin.sgrm.service.cron;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -17,23 +19,48 @@ import com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionRequest;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionResponse;
 import com.huaweicloud.sdk.functiongraph.v2.region.FunctionGraphRegion;
+import com.soin.sgrm.model.pos.PButtonInfra;
+import com.soin.sgrm.service.pos.PButtonInfraService;
 
 @Component
 public class CronHuawei {
+	@Autowired
+	PButtonInfraService pbuttonInfraService;
+	
 	@Scheduled(cron = "0 * * * * *") // Cada minuto
 	public void executeTask() throws JsonMappingException, JsonProcessingException {
 		
-		System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
-		String id_cuenta = "b7b7717355c742b28c5ffcad2e4ceba1";
-		String function = "default:ValidarInstanciasInactivas:latest";
-		String region = "la-north-2";
-		String ak = "IDT0DQN8LBYZ6RPFOPUB";
-		String sk = "uSgOOeDa6jF56m85wZNEPQUWES3ISCS4iWAvgJHc";
-		invokeFunction(id_cuenta,function,region,ak,sk);
+		Boolean validate = pbuttonInfraService.validateButtonsHuawei();
+		if(validate) {
+			List<PButtonInfra> listButtonHuaweii=pbuttonInfraService.getButtonsHuaweii();
+			for(PButtonInfra buttonHuaweii: listButtonHuaweii){
+				System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
+				String id_cuenta = buttonHuaweii.getIdAccount();
+				String region = buttonHuaweii.getRegion();
+				String ak = buttonHuaweii.getAccessKey();
+				String sk = buttonHuaweii.getSecretKey();
+				String function = "";
+				String oldStatus="";
+				if(oldStatus.equals("1")) {
+					function = "default:ValidarInstanciasInactivas:latest";
+					invokeFunction(id_cuenta,function,region,ak,sk,oldStatus);
+				}if(oldStatus.equals("2")) {
+					function = "default:ValidarInstanciasActivas:latest";
+					invokeFunction(id_cuenta,function,region,ak,sk,oldStatus);
+				}
+				
+				
+			}
+			
+			
+			
+			
+		}
+		
 		
 
 	}
-	private void invokeFunction(String id_cuenta,String function,String region,String ak, String sk) throws JsonMappingException, JsonProcessingException {
+	private void invokeFunction(String id_cuenta,String function,String region,String ak, String sk,String oldStatus) throws JsonMappingException, JsonProcessingException {
 		
 
 		ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
@@ -55,11 +82,12 @@ public class CronHuawei {
 		ObjectMapper mapper = new ObjectMapper();
 		JsonNode jsonNode = mapper.readTree(response.getResult());
 		int statusCode = jsonNode.get("statusCode").asInt();
+		String  body = jsonNode.get("body").asText();
 		if (statusCode == 200) {
-
+			
 		} else {
-
+			
 		}
-		String body = jsonNode.get("body").asText();
+		
 	}
 }

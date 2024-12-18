@@ -182,4 +182,14 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 		return dao.findByFunction(function);
 	}
 
+	@Override
+	public Boolean validateButtonsHuawei() {
+		return dao.validateButtonsHuawei();
+	}
+
+	@Override
+	public List<PButtonInfra> getButtonsHuaweii() {
+		return dao.getButtonsHuaweii();
+	}
+
 }

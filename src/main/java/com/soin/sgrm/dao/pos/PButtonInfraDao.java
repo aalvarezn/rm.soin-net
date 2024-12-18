@@ -23,4 +23,8 @@ public interface PButtonInfraDao extends BaseDao<Long, PButtonInfra> {
 
 	public PButtonInfra findByFunction(String function);
 
+	public Boolean validateButtonsHuawei();
+
+	public List<PButtonInfra> getButtonsHuaweii();
+
 }

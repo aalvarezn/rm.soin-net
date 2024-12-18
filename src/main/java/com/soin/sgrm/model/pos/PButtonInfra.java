@@ -15,8 +15,6 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import org.hibernate.annotations.GenericGenerator;
-
 @Entity
 @Table(name = "BOTON_SISTEMA")
 public class PButtonInfra implements Serializable{
@@ -51,6 +49,9 @@ public class PButtonInfra implements Serializable{
 	
 	@Column(name="ESTADO")
 	private String status;
+	
+	@Column(name="ESTADO_ANTERIOR")
+	private String oldStatus;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"SISTEMA_ID\"")
@@ -185,6 +186,14 @@ public class PButtonInfra implements Serializable{
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public String getOldStatus() {
+		return oldStatus;
+	}
+
+	public void setOldStatus(String oldStatus) {
+		this.oldStatus = oldStatus;
 	}
 
 }
