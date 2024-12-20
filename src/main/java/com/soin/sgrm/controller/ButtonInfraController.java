@@ -187,6 +187,7 @@ public class ButtonInfraController extends BaseController {
 			String sk = button.getSecretKey();
 
 			if (button.getType().equals("HUAWEI")) {
+				
 				// Invocacion si es Huaweii
 				if (button.getStatus().equals("1")) {
 					function = "default:ValidarInstanciasActivas:latest";
