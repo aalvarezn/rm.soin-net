@@ -69,6 +69,9 @@ function initDataTable() {
 							"mDataProp" : 'name'
 						},
 						{
+							"mDataProp" : 'serverName'
+						},
+						{
 							"mDataProp" : 'type'
 						},
 						{
@@ -76,12 +79,6 @@ function initDataTable() {
 						},
 						{
 							"mDataProp" : 'region'
-						},
-						{
-							"mDataProp" : 'accessKey'
-						},
-						{
-							"mDataProp" : 'secretKey'
 						},
 						{
 							"mDataProp" : 'system.name'
@@ -279,6 +276,7 @@ function updatebutton() {
 				data : JSON.stringify({
 					id : $fmbutton.find('#sId').val(),
 					name : $fmbutton.find('#sName').val(),
+					serverName : $fmbutton.find('#sServerName').val(),
 					idAccount : $fmbutton.find('#sIdAccount').val(),
 					region : $fmbutton.find('#sRegion').val(),
 					type : $fmbutton.find('#sType').val(),
@@ -323,6 +321,7 @@ function savebutton() {
 				timeout : 60000,
 				data : JSON.stringify({
 					name : $fmbutton.find('#sName').val(),
+					serverName : $fmbutton.find('#sServerName').val(),
 					idAccount : $fmbutton.find('#sIdAccount').val(),
 					region : $fmbutton.find('#sRegion').val(),
 					type : $fmbutton.find('#sType').val(),

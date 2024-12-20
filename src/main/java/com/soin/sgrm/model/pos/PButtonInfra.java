@@ -31,7 +31,9 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "NOMBRE")
 	private String name;
 	
-
+	@Column(name = "NOMBRE_SERVIDOR")
+	private String serverName;
+	
 	@Column(name = "TIPO")
 	private String type;
 
@@ -194,6 +196,14 @@ public class PButtonInfra implements Serializable{
 
 	public void setOldStatus(String oldStatus) {
 		this.oldStatus = oldStatus;
+	}
+
+	public String getServerName() {
+		return serverName;
+	}
+
+	public void setServerName(String serverName) {
+		this.serverName = serverName;
 	}
 
 }

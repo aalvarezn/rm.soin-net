@@ -22,11 +22,14 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gdata.data.appsforyourdomain.Login;
 import com.huaweicloud.sdk.core.auth.BasicCredentials;
 import com.huaweicloud.sdk.core.auth.ICredential;
+import com.huaweicloud.sdk.core.http.HttpConfig;
 import com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionRequest;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionResponse;
@@ -93,11 +96,11 @@ public class ButtonInfraController extends BaseController {
 			RedirectAttributes redirectAttributes) {
 		try {
 			List<PSystem> systems = psystemService.listProjectsall(getUserLogin().getId());
-			List<Integer> idsSystem=new ArrayList<>();
-			for(PSystem system: systems) {
+			List<Integer> idsSystem = new ArrayList<>();
+			for (PSystem system : systems) {
 				idsSystem.add(system.getId());
 			}
-			List<PButtonInfra> buttons= pbuttonInfraService.listOrderBySystem(idsSystem);
+			List<PButtonInfra> buttons = pbuttonInfraService.listOrderBySystem(idsSystem);
 			model.addAttribute("buttons", buttons);
 		} catch (Exception e) {
 			Sentry.capture(e, "buttonInfra");
@@ -135,34 +138,35 @@ public class ButtonInfraController extends BaseController {
 		}
 		return null;
 	}
+
 	@RequestMapping(value = "/verifyButton/{id}", method = RequestMethod.GET)
 	public @ResponseBody Object verifyButton(@PathVariable Long id, HttpServletRequest request, Locale locale,
 			Model model, HttpSession session) {
-		JsonResponse res=new JsonResponse();
-		
-		PButtonInfra button=pbuttonInfraService.findById(id);
-		
+		JsonResponse res = new JsonResponse();
+
+		PButtonInfra button = pbuttonInfraService.findById(id);
+
 		return button;
 	}
+
 	@RequestMapping(value = "/action/{id}", method = RequestMethod.GET)
 	public @ResponseBody JsonResponse actionButton(@PathVariable Long id, HttpServletRequest request, Locale locale,
 			Model model, HttpSession session) {
 		JsonResponse res = new JsonResponse();
 		try {
 
-			PButtonInfraFunction buttonAction =null;
-			PButtonInfra button=pbuttonInfraService.findById(id);
-			
-			
-			if(button.getStatus().equals("1")||button.getStatus().equals("0")) {
-				buttonAction=button.getButtonOn();
-			}else if(button.getStatus().equals("2")){
-				buttonAction=button.getButtonOff();
-			}else {
+			PButtonInfraFunction buttonAction = null;
+			PButtonInfra button = pbuttonInfraService.findById(id);
+
+			if (button.getStatus().equals("1") || button.getStatus().equals("0")) {
+				buttonAction = button.getButtonOn();
+			} else if (button.getStatus().equals("2")) {
+				buttonAction = button.getButtonOff();
+			} else {
 				res.setStatus("exception");
-				if(button.getStatus().equals("3")) {
+				if (button.getStatus().equals("3")) {
 					res.setException("Se encuentra en proceso");
-				}else if(button.getStatus().equals("-1")) {
+				} else if (button.getStatus().equals("-1")) {
 					res.setException("Se encuentra en error porfavor comunicarse con RM");
 				}
 				return res;
@@ -184,7 +188,11 @@ public class ButtonInfraController extends BaseController {
 
 			if (button.getType().equals("HUAWEI")) {
 				// Invocacion si es Huaweii
-
+				if (button.getStatus().equals("1")) {
+					function = "default:ValidarInstanciasActivas:latest";
+				} else if (button.getStatus().equals("2")) {
+					function = "default:ValidarInstanciasInactivas:latest";
+				}
 				ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
 				FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
@@ -198,21 +206,21 @@ public class ButtonInfraController extends BaseController {
 				request2.withXCFFRequestVersion("v1");
 
 				InvokeFunctionResponse response = client.invokeFunction(request2);
-				ObjectMapper mapper = new ObjectMapper();
-				JsonNode jsonNode = mapper.readTree(response.getResult());
-				int statusCode = jsonNode.get("statusCode").asInt();
-				if(statusCode==200) {
-					buttonAction.setStatus("2");	
-					pbuttonFunctionInfraService.update(buttonAction);
-				}else {
-					buttonAction.setStatus("-1");	
-					pbuttonFunctionInfraService.update(buttonAction);
+
+				int statusCode = Integer.parseInt(response.getStatus().toString());
+				if (statusCode == 200) {
+					button.setStatus("3");
+					pbuttonInfraService.update(button);
+				} else {
+					button.setStatus("-1");
+					pbuttonInfraService.update(button);
 				}
-				String body = jsonNode.get("body").asText();
-				logButtonAction.setMessage(body); 
+				String body = "Se ejecuto correctamente";
+				logButtonAction.setMessage(body);
 				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
+
 			} else {
 				// Creacion aws
 				// Convertir el mapa en un String JSON
@@ -248,16 +256,17 @@ public class ButtonInfraController extends BaseController {
 				ObjectMapper mapper = new ObjectMapper();
 				JsonNode jsonNode = mapper.readTree(responsePayload);
 				int statusCode = jsonNode.get("statusCode").asInt();
-				if(statusCode==200) {
-					buttonAction.setStatus("2");	
-				}else{
-					buttonAction.setStatus("-1");	
+				if (statusCode == 200) {
+					buttonAction.setStatus("2");
+				} else {
+					buttonAction.setStatus("-1");
 				}
 				String body = jsonNode.get("body").asText();
-				logButtonAction.setMessage(body); 
+				logButtonAction.setMessage(body);
 				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
+
 			}
 
 			return res;
@@ -285,5 +294,45 @@ public class ButtonInfraController extends BaseController {
 		}
 
 		return null;
+	}
+
+	private void invokeFunction(String function, PButtonInfra buttonHuaweii)
+			throws JsonMappingException, JsonProcessingException {
+
+		String id_cuenta = buttonHuaweii.getIdAccount();
+
+		String region = buttonHuaweii.getRegion();
+		String ak = buttonHuaweii.getAccessKey();
+		String sk = buttonHuaweii.getSecretKey();
+		ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
+
+		HttpConfig httpConfig = HttpConfig.getDefaultHttpConfig().withConnectionTimeout(300000) // 5 minutos para
+																								// conexión
+				.withReadTimeout(300000);
+		FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth).withHttpConfig(httpConfig)
+				.withRegion(FunctionGraphRegion.valueOf(region)).build();
+		InvokeFunctionRequest request2 = new InvokeFunctionRequest();
+		Map<String, Object> listbodyInvokeFunctionRequestBody = new HashMap<>();
+
+		request2.withBody(listbodyInvokeFunctionRequestBody);
+		request2.withFunctionUrn("urn:fss:" + region + ":" + id_cuenta + ":function:" + function);
+		request2.withXCffLogType("tail");
+		request2.withXCFFRequestVersion("v1");
+
+		InvokeFunctionResponse response = client.invokeFunction(request2);
+		ObjectMapper mapper = new ObjectMapper();
+		JsonNode jsonNode = mapper.readTree(response.getResult());
+		int statusCode = jsonNode.get("statusCode").asInt();
+		String body = jsonNode.get("body").asText();
+		if (statusCode == 200) {
+			if (buttonHuaweii.getStatus().equals("1")) {
+				buttonHuaweii.setStatus("2");
+			}
+			if (buttonHuaweii.getStatus().equals("2")) {
+				buttonHuaweii.setStatus("1");
+			}
+			pbuttonInfraService.update(buttonHuaweii);
+		} 
+
 	}
 }

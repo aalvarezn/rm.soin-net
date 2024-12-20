@@ -223,6 +223,7 @@ function actionButton(index,status,indexRecharge) {
 		url : cont + "buttonInfra/" + "action /" + index,
 		data : {},
 		success : function(response) {
+			console.log(response)
 			switch (response.status) {
 			case 'success':
 				swal("Respuesta del servidor!",response.data,

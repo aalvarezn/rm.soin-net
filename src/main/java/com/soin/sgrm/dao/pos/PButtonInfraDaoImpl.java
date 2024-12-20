@@ -97,11 +97,11 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 	@Override
 	public Boolean validateButtonsHuawei() {
         Criteria crit = getSession().createCriteria(PButtonInfra.class);
-        crit.add(Restrictions.eq("type", "HUAWEII"));
+        crit.add(Restrictions.eq("type", "HUAWEI"));
         crit.add(Restrictions.eq("status", "3"));
         crit.setProjection(Projections.rowCount());
         Long count = (Long) crit.uniqueResult();
-        return count != null && count > 1;
+        return count != null && count > 0;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -109,7 +109,7 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 	public List<PButtonInfra> getButtonsHuaweii() {
 		 List<PButtonInfra> resultList = null;
         Criteria crit = getSession().createCriteria(PButtonInfra.class);
-        crit.add(Restrictions.eq("type", "HUAWEII"));
+        crit.add(Restrictions.eq("type", "HUAWEI"));
         crit.add(Restrictions.eq("status", "3"));
         resultList = crit.list();
         return resultList;

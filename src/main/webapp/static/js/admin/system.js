@@ -205,6 +205,7 @@ function updateSystemModal(index) {
 }
 
 function ajaxEditSystem(obj) {
+	console.log(obj);
 	$systemModalForm.find('#systemId').val(obj.id);
 	$systemModalForm.find('#name').val(obj.name);
 	$systemModalForm.find('#code').val(obj.code);

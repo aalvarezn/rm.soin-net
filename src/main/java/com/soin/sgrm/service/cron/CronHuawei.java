@@ -31,22 +31,45 @@ public class CronHuawei {
 	public void executeTask() throws JsonMappingException, JsonProcessingException {
 		
 		Boolean validate = pbuttonInfraService.validateButtonsHuawei();
+		/*
+		String id_cuenta = "b7b7717355c742b28c5ffcad2e4ceba1";
+		String function = "default:ValidarInstanciasInactivas:latest";
+		String region = "la-north-2";
+		String ak = "IDT0DQN8LBYZ6RPFOPUB";
+		String sk = "uSgOOeDa6jF56m85wZNEPQUWES3ISCS4iWAvgJHc";
+		  BasicCredentials credentials = new BasicCredentials()
+	                .withAk(ak)
+	                .withSk(sk);
+
+		// Crear cliente de ECS
+        EcsClient ecsClient = EcsClient.newBuilder()
+                .withHttpConfig(HttpConfig.getDefaultHttpConfig())
+                .withCredential(credentials)
+                .withRegion(com.huaweicloud.sdk.ecs.v2.region.EcsRegion.valueOf(region))
+                .build();
+
+        // Crear solicitud para listar detalles del servidor
+        ListServersDetailsRequest request = new ListServersDetailsRequest();
+        ListServersDetailsResponse response = ecsClient.listServersDetails(request);
+        response.getServers().forEach(server -> {
+            System.out.println("ID: " + server.getId());
+            System.out.println("Name: " + server.getName());
+            System.out.println("Status: " + server.getStatus());
+        });
+        */
 		if(validate) {
 			List<PButtonInfra> listButtonHuaweii=pbuttonInfraService.getButtonsHuaweii();
 			for(PButtonInfra buttonHuaweii: listButtonHuaweii){
 				System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
-				String id_cuenta = buttonHuaweii.getIdAccount();
-				String region = buttonHuaweii.getRegion();
-				String ak = buttonHuaweii.getAccessKey();
-				String sk = buttonHuaweii.getSecretKey();
-				String function = "";
-				String oldStatus="";
+				String function="";
+				String oldStatus=buttonHuaweii.getOldStatus();
 				if(oldStatus.equals("1")) {
-					function = "default:ValidarInstanciasInactivas:latest";
-					invokeFunction(id_cuenta,function,region,ak,sk,oldStatus);
-				}if(oldStatus.equals("2")) {
 					function = "default:ValidarInstanciasActivas:latest";
-					invokeFunction(id_cuenta,function,region,ak,sk,oldStatus);
+					
+					invokeFunction(function,buttonHuaweii);
+				}if(oldStatus.equals("2")) {
+					function = "default:ValidarInstanciasInactivas:latest";
+					invokeFunction(function,buttonHuaweii);
 				}
 				
 				
@@ -60,9 +83,13 @@ public class CronHuawei {
 		
 
 	}
-	private void invokeFunction(String id_cuenta,String function,String region,String ak, String sk,String oldStatus) throws JsonMappingException, JsonProcessingException {
+	private void invokeFunction(String function,PButtonInfra buttonHuaweii) throws JsonMappingException, JsonProcessingException {
 		
-
+		String id_cuenta = buttonHuaweii.getIdAccount();
+		
+		String region = buttonHuaweii.getRegion();
+		String ak = buttonHuaweii.getAccessKey();
+		String sk = buttonHuaweii.getSecretKey();
 		ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
 		HttpConfig httpConfig = HttpConfig.getDefaultHttpConfig().withConnectionTimeout(300000) // 5 minutos para
@@ -84,9 +111,15 @@ public class CronHuawei {
 		int statusCode = jsonNode.get("statusCode").asInt();
 		String  body = jsonNode.get("body").asText();
 		if (statusCode == 200) {
-			
+			if(buttonHuaweii.getOldStatus().equals("1")) {
+				buttonHuaweii.setStatus("2");
+			}if(buttonHuaweii.getOldStatus().equals("2")) {
+				buttonHuaweii.setStatus("1");
+			}
+			pbuttonInfraService.update(buttonHuaweii);
 		} else {
-			
+			buttonHuaweii.setStatus("3");	
+			pbuttonInfraService.update(buttonHuaweii);
 		}
 		
 	}
