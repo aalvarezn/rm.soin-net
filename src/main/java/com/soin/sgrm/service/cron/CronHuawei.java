@@ -1,5 +1,7 @@
 package com.soin.sgrm.service.cron;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -144,7 +146,7 @@ public class CronHuawei {
 		
 		
 		logButtonAction.setButtonAction(buttonAction);
-		
+		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 		logButtonAction.setName(buttonAction.getDescription());
 		logButtonAction.setUserName("CONSOLA HUAWEI");
 		

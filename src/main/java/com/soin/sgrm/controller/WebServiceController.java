@@ -1168,29 +1168,35 @@ public class WebServiceController extends BaseController {
 		String message = "";
 		String action="";
 		PButtonInfra buttonAction = pButtonInfraService.findByFunction("function");
+		PButtonInfraLog logButtonAction = new PButtonInfraLog();
 		
 		if (error.equals("si")) {
 			buttonAction.setStatus("-1");
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
 				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOn().getDescription();
+				logButtonAction.setButtonAction(buttonAction.getButtonOn());
+				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
 			} else {
-				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOn().getDescription();
+				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOff().getDescription();
+				logButtonAction.setButtonAction(buttonAction.getButtonOff());
+				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
 			}
 		} else {
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
 
 				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOn().getDescription();
 				buttonAction.setStatus("2");
+				logButtonAction.setButtonAction(buttonAction.getButtonOn());
+				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
 			} else {
 				buttonAction.setStatus("1");
-				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOn().getDescription();
+				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOff().getDescription();
+				logButtonAction.setButtonAction(buttonAction.getButtonOff());
+				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
 			}
 		}
-		PButtonInfraFunction buutonInfraFunction= pButtonInfraFunctionService.findByKey("value", buttonAction.getStatus());
-		PButtonInfraLog logButtonAction = new PButtonInfraLog();
-		logButtonAction.setButtonAction(buutonInfraFunction);
-		logButtonAction.setUserName(getUserLogin().getFullName());
-		logButtonAction.setName(buutonInfraFunction.getDescription());
+		
+		logButtonAction.setUserName("CONSOLA AWS");
 		logButtonAction.setPbutton(buttonAction);
 		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 		pbuttonInfralogService.save(logButtonAction);

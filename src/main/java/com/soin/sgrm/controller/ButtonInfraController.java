@@ -213,7 +213,7 @@ public class ButtonInfraController extends BaseController {
 					request2.withXCFFRequestVersion("v1");
 
 					InvokeFunctionResponse response = client.invokeFunction(request2);
-
+					button.setOldStatus(button.getStatus());
 					int statusCode = Integer.parseInt(response.getStatus().toString());
 					if (statusCode == 200) {
 						button.setStatus("3");
@@ -222,7 +222,7 @@ public class ButtonInfraController extends BaseController {
 						button.setStatus("-1");
 						pbuttonInfraService.update(button);
 					}
-					String body = "Se ejecuto correctamente";
+					String body = "Se ejecuto correctamente el proceso";
 					logButtonAction.setMessage(body);
 					pbuttonInfralogService.save(logButtonAction);
 					res.setStatus("success");
@@ -280,7 +280,7 @@ public class ButtonInfraController extends BaseController {
 				JsonNode jsonNode = mapper.readTree(responsePayload);
 				int statusCode = jsonNode.get("statusCode").asInt();
 				if (statusCode == 200) {
-					buttonAction.setStatus("2");
+					buttonAction.setStatus("3");
 				} else {
 					buttonAction.setStatus("-1");
 				}
