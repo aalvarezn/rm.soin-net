@@ -7,10 +7,10 @@ var $formChangeUser = $('#changeUserForm');
 var $trackingRequestForm = $('#trackingRequestForm');
 var switchStatus=false;
 const buttonStates = {
-	    '-1': { class: 'btn-danger', tooltip: 'Hubo un error, por favor cont\u00E1ctese con un administrador' },
+	    '2': { class: 'btn-danger', tooltip: 'Apagar servidor' },
 	    '0': { class: 'btn-purple', tooltip: 'El bot\u00F3n no se a activado' }, // Clase morada con letras blancas
 	    '1': { class: 'btn-success', tooltip: 'Encender servidor' },
-	    '2': { class: 'btn-warning', tooltip: 'Apagar servidor' },
+	    '-1': { class: 'btn-warning', tooltip: 'Hubo un error, por favor cont\u00E1ctese con un administrador' },
 	    '3': { class: 'btn-info', tooltip: 'El bot\u00F3n est\u00E1 procesando...' }
 	};
 
@@ -143,11 +143,7 @@ function initButtonTable() {
 					ordering : false,
 			});
 }
-function openButtonAction(index){
-	 	let firsTime=true;
-	 	rechargeButtons(index,firsTime);
-	  
-}
+
 function closebuttons(){
 	$mdbuttonsInfra.modal('hide');
 }
@@ -169,74 +165,31 @@ function confirmAction(element) {
 		}		
 	});
 }
-function rechargeButtons(index,firstTime){
-	console.log(firstTime+"si estoy haciendo recarga");
-	
-		$.ajax({
-		      url: getCont() + "buttonInfra/listButtons/"+index, // Reemplaza con la URL de tu API
-		      method: 'GET',
-		      success: function(response) {
-		        // Limpia el contenedor de botones antes de agregar nuevos
-		        $('#dynamicButtonsContainer').empty();
-		        console.log(response.data);
-		        var data=response.data;
-		        console.log(data.length);
-		        // Iterar sobre la respuesta y crear botones dinámicamente
-		        if(data.length===0){
-		        	swal("Error!", "Se necesita asignar botones para poder ver este apartado", "warning")
-		        }
-		        data.forEach(function(button) {
-		        	 var buttonHtml = `
-		        	 <div class="row">
-		                 <button id="${button.id}" 
-		                        class="btn  setIcon"
-		                        title=${button.description}
-		                         style="background-color: ${button.color}; border: 1px solid black; color: white; margin: 5px;" 
-		                         onclick="actionButton('${button.id}',${button.status},${index})">
-		                   ${button.name}
-		                 </button>
-		                 <div>
-		                 `;
-		          $('#dynamicButtonsContainer').append(buttonHtml);
-		      	if(firstTime){
-		      		 // Mostrar el modal
-			        $mdbuttonsInfra.modal('show');
-		      	}
-		         
-		        });
 
-		      
-		      },
-		      error: function() {
-		        alert('Error al cargar los botones.');
-		      }
-		    });
-
-}
-function actionButton(index,status,indexRecharge) {
+function actionButton(index) {
 	event.preventDefault();
 	blockUI();
 	var cont = getCont();
-
 	$.ajax({
 		type : "GET",
 		url : cont + "buttonInfra/" + "action /" + index,
 		data : {},
 		success : function(response) {
-			console.log(response)
+			let firsTime=false;
 			switch (response.status) {
 			case 'success':
 				swal("Respuesta del servidor!",response.data,
 						"success", 4000);
-				let firsTime=false;
-			 	rechargeButtons(indexRecharge,firsTime);
-						
+				verifyOneButton(index);
 				break;
 			case 'fail':
 				swal("Error!", response.exception, "error")
 				break;
 			case 'exception':
-				swal("Error!", response.exception, "warning")
+				console.log("entre al exception");
+				verifyOneButton(index);
+				swal("Error!", response.exception, "warning");
+				
 				break;
 			default:
 				location.reload();
@@ -250,4 +203,19 @@ function actionButton(index,status,indexRecharge) {
 	
 
 }
-
+function verifyOneButton(index){
+	$.ajax({
+		type : "GET",
+		url : getCont() + "buttonInfra/" + "verifyButton /" + index,
+		data : {},
+		success : function(response) {
+			console.log(response);
+			
+                updateButtonState(index, response.status);
+            
+		},
+		error : function(x, t, m) {
+			notifyAjaxError(x, t, m);
+		}
+	});;
+}

@@ -20,13 +20,17 @@ import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionRequest;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionResponse;
 import com.huaweicloud.sdk.functiongraph.v2.region.FunctionGraphRegion;
 import com.soin.sgrm.model.pos.PButtonInfra;
+import com.soin.sgrm.model.pos.PButtonInfraFunction;
+import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.service.pos.PButtonInfraService;
+import com.soin.sgrm.service.pos.PButtonInfralogService;
 
 @Component
 public class CronHuawei {
 	@Autowired
 	PButtonInfraService pbuttonInfraService;
-	
+	@Autowired
+	PButtonInfralogService pbuttonInfralogService;
 	@Scheduled(cron = "0 * * * * *") // Cada minuto
 	public void executeTask() throws JsonMappingException, JsonProcessingException {
 		
@@ -110,17 +114,40 @@ public class CronHuawei {
 		JsonNode jsonNode = mapper.readTree(response.getResult());
 		int statusCode = jsonNode.get("statusCode").asInt();
 		String  body = jsonNode.get("body").asText();
+		PButtonInfraFunction buttonAction = null;
+		PButtonInfraLog  logButtonAction=new PButtonInfraLog();
 		if (statusCode == 200) {
 			if(buttonHuaweii.getOldStatus().equals("1")) {
 				buttonHuaweii.setStatus("2");
+				buttonAction=buttonHuaweii.getButtonOn();
+				logButtonAction.setMessage(body);
 			}if(buttonHuaweii.getOldStatus().equals("2")) {
 				buttonHuaweii.setStatus("1");
+				buttonAction=buttonHuaweii.getButtonOff();
+				logButtonAction.setMessage(body);
 			}
 			pbuttonInfraService.update(buttonHuaweii);
 		} else {
-			buttonHuaweii.setStatus("3");	
+			if(buttonHuaweii.getOldStatus().equals("1")) {
+				buttonAction=buttonHuaweii.getButtonOn();
+			}if(buttonHuaweii.getOldStatus().equals("2")) {
+				buttonAction=buttonHuaweii.getButtonOff();
+			}
+			buttonHuaweii.setTryAuth(buttonHuaweii.getTryAuth()+1);
+			if(buttonHuaweii.getTryAuth()==3) {
+				buttonHuaweii.setStatus("3");	
+				logButtonAction.setMessage("Ocurrio un error");
+			}
+			
 			pbuttonInfraService.update(buttonHuaweii);
 		}
 		
+		
+		logButtonAction.setButtonAction(buttonAction);
+		
+		logButtonAction.setName(buttonAction.getDescription());
+		logButtonAction.setUserName("CONSOLA HUAWEI");
+		
+		pbuttonInfralogService.save(logButtonAction);
 	}
 }

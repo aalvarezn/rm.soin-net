@@ -55,6 +55,9 @@ public class PButtonInfra implements Serializable{
 	@Column(name="ESTADO_ANTERIOR")
 	private String oldStatus;
 	
+	@Column(name="INTENTO")
+	private int tryAuth;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"SISTEMA_ID\"")
 	private PSystemInfo system;
@@ -206,4 +209,14 @@ public class PButtonInfra implements Serializable{
 		this.serverName = serverName;
 	}
 
+	public int getTryAuth() {
+		return tryAuth;
+	}
+
+	public void setTryAuth(int tryAuth) {
+		this.tryAuth = tryAuth;
+	}
+
+	
+	
 }

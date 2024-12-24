@@ -163,10 +163,12 @@ public class ButtonInfraController extends BaseController {
 			} else if (button.getStatus().equals("2")) {
 				buttonAction = button.getButtonOff();
 			} else {
-				res.setStatus("exception");
+				
 				if (button.getStatus().equals("3")) {
 					res.setException("Se encuentra en proceso");
+					res.setStatus("exception");
 				} else if (button.getStatus().equals("-1")) {
+					res.setStatus("fail");
 					res.setException("Se encuentra en error porfavor comunicarse con RM");
 				}
 				return res;
@@ -187,40 +189,60 @@ public class ButtonInfraController extends BaseController {
 			String sk = button.getSecretKey();
 
 			if (button.getType().equals("HUAWEI")) {
+				Boolean validateStatus=false;
 				
 				// Invocacion si es Huaweii
 				if (button.getStatus().equals("1")) {
 					function = "default:ValidarInstanciasActivas:latest";
+					validateStatus=invokeFunction(function,button);
 				} else if (button.getStatus().equals("2")) {
 					function = "default:ValidarInstanciasInactivas:latest";
+					validateStatus=invokeFunction(function,button);
 				}
-				ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
+				if(!validateStatus) {
+					ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
-				FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
-						.withRegion(FunctionGraphRegion.valueOf(region)).build();
-				InvokeFunctionRequest request2 = new InvokeFunctionRequest();
-				Map<String, Object> listbodyInvokeFunctionRequestBody = new HashMap<>();
+					FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
+							.withRegion(FunctionGraphRegion.valueOf(region)).build();
+					InvokeFunctionRequest request2 = new InvokeFunctionRequest();
+					Map<String, Object> listbodyInvokeFunctionRequestBody = new HashMap<>();
 
-				request2.withBody(listbodyInvokeFunctionRequestBody);
-				request2.withFunctionUrn("urn:fss:" + region + ":" + id_cuenta + ":function:" + function);
-				request2.withXCffLogType("tail");
-				request2.withXCFFRequestVersion("v1");
+					request2.withBody(listbodyInvokeFunctionRequestBody);
+					request2.withFunctionUrn("urn:fss:" + region + ":" + id_cuenta + ":function:" + function);
+					request2.withXCffLogType("tail");
+					request2.withXCFFRequestVersion("v1");
 
-				InvokeFunctionResponse response = client.invokeFunction(request2);
+					InvokeFunctionResponse response = client.invokeFunction(request2);
 
-				int statusCode = Integer.parseInt(response.getStatus().toString());
-				if (statusCode == 200) {
-					button.setStatus("3");
-					pbuttonInfraService.update(button);
-				} else {
-					button.setStatus("-1");
-					pbuttonInfraService.update(button);
+					int statusCode = Integer.parseInt(response.getStatus().toString());
+					if (statusCode == 200) {
+						button.setStatus("3");
+						pbuttonInfraService.update(button);
+					} else {
+						button.setStatus("-1");
+						pbuttonInfraService.update(button);
+					}
+					String body = "Se ejecuto correctamente";
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					res.setStatus("success");
+					res.setData(body);
+					
+				}else {
+					String body = "";
+					if(button.getStatus().equals("1")) {
+						body = "Ya se encuentra apagado";
+						res.setException("Ya se encuentra apagado");
+					}else {
+						body = "Ya se encuentra encendido";
+						res.setException("Ya se encuentra encendido");
+					}
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					res.setStatus("exception");
+					res.setData(body);
 				}
-				String body = "Se ejecuto correctamente";
-				logButtonAction.setMessage(body);
-				pbuttonInfralogService.save(logButtonAction);
-				res.setStatus("success");
-				res.setData(body);
+				
 
 			} else {
 				// Creacion aws
@@ -297,7 +319,7 @@ public class ButtonInfraController extends BaseController {
 		return null;
 	}
 
-	private void invokeFunction(String function, PButtonInfra buttonHuaweii)
+	private boolean invokeFunction(String function, PButtonInfra buttonHuaweii)
 			throws JsonMappingException, JsonProcessingException {
 
 		String id_cuenta = buttonHuaweii.getIdAccount();
@@ -328,12 +350,14 @@ public class ButtonInfraController extends BaseController {
 		if (statusCode == 200) {
 			if (buttonHuaweii.getStatus().equals("1")) {
 				buttonHuaweii.setStatus("2");
-			}
-			if (buttonHuaweii.getStatus().equals("2")) {
+			}else {
 				buttonHuaweii.setStatus("1");
 			}
-			pbuttonInfraService.update(buttonHuaweii);
-		} 
+			pbuttonInfraService.update(buttonHuaweii); 
+			return true;
+		} else {
+			return false;
+		}
 
 	}
 }
