@@ -1167,7 +1167,7 @@ public class WebServiceController extends BaseController {
 		String error = payload.get("error");
 		String message = "";
 		String action="";
-		PButtonInfra buttonAction = pButtonInfraService.findByFunction("function");
+		PButtonInfra buttonAction = pButtonInfraService.findByFunction(function);
 		PButtonInfraLog logButtonAction = new PButtonInfraLog();
 		
 		if (error.equals("si")) {

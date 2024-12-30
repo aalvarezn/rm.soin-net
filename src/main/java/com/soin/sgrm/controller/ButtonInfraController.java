@@ -215,6 +215,7 @@ public class ButtonInfraController extends BaseController {
 					InvokeFunctionResponse response = client.invokeFunction(request2);
 					button.setOldStatus(button.getStatus());
 					int statusCode = Integer.parseInt(response.getStatus().toString());
+					button.setTryAuth(0);
 					if (statusCode == 200) {
 						button.setStatus("3");
 						pbuttonInfraService.update(button);
@@ -280,16 +281,16 @@ public class ButtonInfraController extends BaseController {
 				JsonNode jsonNode = mapper.readTree(responsePayload);
 				int statusCode = jsonNode.get("statusCode").asInt();
 				if (statusCode == 200) {
-					buttonAction.setStatus("3");
+					button.setStatus("3");
 				} else {
-					buttonAction.setStatus("-1");
+					button.setStatus("-1");
 				}
-				String body = jsonNode.get("body").asText();
+				String body = "Se esta procesando";
 				logButtonAction.setMessage(body);
 				pbuttonInfralogService.save(logButtonAction);
 				res.setStatus("success");
 				res.setData(body);
-
+				pbuttonInfraService.update(button); 
 			}
 
 			return res;
