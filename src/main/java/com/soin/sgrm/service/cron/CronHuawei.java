@@ -132,8 +132,10 @@ public class CronHuawei {
 		} else {
 			if(buttonHuaweii.getOldStatus().equals("1")) {
 				buttonAction=buttonHuaweii.getButtonOn();
+				logButtonAction.setMessage("Se encuentra en proceso de encendido");
 			}if(buttonHuaweii.getOldStatus().equals("2")) {
 				buttonAction=buttonHuaweii.getButtonOff();
+				logButtonAction.setMessage("Se encuentra en proceso de apagado");
 			}
 			buttonHuaweii.setTryAuth(buttonHuaweii.getTryAuth()+1);
 			if(buttonHuaweii.getTryAuth()==3) {
@@ -149,7 +151,7 @@ public class CronHuawei {
 		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 		logButtonAction.setName(buttonAction.getDescription());
 		logButtonAction.setUserName("CONSOLA HUAWEI");
-		
+		logButtonAction.setPbutton(buttonHuaweii);
 		pbuttonInfralogService.save(logButtonAction);
 	}
 }

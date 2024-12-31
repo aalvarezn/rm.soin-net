@@ -195,9 +195,11 @@ public class ButtonInfraController extends BaseController {
 				if (button.getStatus().equals("1")) {
 					function = "default:ValidarInstanciasActivas:latest";
 					validateStatus=invokeFunction(function,button);
+					function=button.getButtonOn().getFunction();
 				} else if (button.getStatus().equals("2")) {
 					function = "default:ValidarInstanciasInactivas:latest";
 					validateStatus=invokeFunction(function,button);
+					function=button.getButtonOff().getFunction();
 				}
 				if(!validateStatus) {
 					ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
