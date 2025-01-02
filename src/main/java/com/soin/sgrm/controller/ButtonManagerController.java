@@ -89,14 +89,9 @@ public class ButtonManagerController extends BaseController {
 			}
 
 			String dateRange = request.getParameter("dateRange");
-			if (systemId == 0) {
-				JsonSheet<PButtonInfra> buttons = new JsonSheet<>();
-				buttons.setData(pButtonInfraService.findAll());
-				return buttons;
-			} else {
-				return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
-						systemId);
-			}
+			return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
+					systemId);
+		
 
 		} catch (Exception e) {
 			e.printStackTrace();

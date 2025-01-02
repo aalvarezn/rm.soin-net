@@ -145,19 +145,22 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 
 		Map<String, String> alias = new HashMap<String, String>();
 
-		alias.put("system", "system");
+		
 
 		Criterion qSrch = null;
 		if (sSearch != null && sSearch.length() > 0) {
 			qSrch = Restrictions.or(
 
 					Restrictions.like("name", sSearch, MatchMode.ANYWHERE).ignoreCase(),
-					Restrictions.like("description", sSearch, MatchMode.ANYWHERE).ignoreCase()
+					Restrictions.like("region", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("idAccount", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("serverName", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("type", sSearch, MatchMode.ANYWHERE).ignoreCase()
 
 			);
 		}
 		if (systemId != 0) {
-			
+			alias.put("system", "system");
 			columns.put("system", Restrictions.or(Restrictions.eq("system.id", systemId)));
 
 		} 
@@ -167,7 +170,7 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 		fetchs.add("files");
 		fetchs.add("tracking");
 		*/
-		fetchs.add("user");
+	
 		return dao.findAll(sEcho, iDisplayStart, iDisplayLength, columns, qSrch, fetchs, alias,4);
 	}
 

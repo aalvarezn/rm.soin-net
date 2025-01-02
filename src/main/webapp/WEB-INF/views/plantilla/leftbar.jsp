@@ -92,6 +92,14 @@
 					test="${authority.name == 'Gestor Basecono'or authority.name == 'Release Manager'}">
 					<c:set var="managerKnowledgeAccess" value="true"></c:set>
 				</c:if>
+				<c:if
+					test="${authority.name == 'Gestor infra'}">
+					<c:set var="managerInfraAccess" value="true"></c:set>
+				</c:if>
+					<c:if
+					test="${authority.name == 'Admin infra'}">
+					<c:set var="managerInfraAdminAccess" value="true"></c:set>
+				</c:if>
 			</c:forEach>
 			<c:if test="${managerKnowledgeAccess}">
 				<!---- 	#Seccion de incidencias ---->
@@ -107,6 +115,27 @@
 								base conocimiento</a></li>
 						<li><a href="<c:url value='/baseKnowledge/'/>">Base
 								conocimiento</a></li>
+					</ul></li>
+
+			</c:if>
+			<c:if test="${managerInfraAccess}">
+				<!---- 	#Seccion de incidencias ---->
+				<li class=""><a id="knowledgeManagementItem"
+					href="javascript:void(0);" class="menu-toggle"> <span>Gesti&oacute;n inventarios
+							Infra</span>
+				</a>
+					<ul class="ml-menu">
+					<c:if test="${managerInfraAdminAccess}">
+						<li><a id="incidenceManagementItem"
+							href="<c:url value='/statusKnowledge/'/> "> Catalogo de tipos de activos </a></li>
+						<li><a href="<c:url value='/component/'/>">Catalogo Tipo de usuarios</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Catalogo Estado Usuarios</a></li>
+						<li><a href="<c:url value='/component/'/>">Catalogo periodos</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Catalogo Tipo Licencia</a></li>
+						</c:if>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario maquinas</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario Usuarios</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario de licencias</a></li>
 					</ul></li>
 
 			</c:if>

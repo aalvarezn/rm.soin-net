@@ -15,6 +15,7 @@ function initDataTable() {
 	$dtbutton = $('#buttonFunctionTable')
 	.DataTable(
 			{
+				
 				'columnDefs' : [ {
 					'visible' : false,
 					'targets' : [ 0]
@@ -24,11 +25,10 @@ function initDataTable() {
 					"iDisplayLength" : 10,
 					"language" : optionLanguaje,
 					"iDisplayStart" : 0,
-					"processing" : true,
-					"serverSide" : true,
-					"sAjaxSource" : getCont() + "management/buttonFunction/list",
+					"sAjaxSource" :getCont() + "management/buttonFunction/list",
 					"fnServerParams" : function(aoData) {
 					},
+				
 					"aoColumns" : [
 						{
 							"mDataProp" : 'id'

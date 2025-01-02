@@ -61,6 +61,7 @@ public class ButtonFunctionController extends BaseController {
 		try {
 
 			JsonSheet<PButtonInfraFunction> statusButton = new JsonSheet<>();
+			
 			statusButton.setData(pButtonInfraFunctionService.findAll());
 			return statusButton;
 

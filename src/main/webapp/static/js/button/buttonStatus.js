@@ -24,8 +24,6 @@ function initDataTable() {
 					"iDisplayLength" : 10,
 					"language" : optionLanguaje,
 					"iDisplayStart" : 0,
-					"processing" : true,
-					"serverSide" : true,
 					"sAjaxSource" : getCont() + "management/buttonStatus/list",
 					"fnServerParams" : function(aoData) {
 					},
