@@ -17,7 +17,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 import com.soin.sgrm.utils.Constant;
 
 @Entity
-@Table(name = "PERIODO")
+@Table(name = "PERIODOS")
 public class PPeriod implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -30,11 +30,10 @@ public class PPeriod implements Serializable {
 
 	@Column(name = "NOMBRE")
 	@NotEmpty(message = Constant.EMPTY)
-	@Size(max = 50, message = "Máximo 50 caracteres.")
+	@Size(max = 100, message = "Máximo 100 caracteres.")
 	private String name;
 
 	@Column(name = "DESCRIPCION")
-	@NotEmpty(message = Constant.EMPTY)
 	private String description;
 
 	

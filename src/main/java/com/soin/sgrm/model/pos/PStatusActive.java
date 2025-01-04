@@ -17,24 +17,23 @@ import org.hibernate.validator.constraints.NotEmpty;
 import com.soin.sgrm.utils.Constant;
 
 @Entity
-@Table(name = "TIPOS_ACTIVOS")
+@Table(name = "ESTADO_ACTIVOS")
 public class PStatusActive implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tipos_activos_seq")
-	@SequenceGenerator(name = "tipos_activos_seq", sequenceName = "tipos_activos_id_seq", allocationSize = 1)
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "estado_activos_seq")
+	@SequenceGenerator(name = "estado_activos_seq", sequenceName = "estado_activos_id_seq", allocationSize = 1)
 	@Column(name = "ID")
 	private Long id;
 
 	@Column(name = "NOMBRE")
 	@NotEmpty(message = Constant.EMPTY)
-	@Size(max = 50, message = "Máximo 50 caracteres.")
+	@Size(max = 100, message = "Máximo 100 caracteres.")
 	private String name;
 
 	@Column(name = "DESCRIPCION")
-	@NotEmpty(message = Constant.EMPTY)
 	private String description;
 
 	

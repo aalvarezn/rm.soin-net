@@ -5,6 +5,6 @@ import org.springframework.stereotype.Repository;
 import com.soin.sgrm.model.pos.PTypeActives;
 
 @Repository
-public class PTypeActivesImpl extends  AbstractDao<Long, PTypeActives> implements PTypeActivesDao{
+public class PTypeActivesDaoImpl extends  AbstractDao<Long, PTypeActives> implements PTypeActivesDao{
 
 }

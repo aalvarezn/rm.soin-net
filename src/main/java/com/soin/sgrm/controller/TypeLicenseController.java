@@ -50,7 +50,7 @@ public class TypeLicenseController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 
-		return "/managementInfra/typeLicense";
+		return "/catalogs/typeLicense";
 	}
 
 	@SuppressWarnings("rawtypes")

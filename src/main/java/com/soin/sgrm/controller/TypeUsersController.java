@@ -50,7 +50,7 @@ public class TypeUsersController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 
-		return "/managementInfra/typeUsers";
+		return "/catalogs/typeUsers";
 	}
 
 	@SuppressWarnings("rawtypes")

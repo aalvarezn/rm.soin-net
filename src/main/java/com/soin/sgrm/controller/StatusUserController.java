@@ -50,7 +50,7 @@ public class StatusUserController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 
-		return "/managementInfra/typeLicense";
+		return "/catalogs/statusUser";
 	}
 
 	@SuppressWarnings("rawtypes")
@@ -76,11 +76,11 @@ public class StatusUserController extends BaseController {
 		try {
 			res.setStatus("success");
 			pStatusUserService.save(addStatusUser);
-			res.setMessage("Tipo de licencia agregada!");
+			res.setMessage("Estado de usuario agregado!");
 		} catch (Exception e) {
-			Sentry.capture(e, "typeLicense");
+			Sentry.capture(e, "statusUsers");
 			res.setStatus("exception");
-			res.setMessage("Error al agregar tipo de licencia!");
+			res.setMessage("Error al agregar estado de usuario!");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;
@@ -92,11 +92,11 @@ public class StatusUserController extends BaseController {
 		try {
 			res.setStatus("success");
 			pStatusUserService.update(uptStatusUser);
-			res.setMessage("Tipo de licencia modificada!");
+			res.setMessage("Estado de usuario modificado!");
 		} catch (Exception e) {
-			Sentry.capture(e, "typeLicense");
+			Sentry.capture(e, "statusUsers");
 			res.setStatus("exception");
-			res.setMessage("Error al modificar tipo de licencia!");
+			res.setMessage("Error al modificar estado de usuario!");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;
@@ -108,11 +108,11 @@ public class StatusUserController extends BaseController {
 		try {
 			res.setStatus("success");
 			pStatusUserService.delete(id);
-			res.setMessage("Tipo de licencia eliminada!");
+			res.setMessage("Estado usuario eliminado!");
 		} catch (Exception e) {
-			Sentry.capture(e, "typeLicense");
+			Sentry.capture(e, "statusUsers");
 			res.setStatus("exception");
-			res.setMessage("Error al eliminar el tipo de licencia!");
+			res.setMessage("Error al eliminar el estado de usuario!");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;

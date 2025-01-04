@@ -37,12 +37,15 @@
 						href="<c:url value='/management/request/'/> "> <span>Gesti&oacute;n
 								Solicitudes</span>
 					</a></li>
-					<li class=""><a id="managerButtonItem" href="javascript:void(0);"
-						class="menu-toggle"> <span>Gesti&oacute;n Botones</span>
+					<li class=""><a id="managerButtonItem"
+						href="javascript:void(0);" class="menu-toggle"> <span>Gesti&oacute;n
+								Botones</span>
 					</a>
 						<ul class="ml-menu">
-							<li><a href="<c:url value='/management/buttonStatus/'/>">Estado botones</a></li>
-							<li><a href="<c:url value='/management/buttonFunction/'/>">Funciones botones</a></li>
+							<li><a href="<c:url value='/management/buttonStatus/'/>">Estado
+									botones</a></li>
+							<li><a href="<c:url value='/management/buttonFunction/'/>">Funciones
+									botones</a></li>
 							<li><a href="<c:url value='/management/buttonInfra/'/>">Botones</a></li>
 						</ul></li>
 					<li class=""><a id="errorItem" href="javascript:void(0);"
@@ -92,12 +95,10 @@
 					test="${authority.name == 'Gestor Basecono'or authority.name == 'Release Manager'}">
 					<c:set var="managerKnowledgeAccess" value="true"></c:set>
 				</c:if>
-				<c:if
-					test="${authority.name == 'Gestor infra'}">
+				<c:if test="${authority.name == 'Gestor infra'}">
 					<c:set var="managerInfraAccess" value="true"></c:set>
 				</c:if>
-					<c:if
-					test="${authority.name == 'Admin infra'}">
+				<c:if test="${authority.name == 'Admin infra'}">
 					<c:set var="managerInfraAdminAccess" value="true"></c:set>
 				</c:if>
 			</c:forEach>
@@ -120,22 +121,34 @@
 			</c:if>
 			<c:if test="${managerInfraAccess}">
 				<!---- 	#Seccion de incidencias ---->
-				<li class=""><a id="knowledgeManagementItem"
-					href="javascript:void(0);" class="menu-toggle"> <span>Gesti&oacute;n inventarios
-							Infra</span>
+				<li class=""><a id="infraCatalogsItem"
+					href="javascript:void(0);" class="menu-toggle"> <span>Gesti&oacute;n
+							inventarios Infra</span>
 				</a>
 					<ul class="ml-menu">
-					<c:if test="${managerInfraAdminAccess}">
-						<li><a id="incidenceManagementItem"
-							href="<c:url value='/statusKnowledge/'/> "> Catalogo de tipos de activos </a></li>
-						<li><a href="<c:url value='/component/'/>">Catalogo Tipo de usuarios</a></li>
-						<li><a href="<c:url value='/baseKnowledge/'/>">Catalogo Estado Usuarios</a></li>
-						<li><a href="<c:url value='/component/'/>">Catalogo periodos</a></li>
-						<li><a href="<c:url value='/baseKnowledge/'/>">Catalogo Tipo Licencia</a></li>
+						<c:if test="${managerInfraAdminAccess}">
+							<li><a href="<c:url value='/managementInfra/typeActive/'/> ">
+									Catalogo de tipos de activos </a></li>
+							<li><a
+								href="<c:url value='/managementInfra/statusActive/'/> ">
+									Catalogo de estado de activos </a></li>
+							<li><a href="<c:url value='/managementInfra/typeUsers/'/>">Catalogo
+									Tipo de usuarios</a></li>
+							<li><a href="<c:url value='/managementInfra/statusUser/'/>">Catalogo
+									Estado Usuarios</a></li>
+							<li><a href="<c:url value='/managementInfra/period/'/>">Catalogo
+									periodos</a></li>
+							<li><a href="<c:url value='/managementInfra/typeLicense/'/>">Catalogo
+									Tipo Licencia</a></li>
+							<li><a href="<c:url value='/managementInfra/statusLicense/'/>">Catalogo
+									estado licencia</a></li>
 						</c:if>
-						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario maquinas</a></li>
-						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario Usuarios</a></li>
-						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario de licencias</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario
+								maquinas</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario
+								Usuarios</a></li>
+						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario
+								de licencias</a></li>
 					</ul></li>
 
 			</c:if>

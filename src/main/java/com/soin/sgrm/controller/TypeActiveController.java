@@ -50,7 +50,7 @@ public class TypeActiveController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 
-		return "/managementInfra/typeActive";
+		return "/catalogs/typeActive";
 	}
 
 	@SuppressWarnings("rawtypes")

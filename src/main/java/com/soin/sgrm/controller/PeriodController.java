@@ -50,7 +50,7 @@ public class PeriodController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 
-		return "/managementInfra/period";
+		return "/catalogs/period";
 	}
 
 	@SuppressWarnings("rawtypes")
