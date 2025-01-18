@@ -97,7 +97,6 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 	@Override
 	public Boolean validateButtonsHuawei() {
         Criteria crit = getSession().createCriteria(PButtonInfra.class);
-        crit.add(Restrictions.eq("type", "HUAWEI"));
         crit.add(Restrictions.eq("status", "3"));
         crit.setProjection(Projections.rowCount());
         Long count = (Long) crit.uniqueResult();

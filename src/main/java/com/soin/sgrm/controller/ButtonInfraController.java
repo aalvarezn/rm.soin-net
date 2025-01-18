@@ -163,7 +163,7 @@ public class ButtonInfraController extends BaseController {
 			} else if (button.getStatus().equals("2")) {
 				buttonAction = button.getButtonOff();
 			} else {
-				
+
 				if (button.getStatus().equals("3")) {
 					res.setException("Se encuentra en proceso");
 					res.setStatus("exception");
@@ -187,21 +187,20 @@ public class ButtonInfraController extends BaseController {
 			String region = button.getRegion();
 			String ak = button.getAccessKey();
 			String sk = button.getSecretKey();
-
+			Boolean validateStatus = false;
 			if (button.getType().equals("HUAWEI")) {
-				Boolean validateStatus=false;
-				
+
 				// Invocacion si es Huaweii
 				if (button.getStatus().equals("1")) {
 					function = "default:ValidarInstanciasActivas:latest";
-					validateStatus=invokeFunction(function,button);
-					function=button.getButtonOn().getFunction();
+					validateStatus = invokeFunction(function, button);
+					function = button.getButtonOn().getFunction();
 				} else if (button.getStatus().equals("2")) {
 					function = "default:ValidarInstanciasInactivas:latest";
-					validateStatus=invokeFunction(function,button);
-					function=button.getButtonOff().getFunction();
+					validateStatus = invokeFunction(function, button);
+					function = button.getButtonOff().getFunction();
 				}
-				if(!validateStatus) {
+				if (!validateStatus) {
 					ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
 					FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth)
@@ -230,13 +229,13 @@ public class ButtonInfraController extends BaseController {
 					pbuttonInfralogService.save(logButtonAction);
 					res.setStatus("success");
 					res.setData(body);
-					
-				}else {
+
+				} else {
 					String body = "";
-					if(button.getStatus().equals("1")) {
+					if (button.getStatus().equals("1")) {
 						body = "Ya se encuentra apagado";
 						res.setException("Ya se encuentra apagado");
-					}else {
+					} else {
 						body = "Ya se encuentra encendido";
 						res.setException("Ya se encuentra encendido");
 					}
@@ -245,7 +244,6 @@ public class ButtonInfraController extends BaseController {
 					res.setStatus("exception");
 					res.setData(body);
 				}
-				
 
 			} else {
 				// Creacion aws
@@ -256,43 +254,85 @@ public class ButtonInfraController extends BaseController {
 				} else {
 					payloadMap.put("user_name", getUserLogin().getFullName());
 					payloadMap.put("action_id", buttonAction.getFunction());
+					payloadMap.put("tipo_accion", "2");
+					try {
+						validateStatus = invokeFunctionAWS(payloadMap,region,button);
+					} catch (Exception e) {
+						String body = "Ocurrio un error al llamar la funcion de verificacion comunicarse con RM";
+						res.setStatus("error");
+						res.setData(body);
+						return res;
+					}
+
 				}
+				if (!validateStatus) {
+					payloadMap.put("user_name", getUserLogin().getFullName());
+					payloadMap.put("action_id", buttonAction.getFunction());
+					payloadMap.put("tipo_accion", "1");
+					ObjectMapper objectMapper = new ObjectMapper();
+					String payload = objectMapper.writeValueAsString(payloadMap);
 
-				ObjectMapper objectMapper = new ObjectMapper();
-				String payload = objectMapper.writeValueAsString(payloadMap);
+					// Convertir el String a SdkBytes
+					SdkBytes payloadBytes = SdkBytes.fromString(payload, StandardCharsets.UTF_8);
+					AwsBasicCredentials awsCreds = AwsBasicCredentials.create("AKIAQGEPW2VULPXV7Q7A",
+							"1dogiHAmKP8Y35yYQl/OdUQb5dqxo95vRTwkflej");
+					LambdaClient lambdaClient;
+					// Crear el cliente Lambda con las credenciales y región
+					lambdaClient = LambdaClient.builder()
+							.credentialsProvider(StaticCredentialsProvider.create(awsCreds)).region(Region.of(region)) // Especificar
+																														// la
+																														// región
+																														// si
+																														// es
+																														// necesario
+							.build();
+					InvokeRequest invokeRequest = InvokeRequest.builder().functionName("bot-Genius-Ops")
+							.payload(payloadBytes).invocationType("RequestResponse") // Similar a InvocationType en
+																						// Python
+							.build();
 
-				// Convertir el String a SdkBytes
-				SdkBytes payloadBytes = SdkBytes.fromString(payload, StandardCharsets.UTF_8);
-				AwsBasicCredentials awsCreds = AwsBasicCredentials.create("AKIAQGEPW2VULPXV7Q7A",
-						"1dogiHAmKP8Y35yYQl/OdUQb5dqxo95vRTwkflej");
-				LambdaClient lambdaClient;
-				// Crear el cliente Lambda con las credenciales y región
-				lambdaClient = LambdaClient.builder().credentialsProvider(StaticCredentialsProvider.create(awsCreds))
-						.region(Region.of(region)) // Especificar la región si es necesario
-						.build();
-				InvokeRequest invokeRequest = InvokeRequest.builder().functionName("bot-Genius-Ops")
-						.payload(payloadBytes).invocationType("RequestResponse") // Similar a InvocationType en Python
-						.build();
+					// Invocar la función Lambda
+					InvokeResponse invokeResponse = lambdaClient.invoke(invokeRequest);
 
-				// Invocar la función Lambda
-				InvokeResponse invokeResponse = lambdaClient.invoke(invokeRequest);
-
-				// Obtener la respuesta en formato String
-				String responsePayload = invokeResponse.payload().asUtf8String();
-				ObjectMapper mapper = new ObjectMapper();
-				JsonNode jsonNode = mapper.readTree(responsePayload);
-				int statusCode = jsonNode.get("statusCode").asInt();
-				if (statusCode == 200) {
-					button.setStatus("3");
+					// Obtener la respuesta en formato String
+					String responsePayload = invokeResponse.payload().asUtf8String();
+					ObjectMapper mapper = new ObjectMapper();
+					JsonNode jsonNode = mapper.readTree(responsePayload);
+					int statusCode = jsonNode.get("statusCode").asInt();
+					button.setOldStatus(button.getStatus());
+					if (statusCode == 200) {
+						button.setStatus("3");
+					} else {
+						button.setStatus("-1");
+					}
+					String body = "Se esta procesando";
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					res.setStatus("success");
+					res.setData(body);
+					pbuttonInfraService.update(button);
 				} else {
-					button.setStatus("-1");
+					if (button.getButtonOn().getFunction().equals(payloadMap.get("action_id"))) {
+						String body = "Ya se encuentra encendido";
+						button.setStatus("1");
+						res.setStatus("exception");
+						res.setData(body);
+						logButtonAction.setMessage(body);
+						logButtonAction.setMessage(body);
+						pbuttonInfralogService.save(logButtonAction);
+					} else {
+						String body = "Ya se encuentra apagado";
+						button.setStatus("2");
+						res.setStatus("exception");
+						res.setData(body);
+						logButtonAction.setMessage(body);
+						pbuttonInfralogService.save(logButtonAction);
+					}
+					pbuttonInfraService.update(button); 
+					return res;
+					
 				}
-				String body = "Se esta procesando";
-				logButtonAction.setMessage(body);
-				pbuttonInfralogService.save(logButtonAction);
-				res.setStatus("success");
-				res.setData(body);
-				pbuttonInfraService.update(button); 
+
 			}
 
 			return res;
@@ -320,6 +360,56 @@ public class ButtonInfraController extends BaseController {
 		}
 
 		return null;
+	}
+
+	private boolean invokeFunctionAWS(Map<String, String> payloadMap, String region, PButtonInfra button)
+			throws JsonMappingException, JsonProcessingException {
+
+		ObjectMapper objectMapper = new ObjectMapper();
+		String payload = objectMapper.writeValueAsString(payloadMap);
+
+		// Convertir el String a SdkBytes
+		SdkBytes payloadBytes = SdkBytes.fromString(payload, StandardCharsets.UTF_8);
+		AwsBasicCredentials awsCreds = AwsBasicCredentials.create("AKIAQGEPW2VULPXV7Q7A",
+				"1dogiHAmKP8Y35yYQl/OdUQb5dqxo95vRTwkflej");
+		LambdaClient lambdaClient;
+		// Crear el cliente Lambda con las credenciales y región
+		lambdaClient = LambdaClient.builder().credentialsProvider(StaticCredentialsProvider.create(awsCreds))
+				.region(Region.of(region)) // Especificar la región si es necesario
+				.build();
+		InvokeRequest invokeRequest = InvokeRequest.builder().functionName("bot-Genius-Ops").payload(payloadBytes)
+				.invocationType("RequestResponse") // Similar a InvocationType en Python
+				.build();
+
+		// Invocar la función Lambda
+		InvokeResponse invokeResponse = lambdaClient.invoke(invokeRequest);
+
+		// Obtener la respuesta en formato String
+		String responsePayload = invokeResponse.payload().asUtf8String();
+		ObjectMapper mapper = new ObjectMapper();
+		JsonNode jsonNode = mapper.readTree(responsePayload);
+		int statusCode = jsonNode.get("statusCode").asInt();
+		String result = jsonNode.get("result").toString();
+		if (statusCode == 200) {
+			if (button.getButtonOn().getFunction().equals(payloadMap.get("action_id"))) {
+				if (result.equals("running")) {
+					return true;
+				} else {
+					return false;
+				}
+			} else {
+				if (result.equals("stopped")) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+
+		} else {
+			throw new RuntimeException(
+					"Error: El código de estado es diferente de 200. Código recibido: " + statusCode);
+		}
+
 	}
 
 	private boolean invokeFunction(String function, PButtonInfra buttonHuaweii)
@@ -353,10 +443,10 @@ public class ButtonInfraController extends BaseController {
 		if (statusCode == 200) {
 			if (buttonHuaweii.getStatus().equals("1")) {
 				buttonHuaweii.setStatus("2");
-			}else {
+			} else {
 				buttonHuaweii.setStatus("1");
 			}
-			pbuttonInfraService.update(buttonHuaweii); 
+			pbuttonInfraService.update(buttonHuaweii);
 			return true;
 		} else {
 			return false;
