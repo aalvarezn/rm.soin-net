@@ -141,6 +141,28 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+								<label for="name">Funcion verificacion encendido</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="functionVerificationOn"
+											maxlength="50" name="functionVerificationOn"
+											placeholder="Ingrese una funcion valida" style="height: 60px;">
+										<div class="help-info">Máx. 50 caracteres</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+								<label for="name">Funcion verificacion apagado</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="functionVerificationOff"
+											maxlength="50" name="functionVerificationOff"
+											placeholder="Ingrese una funcion valida" style="height: 60px;">
+										<div class="help-info">Máx. 50 caracteres</div>
+									</div>
+								</div>
+							</div>
 						</div>
 					</div>
 				</form>

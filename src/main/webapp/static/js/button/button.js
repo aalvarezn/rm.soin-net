@@ -194,6 +194,8 @@ function showbutton(index){
 	$fmbutton.find('#sRegion').val(obj.region);
 	$fmbutton.find('#sAK').val(obj.accessKey);
 	$fmbutton.find('#sSK').val(obj.secretKey);
+	$fmbutton.find('#functionVerificationOn').val(obj.functionVerificationOn);
+	$fmbutton.find('#functionVerificationOff').val(obj.functionVerificationOff);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
 	$fmbutton.find('#functionOnId').selectpicker('val',obj.buttonOn.id);
 	$fmbutton.find('#functionOffId').selectpicker('val',obj.buttonOff.id);
@@ -285,6 +287,8 @@ function updatebutton() {
 					systemId :$fmbutton.find('#systemId').val(),
 					functionOnId :$fmbutton.find('#functionOnId').val(),
 					functionOffId :$fmbutton.find('#functionOffId').val(),
+					functionVerificationOn :$fmbutton.find('#functionVerificationOn').val(),
+					functionVerificationOff :$fmbutton.find('#functionVerificationOff').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -330,6 +334,8 @@ function savebutton() {
 					systemId :$fmbutton.find('#systemId').val(),
 					functionOnId :$fmbutton.find('#functionOnId').val(),
 					functionOffId :$fmbutton.find('#functionOffId').val(),
+					functionVerificationOn :$fmbutton.find('#functionVerificationOn').val(),
+					functionVerificationOff :$fmbutton.find('#functionVerificationOff').val(),
 				}),
 				success : function(response) {
 					unblockUI();

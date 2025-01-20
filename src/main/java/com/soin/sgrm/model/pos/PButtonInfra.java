@@ -49,6 +49,12 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "ACCESS_KEY")
 	private String accessKey;
 	
+	@Column(name = "FUNCION_VER_APAGADO")
+	private String functionVerificationOff;
+	
+	@Column(name = "FUNCION_VER_ENCENDIDO")
+	private String functionVerificationOn;
+	
 	@Column(name="ESTADO")
 	private String status;
 	
@@ -215,6 +221,22 @@ public class PButtonInfra implements Serializable{
 
 	public void setTryAuth(int tryAuth) {
 		this.tryAuth = tryAuth;
+	}
+
+	public String getFunctionVerificationOff() {
+		return functionVerificationOff;
+	}
+
+	public void setFunctionVerificationOff(String functionVerificationOff) {
+		this.functionVerificationOff = functionVerificationOff;
+	}
+
+	public String getFunctionVerificationOn() {
+		return functionVerificationOn;
+	}
+
+	public void setFunctionVerificationOn(String functionVerificationOn) {
+		this.functionVerificationOn = functionVerificationOn;
 	}
 
 	

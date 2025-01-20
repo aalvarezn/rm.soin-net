@@ -79,12 +79,12 @@ public class CronHuawei {
 					String function = "";
 					String oldStatus = buttonHuaweii.getOldStatus();
 					if (oldStatus.equals("1")) {
-						function = "default:ValidarInstanciasActivas:latest";
+						function = buttonHuaweii.getFunctionVerificationOn();
 
 						invokeFunction(function, buttonHuaweii);
 					}
 					if (oldStatus.equals("2")) {
-						function = "default:ValidarInstanciasInactivas:latest";
+						function = buttonHuaweii.getFunctionVerificationOff();
 						invokeFunction(function, buttonHuaweii);
 					}
 				}
