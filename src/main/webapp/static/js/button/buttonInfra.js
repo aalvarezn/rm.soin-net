@@ -33,7 +33,7 @@ function refreshTable(){
 }
 function checkButtonStates(){
 	 const buttonElements = document.querySelectorAll('#divButtons button.btn[type="button"]');
-	 console.log(buttonElements);
+	 
 	    const buttonObjects = [];
 	    // Recorremos todos los botones encontrados
 	    buttonElements.forEach(button => {
@@ -46,9 +46,9 @@ function checkButtonStates(){
 	        // Agregamos el objeto al arreglo
 	        buttonObjects.push(buttonObject);
 	    });
-	    console.log(buttonObjects);
+	  
 	    buttonObjects.forEach(button =>{
-	    	console.log(button)
+	    	
 	    	const buttonId =button.id;
 	        const currentState = button.state;
 	    	$.ajax({
@@ -56,8 +56,6 @@ function checkButtonStates(){
 	    		url : getCont() + "buttonInfra/" + "verifyButton /" + buttonId,
 	    		data : {},
 	    		success : function(response) {
-	    			console.log(response);
-	    			
 	                    updateButtonState(buttonId, response.status);
 	                
 	    		},
@@ -76,13 +74,8 @@ function checkButtonStates(){
 function updateButtonState(buttonId, newState) {
     const button = document.getElementById(`${buttonId}`);
     const progress = document.getElementById(`progress-${buttonId}`);
-    console.log(button);
-    console.log(progress);
-    console.log(newState);
-    console.log(buttonStates[newState]);
     if (buttonStates[newState]) {
         const { class: newClass, tooltip } = buttonStates[newState];
-        console.log(buttonStates[newState]);
         button.className = `btn m-1 ${newClass}`;
         button.title = tooltip;
         progress.style.display = newState == 3 ? 'inline-block' : 'none';
@@ -186,7 +179,7 @@ function actionButton(index) {
 				swal("Error!", response.exception, "error")
 				break;
 			case 'exception':
-				console.log("entre al exception");
+				
 				verifyOneButton(index);
 				swal("Error!", response.data, "warning");
 				
@@ -209,8 +202,6 @@ function verifyOneButton(index){
 		url : getCont() + "buttonInfra/" + "verifyButton /" + index,
 		data : {},
 		success : function(response) {
-			console.log(response);
-			
                 updateButtonState(index, response.status);
             
 		},

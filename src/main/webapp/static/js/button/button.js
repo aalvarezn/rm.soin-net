@@ -169,7 +169,6 @@ function showbuttons(index){
 	$fmbuttons.validate().resetForm();
 	$fmbuttons[0].reset();
 	var obj = $dtbuttons.row(index).data();
-	console.log(obj);
 	$fmbuttons.find('#sId').val(obj.id);
 	$fmbuttons.find('#sName').val(obj.name);
 	$fmbuttons.find('#sFunction').val(obj.function);
@@ -186,8 +185,6 @@ function showbutton(index){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
 	var obj = $dtbutton.row(index).data();
-	console.log(obj);
-
 	$fmbutton.find('#sId').val(obj.id);
 	$fmbutton.find('#sName').val(obj.name);
 	$fmbutton.find('#sIdAccount').val(obj.idAccount);
