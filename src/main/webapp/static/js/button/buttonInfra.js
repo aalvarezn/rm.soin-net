@@ -188,7 +188,7 @@ function actionButton(index) {
 			case 'exception':
 				console.log("entre al exception");
 				verifyOneButton(index);
-				swal("Error!", response.exception, "warning");
+				swal("Error!", response.data, "warning");
 				
 				break;
 			default:

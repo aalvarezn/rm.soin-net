@@ -71,7 +71,7 @@ public class CronHuawei {
 			List<PButtonInfra> listButtonHuaweii = pbuttonInfraService.getButtonsHuaweii();
 			for (PButtonInfra buttonHuaweii : listButtonHuaweii) {
 				if (buttonHuaweii.getType().equalsIgnoreCase("AWS")) {
-					
+
 					invokeFunctionAWS(buttonHuaweii);
 				} else {
 
@@ -119,7 +119,7 @@ public class CronHuawei {
 		ObjectMapper mapper = new ObjectMapper();
 		JsonNode jsonNode = mapper.readTree(response.getResult());
 		int statusCode = jsonNode.get("statusCode").asInt();
-		String body = jsonNode.get("body").asText();
+		String body = jsonNode.get("result").asText();
 		PButtonInfraFunction buttonAction = null;
 		PButtonInfraLog logButtonAction = new PButtonInfraLog();
 		if (statusCode == 200) {
@@ -160,19 +160,19 @@ public class CronHuawei {
 		pbuttonInfralogService.save(logButtonAction);
 	}
 
-	private void invokeFunctionAWS( PButtonInfra button)
-			throws JsonMappingException, JsonProcessingException {
+	private void invokeFunctionAWS(PButtonInfra button) throws JsonMappingException, JsonProcessingException {
 		Map<String, String> payloadMap = new HashMap<>();
 		payloadMap.put("user_name", "Admin");
-		String region= button.getRegion();
+		String region = button.getRegion();
+		String typeAction="";
 		if (button.getOldStatus().equals("1")) {
 			payloadMap.put("action_id", button.getButtonOn().getFunction());
 		}
 		if (button.getOldStatus().equals("2")) {
 			payloadMap.put("action_id", button.getButtonOff().getFunction());
 		}
-		payloadMap.put("action_id", button.getOldStatus());
-		payloadMap.put("tipo_accion", "2");
+		
+		payloadMap.put("tipo_accion", "0");
 		ObjectMapper objectMapper = new ObjectMapper();
 		String payload = objectMapper.writeValueAsString(payloadMap);
 
@@ -205,35 +205,32 @@ public class CronHuawei {
 				button.setStatus("2");
 				buttonAction = button.getButtonOn();
 				logButtonAction.setMessage(result);
+				buttonAction = button.getButtonOff();
+				logButtonAction.setMessage(result);
+				pbuttonInfraService.update(button);
 			}
 			if (button.getOldStatus().equals("2")) {
 				button.setStatus("1");
 				buttonAction = button.getButtonOff();
 				logButtonAction.setMessage(result);
+				buttonAction = button.getButtonOn();
+				logButtonAction.setMessage(result);
+				pbuttonInfraService.update(button);
 			}
-			
+		} else if (statusCode == 599) {
 			if (button.getButtonOn().getFunction().equals(payloadMap.get("action_id"))) {
-				if (result.equals("running")) {
-					buttonAction = button.getButtonOff();
-					logButtonAction.setMessage(result);
-					pbuttonInfraService.update(button);
-				} else {
-					buttonAction = button.getButtonOn();
-					logButtonAction.setMessage("Se encuentra en proceso de encendido");
-					button.setTryAuth(button.getTryAuth() + 1);
-				}
-			} else {
-				if (result.equals("stopped")) {
-					buttonAction = button.getButtonOn();
-					logButtonAction.setMessage(result);
-					pbuttonInfraService.update(button);
-				} else {
-					buttonAction = button.getButtonOn();
-					logButtonAction.setMessage("Se encuentra en proceso de encendido");
-					button.setTryAuth(button.getTryAuth() + 1);
-				}
-			}
 
+				buttonAction = button.getButtonOn();
+				logButtonAction.setMessage("Se encuentra en proceso de encendido");
+				button.setTryAuth(button.getTryAuth() + 1);
+
+			} else {
+
+				buttonAction = button.getButtonOn();
+				logButtonAction.setMessage("Se encuentra en proceso de encendido");
+				button.setTryAuth(button.getTryAuth() + 1);
+
+			}
 		} else {
 			throw new RuntimeException(
 					"Error: El código de estado es diferente de 200. Código recibido: " + statusCode);

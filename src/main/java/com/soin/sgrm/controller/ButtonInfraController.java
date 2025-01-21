@@ -254,7 +254,7 @@ public class ButtonInfraController extends BaseController {
 				} else {
 					payloadMap.put("user_name", getUserLogin().getFullName());
 					payloadMap.put("action_id", buttonAction.getFunction());
-					payloadMap.put("tipo_accion", "2");
+					payloadMap.put("tipo_accion", "0");
 					try {
 						validateStatus = invokeFunctionAWS(payloadMap,region,button);
 					} catch (Exception e) {
@@ -314,7 +314,7 @@ public class ButtonInfraController extends BaseController {
 				} else {
 					if (button.getButtonOn().getFunction().equals(payloadMap.get("action_id"))) {
 						String body = "Ya se encuentra encendido";
-						button.setStatus("1");
+						button.setStatus("2");
 						res.setStatus("exception");
 						res.setData(body);
 						logButtonAction.setMessage(body);
@@ -322,7 +322,7 @@ public class ButtonInfraController extends BaseController {
 						pbuttonInfralogService.save(logButtonAction);
 					} else {
 						String body = "Ya se encuentra apagado";
-						button.setStatus("2");
+						button.setStatus("1");
 						res.setStatus("exception");
 						res.setData(body);
 						logButtonAction.setMessage(body);
@@ -392,19 +392,13 @@ public class ButtonInfraController extends BaseController {
 		String result = jsonNode.get("result").toString();
 		if (statusCode == 200) {
 			if (button.getButtonOn().getFunction().equals(payloadMap.get("action_id"))) {
-				if (result.equals("running")) {
-					return true;
-				} else {
-					return false;
-				}
+					return true; 
 			} else {
-				if (result.equals("stopped")) {
-					return true;
-				} else {
-					return false;
-				}
+				return true;
 			}
 
+		}if(statusCode == 599) {
+			return false;
 		} else {
 			throw new RuntimeException(
 					"Error: El código de estado es diferente de 200. Código recibido: " + statusCode);

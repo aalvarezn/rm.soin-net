@@ -108,7 +108,6 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 	public List<PButtonInfra> getButtonsHuaweii() {
 		 List<PButtonInfra> resultList = null;
         Criteria crit = getSession().createCriteria(PButtonInfra.class);
-        crit.add(Restrictions.eq("type", "HUAWEI"));
         crit.add(Restrictions.eq("status", "3"));
         resultList = crit.list();
         return resultList;

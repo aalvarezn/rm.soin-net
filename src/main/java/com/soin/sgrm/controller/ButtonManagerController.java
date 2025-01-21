@@ -125,7 +125,7 @@ public class ButtonManagerController extends BaseController {
 			PSystemInfo system = psystemService.findById(pbuttonInfra.getSystemId());
 			pbuttonInfra.setName(pbuttonInfra.getName().toUpperCase());
 			pbuttonInfra.setSystem(system);
-			pbuttonInfra.setStatus("0");
+			pbuttonInfra.setStatus("1");
 			PButtonInfraFunction buttonOn=pbuttonFunctionInfraService.findById(pbuttonInfra.getFunctionOnId());
 			PButtonInfraFunction buttonOff=pbuttonFunctionInfraService.findById(pbuttonInfra.getFunctionOffId());
 			pbuttonInfra.setButtonOn(buttonOn);
