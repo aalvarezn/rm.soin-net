@@ -17,7 +17,7 @@
 							value="" />
 
 						<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 m-b-10">
-							<label>Número Release</label>
+							<label>NÃºmero Release</label>
 							<div class="form-group">
 								<div class="form-line disabled">
 									<input type="text" readonly="" id="releaseNumber"
@@ -83,7 +83,7 @@
 							</div>
 						</div>
 						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-							<label for="email_address">¿Quieres enviar correo?</label>
+							<label for="email_address">Â¿Quieres enviar correo?</label>
 							<div class="form-group m-b-0i" style="margin-top: 3%">
 								<div class="switch">
 									<label>NO<input id="sendMail" type="checkbox"
@@ -125,7 +125,7 @@
 								</div>
 
 							</div>
-							<div class="col-lg-12 col-md-12 col-sm-6 col-xs-6">
+							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 								<label for="email_address">Nota</label>
 								<div class="form-group m-b-0i">
 									<div class="form-line">
