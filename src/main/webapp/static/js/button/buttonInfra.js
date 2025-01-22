@@ -163,37 +163,88 @@ function actionButton(index) {
 	event.preventDefault();
 	blockUI();
 	var cont = getCont();
-	$.ajax({
-		type : "GET",
-		url : cont + "buttonInfra/" + "action /" + index,
-		data : {},
-		success : function(response) {
-			let firsTime=false;
-			switch (response.status) {
-			case 'success':
-				swal("Respuesta del servidor!",response.data,
-						"success", 4000);
-				verifyOneButton(index);
-				break;
-			case 'fail':
-				swal("Error!", response.exception, "error")
-				break;
-			case 'exception':
+	const button = document.getElementById(`${index}`);
+	console.log(button);
+	var status = button.getAttribute('data-status');
+	if(status==1 || status==2){
+		Swal.fire({
+			title: '\u00BFEst\u00e1s seguro que desea realizar esta acci\u00F3n?',
+			text: "Esta acci\u00F3n no se puede reversar.",
+			icon: 'question',
+			showCancelButton: true,
+			customClass: 'swal-wide',
+			cancelButtonText: 'Cancelar',
+			cancelButtonColor: '#f14747',
+			confirmButtonColor: '#3085d6',
+			confirmButtonText: 'Aceptar',
+		}).then((result) => {
+			$.ajax({
+				type : "GET",
+				url : cont + "buttonInfra/" + "action /" + index,
+				data : {},
+				success : function(response) {
+					let firsTime=false;
+					switch (response.status) {
+					case 'success':
+						swal("Respuesta del servidor!",response.data,
+								"success", 4000);
+						verifyOneButton(index);
+						break;
+					case 'fail':
+						swal("Error!", response.exception, "error")
+						break;
+					case 'exception':
+						
+						verifyOneButton(index);
+						swal("Error!", response.data, "warning");
+						
+						break;
+					default:
+						location.reload();
+					
+					}
+				},
+				error : function(x, t, m) {
+					notifyAjaxError(x, t, m);
+				}
+			});
+		});
+	}else{
+		$.ajax({
+			type : "GET",
+			url : cont + "buttonInfra/" + "action /" + index,
+			data : {},
+			success : function(response) {
+				let firsTime=false;
+				switch (response.status) {
+				case 'success':
+					swal("Respuesta del servidor!",response.data,
+							"success", 4000);
+					verifyOneButton(index);
+					break;
+				case 'fail':
+					swal("Error!", response.exception, "error")
+					break;
+				case 'exception':
+					
+					verifyOneButton(index);
+					swal("Error!", response.data, "warning");
+					
+					break;
+				default:
+					location.reload();
 				
-				verifyOneButton(index);
-				swal("Error!", response.data, "warning");
-				
-				break;
-			default:
-				location.reload();
-			
+				}
+			},
+			error : function(x, t, m) {
+				notifyAjaxError(x, t, m);
 			}
-		},
-		error : function(x, t, m) {
-			notifyAjaxError(x, t, m);
-		}
-	});
+		});
+	}
+
+	/*
 	
+	*/
 
 }
 function verifyOneButton(index){
