@@ -119,7 +119,7 @@ public class CronHuawei {
 		ObjectMapper mapper = new ObjectMapper();
 		JsonNode jsonNode = mapper.readTree(response.getResult());
 		int statusCode = jsonNode.get("statusCode").asInt();
-		String body = jsonNode.get("result").asText();
+		String body = jsonNode.get("body").asText();
 		PButtonInfraFunction buttonAction = null;
 		PButtonInfraLog logButtonAction = new PButtonInfraLog();
 		if (statusCode == 200) {
