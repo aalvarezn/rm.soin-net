@@ -101,6 +101,25 @@
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
 	</div>
+	<div class="col-lg-5 col-md-5 col-sm-5 col-xs-5">
+		<label>Tipo del cambio</label>
+		<div class="form-group m-b-0i">
+			<div class="form-line" style="height: auto;">
+				<c:forEach var="typeOption" items="${typeOptionsList}">
+					<c:set var="isChecked"
+						value="${requestR5.typeChange == typeOption.name}" />
+					<input type="radio" id="type_${typeOption.id}" name="type"
+						value="${typeOption.name}"
+						<c:if test="${isChecked}">checked</c:if> />
+					<label for="type_${typeOption.id}">${typeOption.name}</label>
+					<br>
+				</c:forEach>
+				<br>
+			</div>
+			<label id="type_error" class="error fieldError" for="name"
+				style="visibility: hidden;"> Campo requerido. </label>
+		</div>
+	</div>
 
 </div>
 
@@ -113,7 +132,10 @@
 					class="form-control"
 					placeholder="Ingrese la informaci&oacute;n del cambio..." style="">${requestR5.changeService }</textarea>
 			</div>
-			<h5 style="color: red;">* Se deben indicar requerimientos mínimos para la configuración de los servidores y aplicaciones (CPUs, memoria, espacio disco, SO, version de aplicación, ip publica o privada)</h5>
+			<h5 style="color: red;">* Se deben indicar requerimientos
+				mínimos para la configuración de los servidores y aplicaciones
+				(CPUs, memoria, espacio disco, SO, version de aplicación, ip publica
+				o privada)</h5>
 			<label id="change_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
@@ -125,10 +147,11 @@
 				<textarea rows="2" cols="" name='justify' id="justify"
 					class="form-control"
 					placeholder="Ingrese la justificac&oacute;n del cambio..." style="">${requestR5.justify }</textarea>
-					
+
 			</div>
-			<h5 style="color: red;">* Se deben adjuntar las aprobaciones de presupuesto para cambios a nivel nube</h5>
-			
+			<h5 style="color: red;">* Se deben adjuntar las aprobaciones de
+				presupuesto para cambios a nivel nube</h5>
+
 			<label id="justify_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
