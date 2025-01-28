@@ -1374,6 +1374,7 @@ public class RequestBaseController extends BaseController {
 				paddRequest.setRequeriments(addRequest.getRequeriments());
 				paddRequest.setAmbient(addRequest.getAmbient());
 				paddRequest.setTypeService(addRequest.getTypeService());
+				paddRequest.setJustify(addRequest.getJustify());
 				prequestBaseService.update(requestBase);
 				prequestServiceRm2.update(paddRequest);
 				res.setStatus("success");
@@ -1880,6 +1881,9 @@ public class RequestBaseController extends BaseController {
 		}
 		if (request.getRequeriments() == "" || request.getRequeriments() == null) {
 			errors.add(new MyError("requeriments", "Valor requerido."));
+		}
+		if (request.getJustify() == "" || request.getJustify() == null) {
+			errors.add(new MyError("justify", "Valor requerido."));
 		}
 
 		if (request.getSenders() != null) {
