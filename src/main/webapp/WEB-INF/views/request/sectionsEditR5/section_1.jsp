@@ -40,78 +40,14 @@
 	<div class="col-lg-5 col-md-5 col-sm-5 col-xs-5">
 		<label>Tipo del cambio</label>
 		<div class="form-group m-b-0i">
-			<div class="form-line" style="height: 110.667px;">
-				<c:choose>
-					<c:when test="${requestR5.typeChange == 'Ambiente'}">
-
-						<input type="radio" id="type1" name="type" value="Ambiente"
-							checked>
-						<label for="type1">Ambiente</label>
-						<br>
-						<input type="radio" id="type2" name="type" value="Aplicacion">
-						<label for="type2">Aplicaci&oacute;n</label>
-						<br>
-						<input type="radio" id="type3" name="type" value="Base de datos">
-						<label for="type3">Base de datos</label>
-						<br>
-						<br>
-					</c:when>
-					<c:when test="${requestR5.typeChange == 'Aplicacion'}">
-						<input type="radio" id="type1" name="type" value="Ambiente">
-						<label for="type1">Ambiente</label>
-						<br>
-						<input type="radio" id="type2" name="type" value="Aplicacion"
-							checked>
-						<label for="type2">Aplicaci&oacute;n</label>
-						<br>
-						<input type="radio" id="type3" name="type" value="Base de datos">
-						<label for="type3">Base de datos</label>
-						<br>
-						<br>
-					</c:when>
-					<c:when test="${requestR5.typeChange == 'Base de datos'}">
-						<input type="radio" id="type1" name="type" value="Ambiente">
-						<label for="type1">Ambiente</label>
-						<br>
-						<input type="radio" id="type2" name="type" value="Aplicacion">
-						<label for="type2">Aplicaci&oacute;n</label>
-						<br>
-						<input type="radio" id="type3" name="type" value="Base de datos"
-							checked>
-						<label for="type3">Base de datos</label>
-						<br>
-						<br>
-					</c:when>
-					<c:otherwise>
-						<input type="radio" id="type1" name="type" value="Ambiente">
-						<label for="type1">Ambiente</label>
-						<br>
-						<input type="radio" id="type2" name="type" value="Aplicacion">
-						<label for="type2">Aplicaci&oacute;n</label>
-						<br>
-						<input type="radio" id="type3" name="type" value="Base de datos">
-						<label for="type3">Base de datos</label>
-						<br>
-						<br>
-					</c:otherwise>
-				</c:choose>
-				<br>
-			</div>
-			<label id="type_error" class="error fieldError" for="name"
-				style="visibility: hidden;">Campo requerido.</label>
-		</div>
-	</div>
-	<div class="col-lg-5 col-md-5 col-sm-5 col-xs-5">
-		<label>Tipo del cambio</label>
-		<div class="form-group m-b-0i">
 			<div class="form-line" style="height: auto;">
-				<c:forEach var="typeOption" items="${typeOptionsList}">
+				<c:forEach var="typeOption" items="${listChangeR5}">
 					<c:set var="isChecked"
-						value="${requestR5.typeChange == typeOption.name}" />
+						value="${requestR5.typeChange == typeOption.code}" />
 					<input type="radio" id="type_${typeOption.id}" name="type"
-						value="${typeOption.name}"
+						value="${typeOption.code}"
 						<c:if test="${isChecked}">checked</c:if> />
-					<label for="type_${typeOption.id}">${typeOption.name}</label>
+					<label for="type_${typeOption.id}">${typeOption.code}</label>
 					<br>
 				</c:forEach>
 				<br>

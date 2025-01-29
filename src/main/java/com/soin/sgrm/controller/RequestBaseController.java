@@ -65,6 +65,7 @@ import com.soin.sgrm.model.pos.PSiges;
 import com.soin.sgrm.model.pos.PStatusRFC;
 import com.soin.sgrm.model.pos.PStatusRequest;
 import com.soin.sgrm.model.pos.PSystem;
+import com.soin.sgrm.model.pos.PTypeChangeR5;
 import com.soin.sgrm.model.pos.PTypePetition;
 import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.model.pos.PUserInfo;
@@ -103,6 +104,7 @@ import com.soin.sgrm.service.pos.PRequestRM_P1_R5Service;
 import com.soin.sgrm.service.pos.PSigesService;
 import com.soin.sgrm.service.pos.PStatusRequestService;
 import com.soin.sgrm.service.pos.PSystemService;
+import com.soin.sgrm.service.pos.PTypeChangeR5Service;
 import com.soin.sgrm.service.pos.PTypePetitionR4Service;
 import com.soin.sgrm.service.pos.PTypePetitionService;
 import com.soin.sgrm.service.pos.PUserInfoService;
@@ -233,6 +235,8 @@ public class RequestBaseController extends BaseController {
 	@Autowired
 	PUserInfoService puserInfoService;
 
+	@Autowired
+	PTypeChangeR5Service pTypeChangeR5Service;
 
 	private final Environment environment;
 
@@ -756,7 +760,9 @@ public class RequestBaseController extends BaseController {
 
 				if (requestEdit.getTypePetition().getCode().equals("RM-P1-R5")) {
 					PRequestRM_P1_R5 requestR5 = prequestServiceRm5.requestRm5(requestEdit.getId());
-					model.addAttribute("requestR5", requestR5);
+					List<PTypeChangeR5> listChangeR5=pTypeChangeR5Service.findAll();
+					model.addAttribute("listChangeR5", listChangeR5);
+ 					model.addAttribute("requestR5", requestR5);
 					model.addAttribute("ambients", pambientService.list("", requestEdit.getSystemInfo().getCode()));
 					return "/request/editRequestR5";
 				}

@@ -56,7 +56,7 @@ public class TypeChangeR5Controller extends BaseController {
 	
 	@RequestMapping(value = { "", "/" }, method = RequestMethod.GET)
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session) {
-		return "/admin/typePetitionR4/typePetitionR4";
+		return "/admin/typeChangeR5/typeChangeR5";
 	}
 
 	@SuppressWarnings("rawtypes")
@@ -128,7 +128,7 @@ public class TypeChangeR5Controller extends BaseController {
 		return res;
 	}
 
-	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
+	@RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
 	public @ResponseBody JsonResponse delete(@PathVariable Long id, Model model) {
 		JsonResponse res = new JsonResponse();
 		try {

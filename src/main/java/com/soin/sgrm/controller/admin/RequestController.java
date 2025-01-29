@@ -577,7 +577,7 @@ public class RequestController extends BaseController {
 							existRequest = false;
 							PRequest req = prequestService.listByTypeAndCodeSoin(type,
 									((String) row.get(tpoIndex)).trim());
-
+						
 							if (req != null) {
 								request = req;
 								existRequest = true;
@@ -615,7 +615,9 @@ public class RequestController extends BaseController {
 									PRequest reqValidation = prequestService.findByName(
 											((String) row.get(tpoIndex)).trim(),(String) row.get(idIceIndex));
 									//valida que el codigoIce al menos para los TPOs no sean iguales para que no permita guardar iguales
-									if(!reqValidation.getCode_ice().equals(request.getCode_ice())) {
+									if(reqValidation==null) {
+										prequestService.save(request);
+									}else if(!reqValidation.getCode_ice().equals(request.getCode_ice())) {
 										prequestService.save(request);
 									}
 									
