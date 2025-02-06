@@ -65,6 +65,6 @@ public interface PSystemService {
 
 	void saveAndSiges(PSystem addSystem);
 
-	List<PSystem> listProjectsall(int id);
+	List<PSystemUser> listProjectsall(int id);
 
 }

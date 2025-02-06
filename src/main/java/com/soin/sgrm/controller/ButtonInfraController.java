@@ -41,6 +41,7 @@ import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PRequestRM_P1_R4;
 import com.soin.sgrm.model.pos.PSystem;
+import com.soin.sgrm.model.pos.PSystemUser;
 import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
@@ -95,9 +96,9 @@ public class ButtonInfraController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 		try {
-			List<PSystem> systems = psystemService.listProjectsall(getUserLogin().getId());
+			List<PSystemUser> systems = psystemService.listProjectsall(getUserLogin().getId());
 			List<Integer> idsSystem = new ArrayList<>();
-			for (PSystem system : systems) {
+			for (PSystemUser system : systems) {
 				idsSystem.add(system.getId());
 			}
 			List<PButtonInfra> buttons = pbuttonInfraService.listOrderBySystem(idsSystem);
@@ -128,7 +129,7 @@ public class ButtonInfraController extends BaseController {
 
 			String dateRange = request.getParameter("dateRange");
 			JsonSheet<?> buttons = new JsonSheet<>();
-			List<PSystem> systems = psystemService.listProjectsall(getUserLogin().getId());
+			List<PSystemUser> systems = psystemService.listProjectsall(getUserLogin().getId());
 			buttons = pbuttonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
 					systemId, systems);
 			return buttons;
