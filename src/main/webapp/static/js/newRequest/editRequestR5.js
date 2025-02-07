@@ -373,6 +373,24 @@ function sendRequest() {
 }
 
 function requestRequest() {
+	const typeRequest=($("input[type='radio'][name='type']:checked").val());
+	if(typeRequest=="Aplicacion"){
+		console.log("Entre a validacion");
+		var files = $('#files')[0].files;
+		console.log(files.length===0);
+		if(files.length==0){
+			swal("Error!", "Recuerda adjuntar las aprobaciones y diagrama de arquitectura ", "error")
+		}else{
+			callRequest();
+		}
+		console.log(files.length);
+	}else{
+		callRequest();
+	}
+	
+	
+}
+function callRequest(){
 	var ambients="";
 	if ($('#ambient1').is(":checked"))
 	{
@@ -437,7 +455,7 @@ function requestRequest() {
 		success : function(response) {
 			responseAjaxRequestRequest(response);
 			changeSaveButton(false);
-			origForm = $rfcEditForm.serialize();
+			origForm = $requestEditForm.serialize();
 			reloadPreview();
 		},
 		error: function(x, t, m) {
@@ -446,7 +464,6 @@ function requestRequest() {
 		}
 	});
 }
-
 function responseAjaxRequestRequest(response) {
 	if (response != null) {
 		switch (response.status) {
