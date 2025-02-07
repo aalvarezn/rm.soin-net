@@ -577,9 +577,6 @@ public class RequestController extends BaseController {
 							existRequest = false;
 							PRequest req = prequestService.listByTypeAndCodeSoin(type,
 									((String) row.get(tpoIndex)).trim());
-							if(((String) row.get(tpoIndex)).trim().equals("TPO-3440")){
-								System.out.println("TPO-3440");
-							}
 							if (req != null) {
 								request = req;
 								existRequest = true;

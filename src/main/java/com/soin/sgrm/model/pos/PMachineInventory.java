@@ -24,7 +24,7 @@ import com.soin.sgrm.utils.Constant;
 
 @Entity
 @Table(name = "INVENTARIO_MAQUINAS")
-public class PMachineSummary implements Serializable {
+public class PMachineInventory implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

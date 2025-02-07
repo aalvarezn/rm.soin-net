@@ -40,6 +40,8 @@ public class PRequestRM_P1_R2 implements Serializable {
 	@Column(name = "REQUERIMIENTOS")
 	private String requeriments;
 	
+	@Column(name = "JUSTIFICACION_CAMBIO")
+	private String justify;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"ID_SOLICITUD\"", nullable = false)
@@ -125,5 +127,14 @@ public class PRequestRM_P1_R2 implements Serializable {
 	public void setSenders(String senders) {
 		this.senders = senders;
 	}
+
+	public String getJustify() {
+		return justify;
+	}
+
+	public void setJustify(String justify) {
+		this.justify = justify;
+	}
+	
 	
 }
