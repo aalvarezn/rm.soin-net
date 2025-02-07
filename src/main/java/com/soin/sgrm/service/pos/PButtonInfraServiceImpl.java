@@ -23,6 +23,7 @@ import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PSiges;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.model.pos.PSystemInfo;
+import com.soin.sgrm.model.pos.PSystemUser;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.utils.Constant;
 
@@ -98,7 +99,7 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 
 	@Override
 	public JsonSheet<?> findAllButton(Integer sEcho, Integer iDisplayStart, Integer iDisplayLength, String sSearch,
-			String dateRange, Integer systemId,List<PSystem> systems) {
+			String dateRange, Integer systemId,List<PSystemUser> systems) {
 		
 		Map<String, Object> columns = new HashMap<String, Object>();
 
@@ -121,7 +122,7 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 
 		} else {
 			List<Integer> listaId = new ArrayList<Integer>();
-			for (PSystem system : systems) {
+			for (PSystemUser system : systems) {
 				listaId.add(system.getId());
 			}
 			
