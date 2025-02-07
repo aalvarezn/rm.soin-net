@@ -26,7 +26,7 @@
 	href="<c:url value='/static/plugins/jquery-datatable/skin/bootstrap/css/dataTables.bootstrap.css'/>"
 	rel="stylesheet" type="text/css">
 
-<!-- <!-- Bootstrap Select Css -->
+<!-- Bootstrap Select Css -->
 <!-- <link rel="stylesheet" -->
 <!-- 	href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/css/bootstrap-select.min.css"> -->
 

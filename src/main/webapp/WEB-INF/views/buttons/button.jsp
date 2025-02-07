@@ -82,11 +82,10 @@
 								<tr>
 									<th></th>
 									<th>Nombre</th>
+									<th>Nombre Servidor</th>
 									<th>Tipo</th>
 									<th>ID_Cuenta</th>
 									<th>Region</th>
-									<th>SK</th>
-									<th>AK</th>
 									<th>Sistema</th>
 									<th class="actCol" style="text-align: center;">Acciones</th>
 								</tr>

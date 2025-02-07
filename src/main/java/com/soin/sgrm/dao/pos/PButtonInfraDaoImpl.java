@@ -82,5 +82,36 @@ public class PButtonInfraDaoImpl extends  AbstractDao<Long, PButtonInfra> implem
 		        .list();
 	}
 
+	@Override
+	public PButtonInfra findByFunction(String function) {
+		
+		Criteria crit = getSession().createCriteria(PButtonInfra.class);
+		crit.add(Restrictions.or(
+			    Restrictions.eq("buttonOn", function),
+			    Restrictions.eq("buttonOff", function)
+			));
+		return (PButtonInfra) crit.uniqueResult();
+		
+	}
+
+	@Override
+	public Boolean validateButtonsHuawei() {
+        Criteria crit = getSession().createCriteria(PButtonInfra.class);
+        crit.add(Restrictions.eq("status", "3"));
+        crit.setProjection(Projections.rowCount());
+        Long count = (Long) crit.uniqueResult();
+        return count != null && count > 0;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<PButtonInfra> getButtonsHuaweii() {
+		 List<PButtonInfra> resultList = null;
+        Criteria crit = getSession().createCriteria(PButtonInfra.class);
+        crit.add(Restrictions.eq("status", "3"));
+        resultList = crit.list();
+        return resultList;
+	}
+
 
 }

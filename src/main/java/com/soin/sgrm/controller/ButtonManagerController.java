@@ -89,14 +89,9 @@ public class ButtonManagerController extends BaseController {
 			}
 
 			String dateRange = request.getParameter("dateRange");
-			if (systemId == 0) {
-				JsonSheet<PButtonInfra> buttons = new JsonSheet<>();
-				buttons.setData(pButtonInfraService.findAll());
-				return buttons;
-			} else {
-				return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
-						systemId);
-			}
+			return pButtonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
+					systemId);
+		
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -128,7 +123,9 @@ public class ButtonManagerController extends BaseController {
 			res.setStatus("success");
 
 			PSystemInfo system = psystemService.findById(pbuttonInfra.getSystemId());
+			pbuttonInfra.setName(pbuttonInfra.getName().toUpperCase());
 			pbuttonInfra.setSystem(system);
+			pbuttonInfra.setStatus("1");
 			PButtonInfraFunction buttonOn=pbuttonFunctionInfraService.findById(pbuttonInfra.getFunctionOnId());
 			PButtonInfraFunction buttonOff=pbuttonFunctionInfraService.findById(pbuttonInfra.getFunctionOffId());
 			pbuttonInfra.setButtonOn(buttonOn);
@@ -167,26 +164,7 @@ public class ButtonManagerController extends BaseController {
 		return res;
 	}
 
-	@RequestMapping(value = "/updateButtons", method = RequestMethod.PUT)
-	public @ResponseBody JsonResponse update(HttpServletRequest request,
-			@RequestBody PButtonInfraFunction uptpbuttonInfra) {
-		JsonResponse res = new JsonResponse();
-		try {
-			res.setStatus("success");
-			PButtonInfra button = pButtonInfraService.findById(uptpbuttonInfra.getButtonId());
-			
-			PButtonInfraFunction oldStatusButtonInfra = pbuttonFunctionInfraService.findById(uptpbuttonInfra.getId());
-			uptpbuttonInfra.setStatus(oldStatusButtonInfra.getStatus());
-			pbuttonFunctionInfraService.update(uptpbuttonInfra);
-			res.setMessage("Se modifico correctamente el boton!");
-		} catch (Exception e) {
-			Sentry.capture(e, "pbuttonInfraFunction");
-			res.setStatus("error");
-			res.setMessage("Error al modificar boton!");
-			logger.log(MyLevel.RELEASE_ERROR, e.toString());
-		}
-		return res;
-	}
+
 
 	@RequestMapping(value = "deleteButton/{id}", method = RequestMethod.DELETE)
 	public @ResponseBody JsonResponse deleteButton(@PathVariable Long id, Model model) {
@@ -211,7 +189,10 @@ public class ButtonManagerController extends BaseController {
 		try {
 			res.setStatus("success");
 			PSystemInfo system = psystemService.findById(uptpbuttonInfra.getSystemId());
+			PButtonInfra oldButton=pButtonInfraService.findById(uptpbuttonInfra.getId());
 			uptpbuttonInfra.setSystem(system);
+			uptpbuttonInfra.setStatus(oldButton.getStatus());
+			uptpbuttonInfra.setName(uptpbuttonInfra.getName().toUpperCase());
 			PButtonInfraFunction buttonOn=pbuttonFunctionInfraService.findById(uptpbuttonInfra.getFunctionOnId());
 			PButtonInfraFunction buttonOff=pbuttonFunctionInfraService.findById(uptpbuttonInfra.getFunctionOffId());
 			uptpbuttonInfra.setButtonOn(buttonOn);

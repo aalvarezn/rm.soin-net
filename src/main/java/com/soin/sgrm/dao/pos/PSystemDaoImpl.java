@@ -3,6 +3,7 @@ package com.soin.sgrm.dao.pos;
 import java.util.List;
 
 import org.hibernate.Criteria;
+import org.hibernate.Query;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -223,18 +224,38 @@ public class PSystemDaoImpl implements PSystemDao {
 	}
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<PSystem> listProjectsall(int id) {
-		   return sessionFactory.getCurrentSession().createCriteria(PSystem.class)
-		    		.createAlias("managers","managers")
-		    		.createAlias("userTeam","userTeam")
-		    		.createAlias("leader","leader")
+	public List<PSystemUser> listProjectsall(int id) {
+		
+		String sql = String.format(
+			    "SELECT DISTINCT p.* " +
+			    "FROM \"SISTEMAS_SISTEMA\" p " +
+			    "LEFT JOIN \"SISTEMAS_SISTEMA_EQUIPO_TR2580\" u ON p.\"ID\" = u.\"SISTEMA_ID\" " +
+			    "LEFT JOIN \"SISTEMAS_SISTEMA_GESTORES\" m ON p.\"ID\" = m.\"SISTEMA_ID\" " +
+			    "WHERE p.\"LIDER_TECNICO_ID\" = :id " +
+			    "OR u.\"CUSTOMUSER_ID\" = :id " +
+			    "OR m.\"CUSTOMUSER_ID\" = :id"
+			);
+
+			Query query = sessionFactory.getCurrentSession().createSQLQuery(sql)
+			    .addEntity("p", PSystemUser.class);
+			query.setInteger("id", id);
+
+			List<PSystemUser> resultList = query.list();
+			return resultList;
+
+		
+		/*
+		   return sessionFactory.getCurrentSession().createCriteria(PSystemUser.class)
+		    		.createAlias("managers","m")
+		    		.createAlias("user","u")
 		    		.add(Restrictions.or(
-		    	            Restrictions.eq("managers.id", id),
-		    	            Restrictions.eq("userTeam.id", id),
-		    	            Restrictions.eq("leader.id", id)
+		    	            Restrictions.eq("tec_leader_id", id),
+		    	            Restrictions.eq("u.id", id),
+		    	            Restrictions.eq("m.id", id)
 		    	        ))
 		    		 .setResultTransformer(Criteria.DISTINCT_ROOT_ENTITY)
 		    		.list();
+		    		*/
 	}
 	
 	@SuppressWarnings("unchecked")

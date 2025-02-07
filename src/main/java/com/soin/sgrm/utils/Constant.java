@@ -8,6 +8,10 @@ public class Constant {
 	public static final String EMPTY = "Ingrese un valor";
 
 	public static final String EMPTYVARDOC = "No Aplica";
+	
+	public static final String ONFUNCTION = "rgb(3,187,133)";
+	
+	public static final String OFFFUNCTION = "rgb(220,20,60)";
 
 	public static final String[] FILTRED = new String[] { "Anulado", "Rollback" };
 	

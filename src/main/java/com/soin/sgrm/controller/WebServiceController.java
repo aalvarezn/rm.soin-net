@@ -5,17 +5,14 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
@@ -24,8 +21,6 @@ import org.apache.http.client.methods.HttpPut;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -44,7 +39,6 @@ import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.ConfigurationItem;
 import com.soin.sgrm.model.Dependency;
 import com.soin.sgrm.model.EmailTemplate;
-import com.soin.sgrm.model.Errors_Release;
 import com.soin.sgrm.model.Impact;
 import com.soin.sgrm.model.Module;
 import com.soin.sgrm.model.Priority;
@@ -52,12 +46,10 @@ import com.soin.sgrm.model.Project;
 import com.soin.sgrm.model.RFC;
 import com.soin.sgrm.model.Release;
 import com.soin.sgrm.model.ReleaseEdit;
-import com.soin.sgrm.model.ReleaseError;
 import com.soin.sgrm.model.ReleaseObjectEdit;
 import com.soin.sgrm.model.ReleaseSummaryFile;
 import com.soin.sgrm.model.ReleaseUser;
 import com.soin.sgrm.model.ReleaseWS;
-import com.soin.sgrm.model.Releases_WithoutObj;
 import com.soin.sgrm.model.Request;
 import com.soin.sgrm.model.Risk;
 import com.soin.sgrm.model.Siges;
@@ -66,8 +58,9 @@ import com.soin.sgrm.model.StatusRFC;
 import com.soin.sgrm.model.TypeObject;
 import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
-import com.soin.sgrm.model.wf.NodeRFC;
+import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PButtonInfraFunction;
+import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PConfigurationItem;
 import com.soin.sgrm.model.pos.PDependency;
 import com.soin.sgrm.model.pos.PImpact;
@@ -84,28 +77,25 @@ import com.soin.sgrm.model.pos.PStatus;
 import com.soin.sgrm.model.pos.PTypeObject;
 import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.model.pos.PUserInfo;
-import com.soin.sgrm.security.UserLogin;
-import com.soin.sgrm.service.ActionEnvironmentService;
-import com.soin.sgrm.service.AmbientService;
 import com.soin.sgrm.service.ConfigurationItemService;
 import com.soin.sgrm.service.DependencyService;
 import com.soin.sgrm.service.EmailReadService;
 import com.soin.sgrm.service.EmailTemplateService;
 import com.soin.sgrm.service.ModuleService;
 import com.soin.sgrm.service.ParameterService;
-import com.soin.sgrm.service.PriorityService;
 import com.soin.sgrm.service.ProjectService;
 import com.soin.sgrm.service.RFCService;
 import com.soin.sgrm.service.ReleaseObjectService;
 import com.soin.sgrm.service.ReleaseService;
 import com.soin.sgrm.service.RequestService;
-import com.soin.sgrm.service.RiskService;
 import com.soin.sgrm.service.SigesService;
 import com.soin.sgrm.service.StatusRFCService;
 import com.soin.sgrm.service.StatusService;
 import com.soin.sgrm.service.TypeObjectService;
 import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
+import com.soin.sgrm.service.pos.PButtonInfraService;
+import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
 import com.soin.sgrm.service.pos.PDependencyService;
 import com.soin.sgrm.service.pos.PModuleService;
@@ -121,8 +111,6 @@ import com.soin.sgrm.utils.BulkLoad;
 import com.soin.sgrm.utils.CommonUtils;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyError;
-import com.soin.sgrm.utils.MyLevel;
-import com.soin.sgrm.utils.UpdateJiraIssueStatus;
 
 @RestController
 @RequestMapping("/ws")
@@ -167,15 +155,16 @@ public class WebServiceController extends BaseController {
 	@Autowired
 	SigesService sigeService;
 	@Autowired
-	com.soin.sgrm.service.UserService userService ;
-  @Autowired  
+	com.soin.sgrm.service.UserService userService;
+	@Autowired
 	private Environment env;
 	@Autowired
 	private ProjectService projectService;
-	
 
 	@Autowired
 	private PButtonInfraFunctionService pButtonInfraFunctionService;
+	@Autowired
+	private PButtonInfraService pButtonInfraService;
 	@Autowired
 	private PProjectService pprojectService;
 	@Autowired
@@ -198,10 +187,12 @@ public class WebServiceController extends BaseController {
 	@Autowired
 	PRequestService prequestService;
 	@Autowired
+	PButtonInfralogService pbuttonInfralogService;
+	@Autowired
 	public WebServiceController(Environment environment) {
 		this.environment = environment;
 	}
-	
+
 	public String profileActive() {
 		String[] activeProfiles = environment.getActiveProfiles();
 		for (String profile : activeProfiles) {
@@ -225,7 +216,8 @@ public class WebServiceController extends BaseController {
 			System.out.print(jsonObject);
 			ReleaseWS releaseWs = new ReleaseWS();
 			releaseWs.setDesc(jsonObject.get("desc").toString().replace("\\r\\n", "\n").replace("\"", ""));
-			releaseWs.setObservations(jsonObject.get("observacion").toString().replace("\\r\\n", "\n").replace("\"", ""));
+			releaseWs.setObservations(
+					jsonObject.get("observacion").toString().replace("\\r\\n", "\n").replace("\"", ""));
 			releaseWs.setSystem(jsonObject.get("system").toString().replace("\"", ""));
 			releaseWs.setRequirementName(jsonObject.get("requirementName").toString().replace("\"", ""));
 			if (jsonObject.get("versionNumber") == null) {
@@ -261,19 +253,19 @@ public class WebServiceController extends BaseController {
 				userInfo = loginService.getUserByUsername("admin");
 			}
 			user.setId(userInfo.getId());
-			Integer idRequeriment=0;
+			Integer idRequeriment = 0;
 			try {
 				res.setStatus("success");
 
 				if (!releaseWs.getRequirement().equals("TPO/BT")) {
-					
+
 					number_release = releaseService.generateReleaseNumber(releaseWs.getRequirement(),
 							releaseWs.getRequirementName().toUpperCase(), releaseWs.getSystem());
 				} else {
-					String [] codes= releaseWs.getRequirementName().split("_");
-					String codeSoin=codes[0].trim();
-					String codeIce=codes[1].trim();
-					 idRequeriment =requestService.findIDRequeriment(codeSoin,codeIce);
+					String[] codes = releaseWs.getRequirementName().split("_");
+					String codeSoin = codes[0].trim();
+					String codeIce = codes[1].trim();
+					idRequeriment = requestService.findIDRequeriment(codeSoin, codeIce);
 					number_release = releaseService.generateTPO_BT_ReleaseNumber(releaseWs.getSystem(),
 							idRequeriment.toString());
 				}
@@ -353,7 +345,7 @@ public class WebServiceController extends BaseController {
 				String basePath = env.getProperty("fileStore.path");
 				ReleaseSummaryFile releaseSummary = releaseService.findByIdSummaryFile(release.getId());
 				Project project = projectService.findById(release.getSystem().getProyectId());
-				res.setPath(CommonUtils.createPath(release.getId(),basePath,releaseSummary,project));
+				res.setPath(CommonUtils.createPath(release.getId(), basePath, releaseSummary, project));
 				if (addObjects(releaseWs.getObjects(), release.getId())) {
 					System.out.print("si");
 				} else {
@@ -379,7 +371,8 @@ public class WebServiceController extends BaseController {
 			JsonObject jsonObject = (JsonObject) jsonParser.parse(new InputStreamReader(fileData, "UTF-8"));
 			ReleaseWS releaseWs = new ReleaseWS();
 			releaseWs.setDesc(jsonObject.get("desc").toString().replace("\\r\\n", "\n").replace("\"", ""));
-			releaseWs.setObservations(jsonObject.get("observacion").toString().replace("\\r\\n", "\n").replace("\"", ""));
+			releaseWs.setObservations(
+					jsonObject.get("observacion").toString().replace("\\r\\n", "\n").replace("\"", ""));
 			releaseWs.setSystem(jsonObject.get("system").toString().replace("\"", ""));
 			releaseWs.setRequirementName(jsonObject.get("requirementName").toString().replace("\"", ""));
 			if (jsonObject.get("versionNumber") == null) {
@@ -413,7 +406,7 @@ public class WebServiceController extends BaseController {
 				userInfo = ploginService.getUserByUsername("admin");
 			}
 			user.setId(userInfo.getId());
-			Integer idRequeriment=0;
+			Integer idRequeriment = 0;
 			try {
 				res.setStatus("success");
 
@@ -421,12 +414,12 @@ public class WebServiceController extends BaseController {
 					number_release = preleaseService.generateReleaseNumber(releaseWs.getRequirement(),
 							releaseWs.getRequirementName().toUpperCase(), releaseWs.getSystem());
 				} else {
-					String [] codes= releaseWs.getRequirementName().split("_");
-					String codeSoin=codes[0].trim();
-					String codeIce=codes[1].trim();
-					 idRequeriment =prequestService.findIDRequeriment(codeSoin,codeIce);
- 					number_release = preleaseService.generateTPO_BT_ReleaseNumber(releaseWs.getSystem(),
- 							idRequeriment.toString());
+					String[] codes = releaseWs.getRequirementName().split("_");
+					String codeSoin = codes[0].trim();
+					String codeIce = codes[1].trim();
+					idRequeriment = prequestService.findIDRequeriment(codeSoin, codeIce);
+					number_release = preleaseService.generateTPO_BT_ReleaseNumber(releaseWs.getSystem(),
+							idRequeriment.toString());
 				}
 				PStatus status = pstatusService.findByName("Borrador");
 				String systemModule = releaseWs.getSystem();
@@ -497,14 +490,14 @@ public class WebServiceController extends BaseController {
 				if (!releaseWs.getRequirement().equals("TPO/BT")) {
 					preleaseService.save(release, "-1");
 				} else {
-					
+
 					preleaseService.save(release, idRequeriment.toString());
 				}
 				res.setData(release.getReleaseNumber() + "");
 				String basePath = env.getProperty("fileStore.path");
 				PReleaseSummaryFile releaseSummary = preleaseService.findByIdSummaryFile(release.getId());
 				PProject project = pprojectService.findById(release.getSystem().getProyectId());
-				res.setPath(CommonUtils.createPath(release.getId(),basePath,releaseSummary,project));
+				res.setPath(CommonUtils.createPath(release.getId(), basePath, releaseSummary, project));
 				if (addObjects(releaseWs.getObjects(), release.getId())) {
 					System.out.print("si");
 				} else {
@@ -525,7 +518,7 @@ public class WebServiceController extends BaseController {
 			return release.getReleaseNumber();
 		}
 		return number_release;
-		
+
 	}
 
 	public boolean addObjects(String csvLines, Integer id) {
@@ -706,8 +699,7 @@ public class WebServiceController extends BaseController {
 				bl.setObjects(objects);
 				res.setObj(bl);
 			}
-			
-			
+
 			res.setStatus("success");
 		} catch (SQLException ex) {
 			Sentry.capture(ex, "releaseCSV");
@@ -781,6 +773,7 @@ public class WebServiceController extends BaseController {
 		}
 		return errors;
 	}
+
 	public ArrayList<ReleaseObjectEdit> createObjects(String csv, ReleaseEdit release,
 			List<ConfigurationItem> configurationItemList, List<TypeObject> typeObjectList) throws Exception {
 
@@ -855,51 +848,48 @@ public class WebServiceController extends BaseController {
 				});
 				newThread.start();
 			} else if (type == 1) {
-				RFC rfc = rfcService.findByKey("numRequest",numRequest.trim());
+				RFC rfc = rfcService.findByKey("numRequest", numRequest.trim());
 				StatusRFC status = statusRFCService.findById((long) idStatus);
 				rfc.setStatus(status);
 				rfc.setOperator("Automatico");
 				Date currentDate = new Date();
-				  Timestamp timestamp = new Timestamp(currentDate.getTime());
-					rfc.setRequestDate(timestamp);
-					rfc.setMotive(motive);
-					rfcService.update(rfc);
-					res.setStatus("success");
+				Timestamp timestamp = new Timestamp(currentDate.getTime());
+				rfc.setRequestDate(timestamp);
+				rfc.setMotive(motive);
+				rfcService.update(rfc);
+				res.setStatus("success");
 
-					Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
-					EmailTemplate emailNotify = emailService.findById(idTemplate);
-					String statusName = status.getName();
-					UserInfo user = userInfoService.findUserInfoById(rfc.getUser().getId());
-					String subject = getSubject(rfc.getSiges().getEmailTemplate(), rfc);
-					Thread newThread = new Thread(() -> {
-						try {
-							emailService.sendMailNotifyChangeStatusWebService(rfc.getNumRequest(), " del RFC", statusName,
-									rfc.getOperator(), rfc.getRequestDate(), user, senders, emailNotify, subject,
-									rfc.getMotive(), link, "RM-P2-R5|Registro evidencia de instalación");
+				Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
+				EmailTemplate emailNotify = emailService.findById(idTemplate);
+				String statusName = status.getName();
+				UserInfo user = userInfoService.findUserInfoById(rfc.getUser().getId());
+				String subject = getSubject(rfc.getSiges().getEmailTemplate(), rfc);
+				Thread newThread = new Thread(() -> {
+					try {
+						emailService.sendMailNotifyChangeStatusWebService(rfc.getNumRequest(), " del RFC", statusName,
+								rfc.getOperator(), rfc.getRequestDate(), user, senders, emailNotify, subject,
+								rfc.getMotive(), link, "RM-P2-R5|Registro evidencia de instalación");
 
-						} catch (Exception e) {
-							Sentry.capture(e, "rfc");
-						}
+					} catch (Exception e) {
+						Sentry.capture(e, "rfc");
+					}
 
-					});
-					newThread.start();
-				}
-
-			} catch (SQLException ex) {
-				Sentry.capture(ex, "releaseManagement");
-				res.setStatus("exception");
-				res.setException("Problemas de conexión con la base de datos, favor intente más tarde.");
-			} catch (Exception e) {
-				Sentry.capture(e, "releaseManagement");
-				res.setStatus("exception");
-				res.setException("Error al cambiar estado del release: " + e.getMessage());
-
+				});
+				newThread.start();
 			}
-			return res;
+
+		} catch (SQLException ex) {
+			Sentry.capture(ex, "releaseManagement");
+			res.setStatus("exception");
+			res.setException("Problemas de conexión con la base de datos, favor intente más tarde.");
+		} catch (Exception e) {
+			Sentry.capture(e, "releaseManagement");
+			res.setStatus("exception");
+			res.setException("Error al cambiar estado del release: " + e.getMessage());
+
 		}
-
-	
-
+		return res;
+	}
 
 	public ArrayList<PReleaseObjectEdit> createObjects(String csv, PReleaseEdit release,
 			List<PConfigurationItem> configurationItemList, List<PTypeObject> typeObjectList) throws Exception {
@@ -952,48 +942,46 @@ public class WebServiceController extends BaseController {
 			@RequestParam(value = "id", required = true) String id,
 			@RequestParam(value = "type", required = true) Integer type,
 			@RequestParam(value = "dateChange", required = false) String dateChange,
-			@RequestParam(value = "idUser", required = false) Integer idUser
-			) {
+			@RequestParam(value = "idUser", required = false) Integer idUser) {
 		JsonResponse res = new JsonResponse();
-		Release release=null;
-		if(type==1) {
-			
-		
-		try {
-			release = releaseService.findReleaseById(Integer.parseInt(id));
-		} catch (NumberFormatException | SQLException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		Status status = statusService.findByName("Solicitado");
+		Release release = null;
+		if (type == 1) {
 
-		release.setStatus(status);
-		release.setMotive(status.getMotive());
-		User user=userService.findUserById(idUser);
-		release.setOperator(user.getFullName());
-		release.setUser(user);
-		if (Boolean.valueOf(paramService.findByCode(1).getParamValue())) {
-			if (release.getSystem().getEmailTemplate().iterator().hasNext()) {
-				EmailTemplate email = release.getSystem().getEmailTemplate().iterator().next();
-				Release releaseEmail = release;
-				Thread newThread = new Thread(() -> {
-					try {
-						emailService.sendMail(releaseEmail, email);
-					} catch (Exception e) {
-						Sentry.capture(e, "release");
-					}
-
-				});
-				newThread.start();
+			try {
+				release = releaseService.findReleaseById(Integer.parseInt(id));
+			} catch (NumberFormatException | SQLException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
 			}
-		}
-		}else {
+			Status status = statusService.findByName("Solicitado");
+
+			release.setStatus(status);
+			release.setMotive(status.getMotive());
+			User user = userService.findUserById(idUser);
+			release.setOperator(user.getFullName());
+			release.setUser(user);
+			if (Boolean.valueOf(paramService.findByCode(1).getParamValue())) {
+				if (release.getSystem().getEmailTemplate().iterator().hasNext()) {
+					EmailTemplate email = release.getSystem().getEmailTemplate().iterator().next();
+					Release releaseEmail = release;
+					Thread newThread = new Thread(() -> {
+						try {
+							emailService.sendMail(releaseEmail, email);
+						} catch (Exception e) {
+							Sentry.capture(e, "release");
+						}
+
+					});
+					newThread.start();
+				}
+			}
+		} else {
 			RFC rfc = null;
 
 			if (CommonUtils.isNumeric(id)) {
 				rfc = rfcService.findById((long) Integer.parseInt(id));
 			}
-			
+
 			StatusRFC status = statusRFCService.findByKey("name", "Solicitado");
 
 //			if (node != null)
@@ -1005,7 +993,7 @@ public class WebServiceController extends BaseController {
 			rfc.setRequestDate((CommonUtils.getSystemTimestamp()));
 			Timestamp dateFormat = CommonUtils.convertStringToTimestamp(dateChange, "dd/MM/yyyy hh:mm a");
 			rfc.setRequestDate(dateFormat);
-			User user=userService.findUserById(idUser);
+			User user = userService.findUserById(idUser);
 			rfc.setOperator(user.getFullName());
 			rfc.setUser(user);
 			Siges siges = sigeService.findById(rfc.getSiges().getId());
@@ -1027,8 +1015,6 @@ public class WebServiceController extends BaseController {
 		}
 		return res;
 	}
-	
-
 
 	private String getSubject(EmailTemplate email, RFC rfc) {
 		String temp = "";
@@ -1109,27 +1095,26 @@ public class WebServiceController extends BaseController {
 		String issueKey = "NSPCCNS-541"; // Cambia esto al identificador de tu tarea
 		String newStatus = "21"; // Cambia esto al nuevo estado que deseas establecer
 
-	        HttpClient httpClient = HttpClients.createDefault();
-	        HttpPut request = new HttpPut(jiraUrl + "/rest/api/latest/issue/" + issueKey + "/transitions");
+		HttpClient httpClient = HttpClients.createDefault();
+		HttpPut request = new HttpPut(jiraUrl + "/rest/api/latest/issue/" + issueKey + "/transitions");
 
-	        // Configura las cabeceras de autenticación con el API token
-	        String authHeader = "Bearer " + apiToken;
-	        request.setHeader("Authorization", authHeader);
-	        request.setHeader("Content-Type", "application/json");
+		// Configura las cabeceras de autenticación con el API token
+		String authHeader = "Bearer " + apiToken;
+		request.setHeader("Authorization", authHeader);
+		request.setHeader("Content-Type", "application/json");
 
-	        try {
-	            // Construye el JSON con el nuevo estado
-	            ObjectMapper mapper = new ObjectMapper();
-	            String jsonBody = "{ \"transition\": { \"id\": \"" + newStatus + "\" } }";
-	            request.setEntity(new StringEntity(jsonBody));
+		try {
+			// Construye el JSON con el nuevo estado
+			ObjectMapper mapper = new ObjectMapper();
+			String jsonBody = "{ \"transition\": { \"id\": \"" + newStatus + "\" } }";
+			request.setEntity(new StringEntity(jsonBody));
 
-	            HttpResponse response = httpClient.execute(request);
-	            // Procesa la respuesta aquí
-	        } catch (IOException e) {
-	            e.printStackTrace();
-	        }
-		
-		
+			HttpResponse response = httpClient.execute(request);
+			// Procesa la respuesta aquí
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
 	}
 
 	@RequestMapping(value = { "/getStatusJira" }, method = RequestMethod.GET)
@@ -1144,9 +1129,9 @@ public class WebServiceController extends BaseController {
 		HttpGet request = new HttpGet(jiraUrl + "/rest/api/latest/issue/" + issueKey);
 
 		// Configura las cabeceras de autenticación
-		 String authHeader = "Bearer " + apiToken;
-	        request.setHeader("Authorization", authHeader);
-	        request.setHeader("Content-Type", "application/json");
+		String authHeader = "Bearer " + apiToken;
+		request.setHeader("Authorization", authHeader);
+		request.setHeader("Content-Type", "application/json");
 
 		try {
 			HttpResponse response = httpClient.execute(request);
@@ -1156,9 +1141,9 @@ public class WebServiceController extends BaseController {
 				String responseBody = EntityUtils.toString(response.getEntity());
 				// Parsea el JSON para obtener el estado
 				// Por ejemplo, utilizando la biblioteca Jackson
-				 ObjectMapper mapper = new ObjectMapper();
-				 JsonNode jsonNode = mapper.readTree(responseBody);
-				 String status = jsonNode.get("fields").get("status").get("name").asText();
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode jsonNode = mapper.readTree(responseBody);
+				String status = jsonNode.get("fields").get("status").get("name").asText();
 				// System.out.println("Estado de la tarea: " + status);
 				return status;
 			} else {
@@ -1171,19 +1156,52 @@ public class WebServiceController extends BaseController {
 		return "";
 
 	}
-	@RequestMapping(value = { "/updateButton" }, method = RequestMethod.PUT)
-	 
-	    @ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
-	    public String updateButton(@RequestBody Map<String, String> payload) {
-	        // Aquí puedes procesar el parámetro recibido
-			
-		 	String function = payload.get("function");
-		 	PButtonInfraFunction buttonAction= pButtonInfraFunctionService.findByKey("function", function);
-		 	buttonAction.setStatus("-1");
-		 	pButtonInfraFunctionService.update(buttonAction);
-	        System.out.println("Received button status: " + function);
 
-	        // Retorna un mensaje de confirmación
- 	        return "Se actualizo el estado del boton " + buttonAction.getDescription();
-	    }
+	@RequestMapping(value = { "/updateButton" }, method = RequestMethod.PUT)
+
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String updateButton(@RequestBody Map<String, String> payload) {
+		// Aquí puedes procesar el parámetro recibido
+
+		String function = payload.get("function");
+		String error = payload.get("error");
+		String message = "";
+		String action="";
+		PButtonInfra buttonAction = pButtonInfraService.findByFunction(function);
+		PButtonInfraLog logButtonAction = new PButtonInfraLog();
+		
+		if (error.equals("si")) {
+			buttonAction.setStatus("-1");
+			if (buttonAction.getButtonOn().getFunction().equals(function)) {
+				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOn().getDescription();
+				logButtonAction.setButtonAction(buttonAction.getButtonOn());
+				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
+			} else {
+				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOff().getDescription();
+				logButtonAction.setButtonAction(buttonAction.getButtonOff());
+				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
+			}
+		} else {
+			if (buttonAction.getButtonOn().getFunction().equals(function)) {
+
+				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOn().getDescription();
+				buttonAction.setStatus("2");
+				logButtonAction.setButtonAction(buttonAction.getButtonOn());
+				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
+			} else {
+				buttonAction.setStatus("1");
+				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOff().getDescription();
+				logButtonAction.setButtonAction(buttonAction.getButtonOff());
+				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
+			}
+		}
+		
+		logButtonAction.setUserName("CONSOLA AWS");
+		logButtonAction.setPbutton(buttonAction);
+		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
+		pbuttonInfralogService.save(logButtonAction);
+		pButtonInfraService.update(buttonAction);
+		System.out.println("Received button status: " + function);
+		return message;
+	}
 }

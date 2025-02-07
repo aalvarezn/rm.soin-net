@@ -23,6 +23,7 @@ import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PSiges;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.model.pos.PSystemInfo;
+import com.soin.sgrm.model.pos.PSystemUser;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.utils.Constant;
 
@@ -98,7 +99,7 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 
 	@Override
 	public JsonSheet<?> findAllButton(Integer sEcho, Integer iDisplayStart, Integer iDisplayLength, String sSearch,
-			String dateRange, Integer systemId,List<PSystem> systems) {
+			String dateRange, Integer systemId,List<PSystemUser> systems) {
 		
 		Map<String, Object> columns = new HashMap<String, Object>();
 
@@ -121,7 +122,7 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 
 		} else {
 			List<Integer> listaId = new ArrayList<Integer>();
-			for (PSystem system : systems) {
+			for (PSystemUser system : systems) {
 				listaId.add(system.getId());
 			}
 			
@@ -145,19 +146,22 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 
 		Map<String, String> alias = new HashMap<String, String>();
 
-		alias.put("system", "system");
+		
 
 		Criterion qSrch = null;
 		if (sSearch != null && sSearch.length() > 0) {
 			qSrch = Restrictions.or(
 
 					Restrictions.like("name", sSearch, MatchMode.ANYWHERE).ignoreCase(),
-					Restrictions.like("description", sSearch, MatchMode.ANYWHERE).ignoreCase()
+					Restrictions.like("region", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("idAccount", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("serverName", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+					Restrictions.like("type", sSearch, MatchMode.ANYWHERE).ignoreCase()
 
 			);
 		}
 		if (systemId != 0) {
-			
+			alias.put("system", "system");
 			columns.put("system", Restrictions.or(Restrictions.eq("system.id", systemId)));
 
 		} 
@@ -167,13 +171,29 @@ public class PButtonInfraServiceImpl implements PButtonInfraService{
 		fetchs.add("files");
 		fetchs.add("tracking");
 		*/
-		fetchs.add("user");
+	
 		return dao.findAll(sEcho, iDisplayStart, iDisplayLength, columns, qSrch, fetchs, alias,4);
 	}
 
 	@Override
 	public List<PButtonInfra> listOrderBySystem(List<Integer> idsSystem) {
 		return dao.listOrderBySystem(idsSystem);
+	}
+
+	@Override
+	public PButtonInfra findByFunction(String function) {
+		
+		return dao.findByFunction(function);
+	}
+
+	@Override
+	public Boolean validateButtonsHuawei() {
+		return dao.validateButtonsHuawei();
+	}
+
+	@Override
+	public List<PButtonInfra> getButtonsHuaweii() {
+		return dao.getButtonsHuaweii();
 	}
 
 }

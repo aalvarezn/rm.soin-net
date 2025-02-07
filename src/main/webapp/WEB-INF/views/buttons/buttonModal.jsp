@@ -18,7 +18,7 @@
 					</div>
 					<div class="row clearfix">
 						<div class="row m-t-20">
-								<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
 								<label for="name">Sistema</label>
 								<div class="form-group">
 									<select id="systemId" name="systemId"
@@ -42,6 +42,17 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
+								<label for="name">Nombre de servidor</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="sServerName"
+											maxlength="100" name="sServerName" placeholder="Ingrese un nombre de servidor"
+											style="height: 60px;">
+										<div class="help-info">Máx. 100 caracteres</div>
+									</div>
+								</div>
+							</div>
 							<!--  -->
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
 								<label for="name">Region</label>
@@ -54,10 +65,6 @@
 									</div>
 								</div>
 							</div>
-					
-						</div>
-						<div class="row">
-
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
 								<label for="name">Funcion encendido</label>
 								<div class="form-group">
@@ -71,7 +78,7 @@
 									</select>
 								</div>
 							</div>
-							
+
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
 								<label for="name">Funcion apagado</label>
 								<div class="form-group">
@@ -85,6 +92,8 @@
 									</select>
 								</div>
 							</div>
+						</div>
+						<div class="row">
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
 								<label for="name">Tipo</label>
 								<div class="form-group">
@@ -96,8 +105,6 @@
 									</select>
 								</div>
 							</div>
-						</div>
-						<div class="row">
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
 								<label for="name">ID Cuenta</label>
 								<div class="form-group">
@@ -116,8 +123,8 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sAK"
-											maxlength="100" name="sAK" placeholder="Ingrese una ak valida"
-											style="height: 60px;">
+											maxlength="100" name="sAK"
+											placeholder="Ingrese una ak valida" style="height: 60px;">
 										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
 								</div>
@@ -128,9 +135,31 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="sSK"
-											maxlength="100" name="sSK" placeholder="Ingrese una sk valida"
-											style="height: 60px;">
+											maxlength="100" name="sSK"
+											placeholder="Ingrese una sk valida" style="height: 60px;">
 										<div class="help-info">Máx. 100 caracteres</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+								<label for="name">Funcion verificacion encendido</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="functionVerificationOn"
+											maxlength="50" name="functionVerificationOn"
+											placeholder="Ingrese una funcion valida" style="height: 60px;">
+										<div class="help-info">Máx. 50 caracteres</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+								<label for="name">Funcion verificacion apagado</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="functionVerificationOff"
+											maxlength="50" name="functionVerificationOff"
+											placeholder="Ingrese una funcion valida" style="height: 60px;">
+										<div class="help-info">Máx. 50 caracteres</div>
 									</div>
 								</div>
 							</div>

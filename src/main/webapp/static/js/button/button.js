@@ -8,8 +8,8 @@ var $fmbuttons = $('#buttonsModalForm');
 
 $(function() {
 	
-	activeItemMenu("managerButtonItem");
 	
+	activeItemMenu("managerButtonItem",true);
         $("#colorPicker").spectrum({
             color: "rgbrgb(0, 181, 212)", // Color inicial
             showInput: true,
@@ -69,6 +69,9 @@ function initDataTable() {
 							"mDataProp" : 'name'
 						},
 						{
+							"mDataProp" : 'serverName'
+						},
+						{
 							"mDataProp" : 'type'
 						},
 						{
@@ -76,12 +79,6 @@ function initDataTable() {
 						},
 						{
 							"mDataProp" : 'region'
-						},
-						{
-							"mDataProp" : 'accessKey'
-						},
-						{
-							"mDataProp" : 'secretKey'
 						},
 						{
 							"mDataProp" : 'system.name'
@@ -93,9 +90,6 @@ function initDataTable() {
 								options += '<a onclick="showbutton('
 									+ meta.row
 									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
-								options += '<a onclick="addbuttons('
-								    + row.id
-								    + ')" title="A\u00F1adir bot\u00F3n"><i class="material-icons gris">add_circle</i></a>';
 								options += '<a onclick="deletebutton('
 									+ meta.row
 									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
@@ -175,7 +169,6 @@ function showbuttons(index){
 	$fmbuttons.validate().resetForm();
 	$fmbuttons[0].reset();
 	var obj = $dtbuttons.row(index).data();
-	console.log(obj);
 	$fmbuttons.find('#sId').val(obj.id);
 	$fmbuttons.find('#sName').val(obj.name);
 	$fmbuttons.find('#sFunction').val(obj.function);
@@ -198,11 +191,17 @@ function showbutton(index){
 	$fmbutton.find('#sRegion').val(obj.region);
 	$fmbutton.find('#sAK').val(obj.accessKey);
 	$fmbutton.find('#sSK').val(obj.secretKey);
+	$fmbutton.find('#functionVerificationOn').val(obj.functionVerificationOn);
+	$fmbutton.find('#functionVerificationOff').val(obj.functionVerificationOff);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
-	$fmbutton.find('#idFunctionOn').selectpicker('val',obj.buttonOn.id);
-	$fmbutton.find('#idFunctionOff').selectpicker('val',obj.buttonOff.id);
+	$fmbutton.find('#functionOnId').selectpicker('val',obj.buttonOn.id);
+	$fmbutton.find('#functionOffId').selectpicker('val',obj.buttonOff.id);
 	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);
 	$fmbutton.find('#sType').selectpicker('val',obj.type);
+	$fmbutton.find('#functionOffId').selectpicker('refresh');
+	$fmbutton.find('#functionOnId').selectpicker('refresh');
+	$fmbutton.find('#systemId').selectpicker('refresh');
+	$fmbutton.find('#sType').selectpicker('refresh');
 	toggleAccountFields();
 	$('#systemId').prop('disabled', true);
 	$mdbutton.find('#update').show();
@@ -276,6 +275,7 @@ function updatebutton() {
 				data : JSON.stringify({
 					id : $fmbutton.find('#sId').val(),
 					name : $fmbutton.find('#sName').val(),
+					serverName : $fmbutton.find('#sServerName').val(),
 					idAccount : $fmbutton.find('#sIdAccount').val(),
 					region : $fmbutton.find('#sRegion').val(),
 					type : $fmbutton.find('#sType').val(),
@@ -284,6 +284,8 @@ function updatebutton() {
 					systemId :$fmbutton.find('#systemId').val(),
 					functionOnId :$fmbutton.find('#functionOnId').val(),
 					functionOffId :$fmbutton.find('#functionOffId').val(),
+					functionVerificationOn :$fmbutton.find('#functionVerificationOn').val(),
+					functionVerificationOff :$fmbutton.find('#functionVerificationOff').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -320,6 +322,7 @@ function savebutton() {
 				timeout : 60000,
 				data : JSON.stringify({
 					name : $fmbutton.find('#sName').val(),
+					serverName : $fmbutton.find('#sServerName').val(),
 					idAccount : $fmbutton.find('#sIdAccount').val(),
 					region : $fmbutton.find('#sRegion').val(),
 					type : $fmbutton.find('#sType').val(),
@@ -328,6 +331,8 @@ function savebutton() {
 					systemId :$fmbutton.find('#systemId').val(),
 					functionOnId :$fmbutton.find('#functionOnId').val(),
 					functionOffId :$fmbutton.find('#functionOffId').val(),
+					functionVerificationOn :$fmbutton.find('#functionVerificationOn').val(),
+					functionVerificationOff :$fmbutton.find('#functionVerificationOff').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -466,6 +471,9 @@ function toggleAccountFields() {
 function addbutton(){
 	$fmbutton.validate().resetForm();
 	$fmbutton[0].reset();
+	 $('#sType').val('AWS'); 
+     $('#sType').selectpicker('refresh');
+	toggleAccountFields();
 	$fmbutton.find('#systemId').selectpicker('val',"");
 	$fmbutton.find('#functionOffId').selectpicker('val',"");
 	$fmbutton.find('#functionOnId').selectpicker('val',"");

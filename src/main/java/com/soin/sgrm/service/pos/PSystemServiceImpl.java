@@ -112,7 +112,7 @@ public class PSystemServiceImpl implements PSystemService {
 	}
 	
 	@Override
-	public List<PSystem> listProjectsall(int id) {
+	public List<PSystemUser> listProjectsall(int id) {
 		return dao.listProjectsall(id);
 	}
 
