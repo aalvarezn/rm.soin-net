@@ -97,6 +97,10 @@
 					class="form-control" placeholder="Ingrese los requerimientos ..."
 					style="">${requestR2.requeriments }</textarea>
 			</div>
+				<h5 style="color: #F28B82;">* Se deben indicar requerimientos
+				mínimos para la configuración de los servidores y aplicaciones
+				(CPUs, memoria, espacio disco, SO, version de aplicación, ip publica
+				o privada)</h5>
 			<label id="requeriments_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
