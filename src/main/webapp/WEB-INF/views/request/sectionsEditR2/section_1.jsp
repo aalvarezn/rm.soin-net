@@ -112,9 +112,10 @@
 			<div class="form-line">
 				<textarea rows="2" cols="" name='justify' id="justify"
 					class="form-control"
-					placeholder="Ingrese la justificaci&oacute;n del cambio y los posibles riesgos de no implementar esta solicitud" style="">${requestR2.justify }</textarea>
+					placeholder="Ingrese la justificaci&oacute;n del cambio..." style="">${requestR2.justify }</textarea>
 
 			</div>
+			<h5 style="color: #F28B82;">*Se deben ingresar la justificaci&oacute;n del cambio y los posibles riesgos de no implementar la solicitud </h5>
 			<label id="justify_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>

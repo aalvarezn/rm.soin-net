@@ -138,6 +138,7 @@
 					</c:forEach>
 				</tbody>
 			</table>
+			<h5 style="color: #F28B82;">* Adjuntar aprobaci&oacute;n de presupuesto en el caso que se necesite. </h5>
 		</div>
 	</div>
 </div>
