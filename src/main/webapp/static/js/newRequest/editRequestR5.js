@@ -374,16 +374,14 @@ function sendRequest() {
 
 function requestRequest() {
 	const typeRequest=($("input[type='radio'][name='type']:checked").val());
+	var attachedFilesTable = $('#attachedFilesTable').DataTable();
 	if(typeRequest=="Aplicacion"){
-		console.log("Entre a validacion");
-		var files = $('#files')[0].files;
-		console.log(files.length===0);
-		if(files.length==0){
-			swal("Error!", "Recuerda adjuntar las aprobaciones y diagrama de arquitectura ", "error")
-		}else{
-			callRequest();
-		}
-		console.log(files.length);
+		var files = $('#files')[0].files;	
+		   if (attachedFilesTable.rows().count() === 0) {
+			   swal("Error!", "Recuerda adjuntar las aprobaciones y diagrama de arquitectura ", "error");
+		    }else{
+		    	callRequest();
+		    }
 	}else{
 		callRequest();
 	}

@@ -68,7 +68,7 @@
 					class="form-control"
 					placeholder="Ingrese la informaci&oacute;n del cambio..." style="">${requestR5.changeService }</textarea>
 			</div>
-			<h5 style="color: red;">* Se deben indicar requerimientos
+			<h5 style="color: #F28B82;">* Se deben indicar requerimientos
 				mínimos para la configuración de los servidores y aplicaciones
 				(CPUs, memoria, espacio disco, SO, version de aplicación, ip publica
 				o privada)</h5>
@@ -85,8 +85,8 @@
 					placeholder="Ingrese la justificac&oacute;n del cambio..." style="">${requestR5.justify }</textarea>
 
 			</div>
-			<h5 style="color: red;">* Se deben adjuntar las aprobaciones de
-				presupuesto para cambios a nivel nube</h5>
+			<h5 style="color: #F28B82;">* Se debe adjuntar al menos un archivo con las aprobaciones de
+				presupuesto para cambios a nivel nube </h5>
 
 			<label id="justify_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
@@ -138,6 +138,7 @@
 					</c:forEach>
 				</tbody>
 			</table>
+			<h5 style="color: #F28B82;">* Adjuntar aprobaci&oacute;n de presupuesto en el caso que se necesite. </h5>
 		</div>
 	</div>
 </div>
