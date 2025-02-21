@@ -189,6 +189,10 @@
 					onclick="openObjectItemModal()">
 					<span>AGREGAR</span><span><i class="material-icons m-t--2 ">add</i></span>
 				</button>
+				<button type="button" class="btn btn-danger setIcon"
+					onclick="deleteAllObjects()">
+					<span>ELIMINAR TODOS</span><span><i class="material-icons m-t--2 ">remove</i></span>
+				</button>
 			</div>
 		</div>
 	</div>

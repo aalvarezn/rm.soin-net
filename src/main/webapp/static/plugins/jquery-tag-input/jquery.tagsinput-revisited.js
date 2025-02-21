@@ -9,56 +9,102 @@
 	var callbacks = [];
 
 	$.fn.addTag = function(value, options) {
-		options = jQuery.extend({
-			focus: false,
-			callback: true
-		}, options);
-		
-		this.each(function() {
-			var id = $(this).attr('id');
+	    options = jQuery.extend({
+	        focus: false,
+	        callback: true
+	    }, options);
 
-			var tagslist = $(this).val().split(_getDelimiter(delimiter[id]));
-			if (tagslist[0] === '') tagslist = [];
+	    this.each(function() {
+	        var id = $(this).attr('id');
+	        var tagslist = $(this).val().split(_getDelimiter(delimiter[id]));
+	        if (tagslist[0] === '') tagslist = [];
 
-			value = jQuery.trim(value);
-			
-			if ((inputSettings[id].unique && $(this).tagExist(value)) || !_validateTag(value, inputSettings[id], tagslist, delimiter[id])) {
-				$('#' + id + '_tag').addClass('error');
-				return false;
-			}
-			
-			$('<span>', {class: 'tag'}).append(
-				$('<span>', {class: 'tag-text'}).text(value),
-				$('<button>', {class: 'tag-remove'}).click(function() {
-					return $('#' + id).removeTag(encodeURI(value));
-				})
-			).insertBefore('#' + id + '_addTag');
+	        value = jQuery.trim(value);
+	        var inputField = $('#' + id + '_tag');
+	        var errorMessageId = id + '_error';
+	        var errorMessage = $('#' + errorMessageId);
 
-			tagslist.push(value);
+	       
+	        if (errorMessage.length === 0) {
+	            console.log("⚠ Creando <label> de error...");
+	            $('#' + id + '_tagsinput').after(
+	                '<label id="' + errorMessageId + '" class="error fieldError activeError" ' +
+	                'style="color: #d32f2f; background: #ffefef; font-size: 12px; padding: 6px 10px; ' +
+	                'border-radius: 5px; display: none; border: 1px solid #d32f2f; margin-top: 5px; ' +
+	                'max-width: 300px; font-weight: bold; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);">' +
+	                '❌ Ingrese un correo válido sin tildes.</label>'
+	            );
+	            errorMessage = $('#' + errorMessageId);
+	        }
 
-			$('#' + id + '_tag').val('');
-			if (options.focus) {
-				$('#' + id + '_tag').focus();
-			} else {
-				$('#' + id + '_tag').blur();
-			}
+	       
+	        var isValidEmail = _validateTag(value, inputSettings, tagslist, delimiter);
 
-			$.fn.tagsInput.updateTagsField(this, tagslist);
+	        if (!isValidEmail) {  
+	            errorMessage.stop(true, true).fadeIn(300).css('display', 'inline-block'); // Evita superposiciones
+	            inputField.addClass('error'); 
+	        } else {
+	            setTimeout(function() {
+	                errorMessage.stop(true, true).fadeOut(500); // Desaparece en 500ms
+	            }, 200); // Pequeño delay para una transición más natural
+	            inputField.removeClass('error'); 
+	        }
 
-			if (options.callback && callbacks[id] && callbacks[id]['onAddTag']) {
-				var f = callbacks[id]['onAddTag'];
-				f.call(this, this, value);
-			}
-			
-			if (callbacks[id] && callbacks[id]['onChange']) {
-				var i = tagslist.length;
-				var f = callbacks[id]['onChange'];
-				f.call(this, this, value);
-			}
-		});
 
-		return false;
+	    
+	        if (value === '') {
+	            inputField.removeClass('error');
+	            errorMessage.hide(); 
+	            return false;
+	        }
+	        if ((inputSettings[id].unique && $(this).tagExist(value)) || !_validateTag(value, inputSettings[id], tagslist, delimiter[id])) {
+	            inputField.addClass('error'); 
+	            errorMessage.text('*El correo ingresado no es v\u00E1lido o ya se a ingresado.Por favor, aseg\u00FArate de escribirlo correctamente, con el formato adecuado (ejemplo: nombre@dominio.com).');
+	            errorMessage.css('visibility', 'visible'); 
+	            errorMessage.css('display', 'block'); 
+	            //console.log("Mostrando mensaje de error:", errorMessage.text());
+	            console.log("Mensaje de error visible:", errorMessage.is(':visible'));
+	            inputField.val(''); 
+	            return false;
+	        }
+
+	        
+	        errorMessage.hide();
+	        inputField.removeClass('error');
+	        $('<span>', { class: 'tag' }).append(
+	            $('<span>', { class: 'tag-text' }).text(value),
+	            $('<button>', { class: 'tag-remove' }).click(function() {
+	                return $('#' + id).removeTag(encodeURI(value));
+	            })
+	        ).insertBefore('#' + id + '_addTag');
+
+	        tagslist.push(value);
+	        inputField.val(''); 
+
+	        if (options.focus) {
+	            inputField.focus();
+	        } else {
+	            inputField.blur();
+	        }
+
+	        $.fn.tagsInput.updateTagsField(this, tagslist);
+
+	        if (options.callback && callbacks[id] && callbacks[id]['onAddTag']) {
+	            var f = callbacks[id]['onAddTag'];
+	            f.call(this, this, value);
+	        }
+
+	        if (callbacks[id] && callbacks[id]['onChange']) {
+	            var i = tagslist.length;
+	            var f = callbacks[id]['onChange'];
+	            f.call(this, this, value);
+	        }
+	    });
+
+	    return false;
 	};
+
+
 
 	$.fn.removeTag = function(value) {
 		value = decodeURI(value);
@@ -171,7 +217,7 @@
 				$.fn.tagsInput.importTags($(data.real_input), $(data.real_input).val());
 			}
 			
-			// Stop here if interactive option is not chosen
+			
 			if (!settings.interactive) return;
 			
 			$(data.fake_input).val('');
@@ -317,26 +363,65 @@
 	};
 	
 	var _validateTag = function(value, inputSettings, tagslist, delimiter) {
-		var result = true;
-		
-		if (value === '') result = false;
-		if (value.length < inputSettings.minChars) result = false;
-		if (inputSettings.maxChars !== null && value.length > inputSettings.maxChars) result = false;
-		if (inputSettings.limit !== null && tagslist.length >= inputSettings.limit) result = false;
-		if (inputSettings.validationPattern !== null && !inputSettings.validationPattern.test(value)) result = false;
-		
-		if (typeof delimiter === 'string') {
-			if (value.indexOf(delimiter) > -1) result = false;
-		} else {
-			$.each(delimiter, function(index, _delimiter) {
-				if (value.indexOf(_delimiter) > -1) result = false;
-				return false;
-			});
-		}
-		
-		return result;
+	    var result = true;
+
+	    // Verificar si el valor está vacío
+	    if (value === '') result = false;
+	    if (value.length < inputSettings.minChars) result = false; // Longitud mínima de caracteres
+	    if (inputSettings.maxChars !== null && value.length > inputSettings.maxChars) result = false;
+	    if (inputSettings.limit !== null && tagslist.length >= inputSettings.limit) result = false;
+
+	    // Verificar que el valor contiene el símbolo '@'
+	    if (!value.includes('@')) {
+	        result = false;
+	        return result;
+	    }
+
+	    // Separar el correo en partes antes y después del '@'
+	    var emailParts = value.split('@');
+	    if (emailParts.length > 1 && emailParts[0].length < 3) {
+	        result = false; // Nombre de usuario antes del '@' debe tener al menos 3 caracteres
+	    }
+	    
+	    if (value.startsWith('.')) {
+	        //console.log("El correo no puede empezar con un punto (.)");
+	        result = false;
+	    }
+	    if (/^[\.\-\/_]/.test(value)) {
+	        //console.log("El correo no puede empezar con '.', '-' o '/'.");
+	        result = false;
+	    }
+	   
+	    var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+	    // Verificar si contiene tildes o no es un email válido
+	    if (!emailPattern.test(value) || /[áéíóúÁÉÍÓÚ]/.test(value)) {
+	        console.log("⚠ El correo contiene caracteres no válidos (tildes).");
+	        result = false;
+	    }
+
+	    var validDomains = ['gmail.com', 'yahoo.com', 'hotmail.com']; // Lista de dominios válidos
+	    var domain = emailParts[1].toLowerCase();
+
+	   
+	    if (!validDomains.includes(domain)) {
+	        result = false;
+	    }
+
+	    if (typeof delimiter === 'string') {
+	        if (value.indexOf(delimiter) > -1) result = false;
+	    } else {
+	        $.each(delimiter, function(index, _delimiter) {
+	            if (value.indexOf(_delimiter) > -1) {
+	                result = false;
+	                return false;
+	            }
+	        });
+	    }
+
+	    return result;
 	};
- 
+
+
 	var _checkDelimiter = function(event) {
 		var found = false;
 		if (event.which === 13 || event.which === 32) {

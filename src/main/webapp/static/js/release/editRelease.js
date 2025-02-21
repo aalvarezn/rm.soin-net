@@ -839,7 +839,7 @@ function synchronizeObjects() {
 		data : {},
 		success : function(response) {
 			responseAjaxSynchronize(response);
-			console.log(response);
+		
 			$.each(response.obj.dependencies, function(key, value) {
 				modifyDependency(value.to_release);
 			});
@@ -899,10 +899,10 @@ function responseAjaxSynchronize(response) {
 		}
 		break;
 	case 'fail':
-		swal("Error!", response.exception, "error")
+		swal("Error!", "La aplicaci&oacute;n ha fallado. Por favor, int&eacute;ntalo de nuevo m&aacute;s tarde.", "error");;
 		break;
 	case 'exception':
-		swal("Exception!", response.exception, "error")
+		swal("Excepci&oacuten!", "Ha ocurrido un problema. Estamos trabajando para solucionarlo.", "error");
 		break;
 	default:
 		unblockUI();

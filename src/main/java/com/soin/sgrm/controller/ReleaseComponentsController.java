@@ -285,6 +285,149 @@ public class ReleaseComponentsController extends BaseController {
 		}
 		return res;
 	}
+	
+	/**
+	 * Elimina todos los objetos y dependencias asociadas a un release especifico.
+	 * 
+	 * Esta función se encarga de eliminar tanto las dependencias directas como los objetos 
+	 * asociados al release indicado por su ID. Dependiendo de la base de datos activa (Oracle o PostgreSQL), 
+	 * Si no existen objetos asociados al release, se evita eliminarlo. Además, si el contador de objetos 
+	 * es cero, no se permite proceder con la eliminación.
+	 * 
+	 * @author Christopher Ávila Castillo
+	 * @version 1.0
+	 * @since 20-12-2024
+	 * 
+	 * @param releaseId, El ID del release cuya configuración será eliminada.
+	 * @return JsonResponse Un objeto que contiene el estado de la operación y cualquier excepción ocurrida.
+	 * @throws SQLException Si ocurre un error al acceder a la base de datos al buscar o eliminar objetos y dependencias.
+	 * @throws Exception Si ocurre un error general durante el proceso de eliminación.
+	 */
+	@RequestMapping(value = "/deleteAllConfigurationItems/{releaseId}", method = RequestMethod.DELETE)
+	public @ResponseBody JsonResponse deleteAllConfigurationItems(@PathVariable Integer releaseId) {
+	    JsonResponse res = new JsonResponse();
+	    try {
+	        if (profileActive().equals("oracle")) {
+	            Boolean anotherDep = false;
+	            Release release = releaseService.findReleaseById(releaseId);
+	            if (release == null) {
+	                res.setStatus("fail");
+	                res.setException("La release no existe.");
+	                return res;
+	            }
+
+	            
+	            for (Dependency dependency : release.getDependencies()) {
+	                dependencyService.delete(dependency);  
+	            }
+	            List<ReleaseObject> objects = new ArrayList<>(release.getObjects());
+	            
+	            for (ReleaseObject object : objects) {
+	                ReleaseUser releaseDependency = releaseObjectService.findReleaseToDeleteByObject(release, object);
+
+	               
+	                ArrayList<ReleaseObject> remainingObjects = new ArrayList<>(objects);
+	                remainingObjects.remove(object);
+
+	                List<Object[]> list = null;
+	                if (releaseDependency != null) {
+	                    list = releaseObjectService.findCoDependencies(remainingObjects, releaseDependency);
+	                }
+
+	                
+	                if (list != null) {
+	                    anotherDep = existAnotherDependency(list, releaseDependency);
+	                }
+	                if (!anotherDep) {
+	                    Dependency toDelete = null;
+	                    if (releaseDependency != null) {
+	                        for (Dependency item : release.getDependencies()) {
+	                            if (releaseDependency.getReleaseNumber().equals(item.getTo_release().getReleaseNumber())) {
+	                                toDelete = (item.getMandatory() && !item.getIsFunctional()) ? item : null;
+	                            }
+	                        }
+	                    }
+	                    if (toDelete != null) {
+	                        dependencyService.delete(toDelete);  
+	                        res.setObj(releaseDependency);  
+	                    }
+	                }
+
+	               
+	                releaseObjectService.deleteObject(releaseId, object);
+	            }
+
+	        } else if (profileActive().equals("postgres")) {
+	            Boolean anotherDep = false;
+	            PRelease release = preleaseService.findReleaseById(releaseId);
+	            if (release == null) {
+	                res.setStatus("fail");
+	                res.setException("La release no existe.");
+	                return res;
+	            }
+
+	            
+	            for (PDependency dependency : release.getDependencies()) {
+	                pdependencyService.delete(dependency);  
+	            }
+
+	            
+	            List<PReleaseObject> objects = new ArrayList<>(release.getObjects());
+	            
+	            for (PReleaseObject object : objects) {
+	                PReleaseUser releaseDependency = preleaseObjectService.findReleaseToDeleteByObject(release, object);
+
+	         
+	                ArrayList<PReleaseObject> remainingObjects = new ArrayList<>(objects);
+	                remainingObjects.remove(object);
+
+	                List<Object[]> list = null;
+	                if (releaseDependency != null) {
+	                    list = preleaseObjectService.findCoDependencies(remainingObjects, releaseDependency);
+	                }
+
+	               
+	                if (list != null) {
+	                    anotherDep = existAnotherDependency(list, releaseDependency);
+	                }
+
+	             
+	                if (!anotherDep) {
+	                    PDependency toDelete = null;
+	                    if (releaseDependency != null) {
+	                        for (PDependency item : release.getDependencies()) {
+	                            if (releaseDependency.getReleaseNumber().equals(item.getTo_release().getReleaseNumber())) {
+	                                toDelete = (item.getMandatory() && !item.getIsFunctional()) ? item : null;
+	                            }
+	                        }
+	                    }
+	                    if (toDelete != null) {
+	                        pdependencyService.delete(toDelete);  
+	                        res.setObj(releaseDependency);  
+	                    }
+	                }
+
+	                
+	                preleaseObjectService.deleteObject(releaseId, object);
+	            }
+	        }
+
+	        res.setStatus("success");
+
+	    } catch (SQLException ex) {
+	        Sentry.capture(ex, "releaseComponent");
+	        res.setStatus("exception");
+	        res.setException("Problemas de conexión con la base de datos, favor intente más tarde.");
+	    } catch (Exception e) {
+	        Sentry.capture(e, "releaseComponent");
+	        res.setStatus("exception");
+	        res.setException("Error al eliminar los objetos: " + e.getMessage());
+	        logger.log(MyLevel.RELEASE_ERROR, e.toString());
+	    }
+
+	    return res;
+	}
+
 
 	@RequestMapping(value = "/deleteConfigurationItem/{releaseId}/{objectId}", method = RequestMethod.DELETE)
 	public @ResponseBody JsonResponse deleteFileUpload(@PathVariable Integer releaseId,
@@ -297,7 +440,7 @@ public class ReleaseComponentsController extends BaseController {
 				Boolean anotherDep = false;
 				Release release = releaseService.findReleaseById(releaseId);
 				ReleaseObject object = release.getObjectById(objectId);
-				if (object == null) { // verificar si existe
+				if (object == null) { 
 					res.setStatus("fail");
 					res.setException("El objeto seleccionado no existe.");
 					return res;
@@ -318,7 +461,7 @@ public class ReleaseComponentsController extends BaseController {
 					anotherDep = existAnotherDependency(list, releaseDependency);
 				}
 
-				if (!anotherDep) { // si no tiene otras, se elimina
+				if (!anotherDep) { 
 					Dependency toDelete = null;
 					if (releaseDependency != null) {
 						for (Dependency item : release.getDependencies()) {
@@ -337,7 +480,7 @@ public class ReleaseComponentsController extends BaseController {
 				Boolean anotherDep = false;
 				PRelease release = preleaseService.findReleaseById(releaseId);
 				PReleaseObject object = release.getObjectById(objectId);
-				if (object == null) { // verificar si existe
+				if (object == null) { 
 					res.setStatus("fail");
 					res.setException("El objeto seleccionado no existe.");
 					return res;
@@ -345,7 +488,7 @@ public class ReleaseComponentsController extends BaseController {
 
 				PReleaseUser releaseDependency = preleaseObjectService.findReleaseToDeleteByObject(release, object);
 
-				// verificar las dependencias de los otros objetos
+				
 				ArrayList<PReleaseObject> objects = new ArrayList<PReleaseObject>(release.getObjects());
 				objects.remove(object);
 
@@ -358,7 +501,7 @@ public class ReleaseComponentsController extends BaseController {
 					anotherDep = existAnotherDependency(list, releaseDependency);
 				}
 
-				if (!anotherDep) { // si no tiene otras, se elimina
+				if (!anotherDep) {
 					PDependency toDelete = null;
 					if (releaseDependency != null) {
 						for (PDependency item : release.getDependencies()) {
@@ -374,7 +517,6 @@ public class ReleaseComponentsController extends BaseController {
 				}
 				preleaseObjectService.deleteObject(releaseId, object);
 			}
-			
 			
 			res.setStatus("success");
 
