@@ -1142,6 +1142,7 @@ public class RequestBaseController extends BaseController {
 					paddRequest.setMessage(requestMod.getMessage());
 				}
 				paddRequest.setSystemInfo(requestMod.getSystemInfo());
+				
 				prequestBaseService.update(paddRequest);
 				res.setStatus("success");
 				if (errors.size() > 0) {
@@ -1203,6 +1204,7 @@ public class RequestBaseController extends BaseController {
 				
 				paddRequest.setChangeService(addRequest.getChangeService());
 				paddRequest.setJustify(addRequest.getJustify());
+				paddRequest.setSecurityRisks(addRequest.getSecurityRisks());
 				paddRequest.setAmbient(addRequest.getAmbient());
 				paddRequest.setTypeChange(addRequest.getTypeChange());
 				prequestBaseService.update(requestBase);
@@ -1381,6 +1383,7 @@ public class RequestBaseController extends BaseController {
 				paddRequest.setAmbient(addRequest.getAmbient());
 				paddRequest.setTypeService(addRequest.getTypeService());
 				paddRequest.setJustify(addRequest.getJustify());
+				paddRequest.setSecurityRisks(addRequest.getSecurityRisks());
 				prequestBaseService.update(requestBase);
 				prequestServiceRm2.update(paddRequest);
 				res.setStatus("success");
@@ -1891,6 +1894,10 @@ public class RequestBaseController extends BaseController {
 		if (request.getJustify() == "" || request.getJustify() == null) {
 			errors.add(new MyError("justify", "Valor requerido."));
 		}
+		
+		if (request.getSecurityRisks() == "" || request.getSecurityRisks() == null) {
+			errors.add(new MyError("securityRisks", "Valor requerido."));
+		}
 
 		if (request.getSenders() != null) {
 			if (request.getSenders().length() > 256) {
@@ -1932,6 +1939,10 @@ public class RequestBaseController extends BaseController {
 			errors.add(new MyError("type", "Se requiere seleccionar un tipo de cambio de la solicitud."));
 		}
 
+
+		if (request.getSecurityRisks() == "" || request.getSecurityRisks() == null) {
+			errors.add(new MyError("securityRisks", "Valor requerido."));
+		}
 		if (request.getSenders() != null) {
 			if (request.getSenders().length() > 256) {
 				errors.add(new MyError("senders", "La cantidad de caracteres no puede ser mayor a 256"));

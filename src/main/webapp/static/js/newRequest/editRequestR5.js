@@ -358,6 +358,7 @@ function sendRequest() {
 			typeChange:$("input[type='radio'][name='type']:checked").val(),
 			changeService:$requestEditForm.find('#change').val(),
 			justify:$requestEditForm.find('#justify').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 		}),
 		success : function(response) {
 			responseAjaxSendRequest(response);
@@ -448,6 +449,7 @@ function callRequest(){
 			typeChange:$("input[type='radio'][name='type']:checked").val(),
 			changeService:$requestEditForm.find('#change').val(),
 			justify:$requestEditForm.find('#justify').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 			
 		}),
 		success : function(response) {

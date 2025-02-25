@@ -391,6 +391,7 @@ function sendRequest() {
 			typeService:$("input[type='radio'][name='type']:checked").val(),
 			hierarchy:$requestEditForm.find('#hierarchy').val(),
 			requeriments:$requestEditForm.find('#requeriments').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 		}),
 		success : function(response) {
 			responseAjaxSendRequest(response);
@@ -466,6 +467,7 @@ function requestRequest() {
 			typeService:$("input[type='radio'][name='type']:checked").val(),
 			hierarchy:$requestEditForm.find('#hierarchy').val(),
 			requeriments:$requestEditForm.find('#requeriments').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 			
 		}),
 		success : function(response) {

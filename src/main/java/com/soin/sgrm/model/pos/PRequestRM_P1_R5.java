@@ -39,6 +39,9 @@ public class PRequestRM_P1_R5 implements Serializable{
 	@Column(name = "JUSTIFICACION_CAMBIO")
 	private String justify;
 	
+	@Column(name = "RIESGOS_SEGURIDAD")
+	private String securityRisks;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"ID_SOLICITUD\"", nullable = false)
 	private PRequestBase requestBase;
@@ -122,6 +125,14 @@ public class PRequestRM_P1_R5 implements Serializable{
 
 	public void setSenders(String senders) {
 		this.senders = senders;
+	}
+
+	public String getSecurityRisks() {
+		return securityRisks;
+	}
+
+	public void setSecurityRisks(String securityRisks) {
+		this.securityRisks = securityRisks;
 	}
 	
 	
