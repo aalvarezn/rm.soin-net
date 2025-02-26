@@ -120,6 +120,21 @@
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
 	</div>
+	
+	<div class="col-lg-5 col-md-5 col-sm-5 col-xs-5">
+		<label>Riesgos de Seguridad</label>
+		<div class="form-group m-b-0i">
+			<div class="form-line">
+				<textarea rows="2" cols="" name='securityRisks' id="securityRisks"
+					class="form-control"
+					placeholder="Ingrese riesgos asociados a la solicitud..." style="">${requestR2.securityRisks }</textarea>
+
+			</div>
+			<h5 style="color: #F28B82;">*Se debe ingresar los riesgos asociados a la seguridad de la solicitud, si no se contempla riesgos digitar N/A</h5>
+			<label id="securityRisks_error" class="error fieldError" for="name"
+				style="visibility: hidden;">Campo requerido.</label>
+		</div>
+	</div>
 </div>
 
 

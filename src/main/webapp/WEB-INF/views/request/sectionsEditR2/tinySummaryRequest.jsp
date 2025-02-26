@@ -157,7 +157,17 @@
 						</div>
 					</div>
 				</div>
+				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-6 p-t-10">
+					<label for="email_address">Riesgos de Seguridad</label>
+					<div class="form-group m-b-0i">
+						<div class="form-line disabled">
+							<textarea readonly rows="" cols="" class="form-control"
+								placeholder="No Aplica." style="">${requestR2.securityRisks}</textarea>
+						</div>
+					</div>
+				</div>
 			</div>
+
 			<div class="row clearfix">
 				<div class="col-sm-12">
 					<h5 class="titulares">Archivos adjuntos</h5>

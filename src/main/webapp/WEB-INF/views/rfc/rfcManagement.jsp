@@ -214,6 +214,8 @@
 										<th>ID</th>
 										<th>N&uacute;mero RFC</th>
 										<th>Sistema</th>
+										<th>Fecha de inicio</th>
+										<th>Fecha de finalizaci&oacute;</th>
 										<th>Solicitante</th>
 										<th>Modificado</th>
 										<th>Estado</th>
