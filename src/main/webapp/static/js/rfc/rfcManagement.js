@@ -122,16 +122,17 @@ function initRFCTable() {
 					},
 					{
 						
+						"mDataProp" : "systemInfo.name"
+					},
+					{
+						
 						"mDataProp" : "requestDateBegin"
 					},
                     {
 						
 						"mDataProp" : "requestDateFinish"
 					},
-                    {
-						
-						"mDataProp" : "systemInfo.name"
-					},
+                   
 					{
 						"mRender" : function(data, type, row, meta) {
 							return row.user.fullName;
