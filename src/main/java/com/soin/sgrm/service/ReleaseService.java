@@ -28,6 +28,7 @@ import com.soin.sgrm.model.Release_RFC;
 import com.soin.sgrm.model.Release_RFCFast;
 import com.soin.sgrm.model.Releases_WithoutObj;
 import com.soin.sgrm.model.UserInfo;
+import com.soin.sgrm.model.pos.PReleaseSummary;
 import com.soin.sgrm.utils.JsonSheet;
 import com.soin.sgrm.utils.ReleaseCreate;
 
@@ -130,9 +131,6 @@ public interface ReleaseService {
 	String getLastStatusHistory(Integer releaseId);
 
 	List<Integer> findByIdManager(Integer idUser);
-
-	
-
 
 
 }

@@ -1,5 +1,6 @@
 package com.soin.sgrm.controller;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.http.HttpResponse;
@@ -1203,5 +1205,49 @@ public class WebServiceController extends BaseController {
 		pButtonInfraService.update(buttonAction);
 		System.out.println("Received button status: " + function);
 		return message;
+	}
+	
+	@RequestMapping(value = { "/getReleaseHerarchy" }, method = RequestMethod.PUT)
+
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String getReleasesHerarchy(@RequestBody Map<String, String> payload) {
+		// Aquí puedes procesar el parámetro recibido
+
+		String codeSoin = payload.get("tpo");
+		String codeICE = payload.get("req");
+		//findByTpoAndReq
+		return "";
+	}
+	
+	@RequestMapping(value = { "/testPython" }, method = RequestMethod.PUT)
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String testPython(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
+		String action = payload.get("accion");
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+	    String pythonScriptPathOff = pythonScriptsPath + "/apagar_infra_oci.py";
+	    String pythonScriptPathOn = pythonScriptsPath + "/encender_infra_oci.py";
+	    ProcessBuilder processBuilder=null;
+	    if(action.equals("encender")) {
+	    	 processBuilder = new ProcessBuilder("python", pythonScriptPathOn);
+	    }else {
+	          processBuilder = new ProcessBuilder("python", pythonScriptPathOff);
+	    }
+        // Ejecutar el script con Python
+       
+        processBuilder.redirectErrorStream(true); // Combina salida y errores en un solo stream
+        
+        Process process = processBuilder.start();
+        
+        // Leer la salida del script Python
+        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            System.out.println("Salida de Python: " + line);
+        }
+
+        // Esperar a que termine el proceso
+        int exitCode = process.waitFor();
+        System.out.println("Proceso terminado con código: " + exitCode);
+		return "Proceso terminado con código: " + exitCode;
 	}
 }
