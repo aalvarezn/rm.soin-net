@@ -1229,9 +1229,9 @@ public class WebServiceController extends BaseController {
 	    String pythonScriptPathOn = pythonScriptsPath + "encender_infra_oci.py";
 	    ProcessBuilder processBuilder=null;
 	    if(action.equals("encender")) {
-	    	 processBuilder = new ProcessBuilder("python", pythonScriptPathOn);
+	    	 processBuilder = new ProcessBuilder("python3", pythonScriptPathOn);
 	    }else {
-	          processBuilder = new ProcessBuilder("python", pythonScriptPathOff);
+	          processBuilder = new ProcessBuilder("python3", pythonScriptPathOff);
 	    }
         // Ejecutar el script con Python
        
