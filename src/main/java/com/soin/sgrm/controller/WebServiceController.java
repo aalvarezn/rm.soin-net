@@ -1216,7 +1216,7 @@ public class WebServiceController extends BaseController {
 		String codeSoin = payload.get("tpo");
 		String codeICE = payload.get("req");
 		//TPO3594.RQ25-0077
-		//preleaseService.findByTpoAndReq();
+		preleaseService.findByTpoAndReq(codeICE);
 		return "";
 	}
 	
@@ -1224,6 +1224,7 @@ public class WebServiceController extends BaseController {
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
 	public String testPython(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
 		String action = payload.get("accion");
+		
 		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
 	    String pythonScriptPathOff = pythonScriptsPath + "apagar_infra_oci.py";
 	    String pythonScriptPathOn = pythonScriptsPath + "encender_infra_oci.py";

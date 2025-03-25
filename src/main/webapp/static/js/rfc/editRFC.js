@@ -201,7 +201,7 @@ $('#typeChangeId').change(function() {
     var minDateBegin;
 
     if (nivelEmergencia === 'Emergencia') {
-        initialDateBegin = moment().subtract(2, 'month');
+    	initialDateBegin = moment();
         minDateBegin = moment().subtract(2, 'month');
 
         
