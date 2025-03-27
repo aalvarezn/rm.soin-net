@@ -36,11 +36,15 @@
 	</repositories>
 
 	<dependencies>
-
-		<!-- Spring -->
+		<!-- Spring Framework -->
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-core</artifactId>
+			<version>${springframework.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
 			<version>${springframework.version}</version>
 		</dependency>
 		<dependency>
@@ -63,13 +67,11 @@
 			<artifactId>spring-orm</artifactId>
 			<version>${springframework.version}</version>
 		</dependency>
-
 		<dependency>
 			<groupId>org.springframework</groupId>
-			<artifactId>spring-context</artifactId>
+			<artifactId>spring-context-support</artifactId>
 			<version>${springframework.version}</version>
 		</dependency>
-		
 
 		<!-- Spring Security -->
 		<dependency>
@@ -87,15 +89,6 @@
 			<artifactId>spring-security-taglibs</artifactId>
 			<version>${springsecurity.version}</version>
 		</dependency>
-	
-
-
-		<!-- https://mvnrepository.com/artifact/com.huaweicloud.sdk/huaweicloud-sdk-functiongraph -->
-		<dependency>
-			<groupId>com.huaweicloud.sdk</groupId>
-			<artifactId>huaweicloud-sdk-functiongraph</artifactId>
-			<version>3.1.116</version>
-		</dependency>
 
 		<!-- Hibernate -->
 		<dependency>
@@ -103,13 +96,15 @@
 			<artifactId>hibernate-core</artifactId>
 			<version>${hibernate.version}</version>
 		</dependency>
-		<!-- Jasper Reports -->
+
+		<!-- JasperReports -->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports</artifactId>
 			<version>6.16.0</version>
 		</dependency>
-		<!-- jsr303 validation -->
+
+		<!-- Validación JSR303 -->
 		<dependency>
 			<groupId>javax.validation</groupId>
 			<artifactId>validation-api</artifactId>
@@ -121,14 +116,14 @@
 			<version>5.4.1.Final</version>
 		</dependency>
 
-		<!-- SLF4J/Logback -->
+		<!-- Logback -->
 		<dependency>
 			<groupId>ch.qos.logback</groupId>
 			<artifactId>logback-classic</artifactId>
 			<version>1.1.7</version>
 		</dependency>
 
-		<!-- Servlet+JSP+JSTL -->
+		<!-- Servlets, JSP y JSTL -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>javax.servlet-api</artifactId>
@@ -145,12 +140,14 @@
 			<version>1.2</version>
 		</dependency>
 
-		<!-- https://mvnrepository.com/artifact/commons-dbcp/commons-dbcp -->
+		<!-- Apache Commons DBCP2 (en lugar de la versión antigua) -->
 		<dependency>
-			<groupId>commons-dbcp</groupId>
-			<artifactId>commons-dbcp</artifactId>
-			<version>1.2.2</version>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-dbcp2</artifactId>
+			<version>2.9.0</version>
 		</dependency>
+
+		<!-- wsdl4j y JAXB -->
 		<dependency>
 			<groupId>wsdl4j</groupId>
 			<artifactId>wsdl4j</artifactId>
@@ -162,97 +159,78 @@
 			<version>2.2.12</version>
 		</dependency>
 
+		<!-- Google API Client y OAuth -->
 		<dependency>
-			<groupId>org.springframework.ws</groupId>
-			<artifactId>spring-ws</artifactId>
-			<version>1.5.2</version>
-			<type>pom</type>
+			<groupId>com.google.auth</groupId>
+			<artifactId>google-auth-library-oauth2-http</artifactId>
+			<version>1.18.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.api-client</groupId>
+			<artifactId>google-api-client</artifactId>
+			<version>1.35.2</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.apis</groupId>
+			<artifactId>google-api-services-gmail</artifactId>
+			<version>v1-rev110-1.25.0</version>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.ws</groupId>
-			<artifactId>spring-ws-core</artifactId>
-			<version>2.4.1.RELEASE</version>
-		</dependency>
-
-		<!-- <dependency> -->
-		<!-- <groupId>com.oracle</groupId> -->
-		<!-- <artifactId>ojdbc8</artifactId> -->
-		<!-- <version>19.3</version> -->
-		<!-- </dependency> -->
-
-
-		<!-- All Mail related stuff + Much more -->
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-context-support</artifactId>
-			<version>${springframework.version}</version>
-		</dependency>
-
-		<!-- JavaMail -->
-		<dependency>
-			<groupId>javax.mail</groupId>
-			<artifactId>javax.mail-api</artifactId>
-			<version>1.5.5</version>
-		</dependency>
+		<!-- JavaMail: Usamos solo una versión para evitar conflictos -->
 		<dependency>
 			<groupId>com.sun.mail</groupId>
 			<artifactId>javax.mail</artifactId>
 			<version>1.6.2</version>
 		</dependency>
 
+		<!-- Spring Web Services -->
 		<dependency>
-			<groupId>javax.mail</groupId>
-			<artifactId>mail</artifactId>
-			<version>1.4.7</version>
+			<groupId>org.springframework.ws</groupId>
+			<artifactId>spring-ws-core</artifactId>
+			<version>2.4.1.RELEASE</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.jooq/joox -->
 
+		<!-- Joox (solo una instancia) -->
 		<dependency>
 			<groupId>org.jooq</groupId>
 			<artifactId>joox</artifactId>
 			<version>1.5.0</version>
 		</dependency>
 
+		<!-- Commons Net -->
 		<dependency>
 			<groupId>commons-net</groupId>
 			<artifactId>commons-net</artifactId>
 			<version>3.0.1</version>
 		</dependency>
 
+		<!-- JSch -->
 		<dependency>
 			<groupId>com.jcraft</groupId>
 			<artifactId>jsch</artifactId>
 			<version>0.1.54</version>
 		</dependency>
 
-		<dependency>
-			<groupId>org.jooq</groupId>
-			<artifactId>joox</artifactId>
-			<version>1.5.0</version>
-		</dependency>
-
+		<!-- Quartz -->
 		<dependency>
 			<groupId>org.quartz-scheduler</groupId>
 			<artifactId>quartz</artifactId>
 			<version>2.2.1</version>
 		</dependency>
 
-		<!-- https://mvnrepository.com/artifact/log4j/log4j -->
+		<!-- Log4j (si es requerido; se recomienda usar Logback) -->
 		<dependency>
 			<groupId>log4j</groupId>
 			<artifactId>log4j</artifactId>
 			<version>1.2.17</version>
 		</dependency>
 
-		<!-- https://mvnrepository.com/artifact/org.json/json -->
+		<!-- JSON y Jackson -->
 		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
 			<version>20180813</version>
 		</dependency>
-
-		<!-- https://mvnrepository.com/artifact/javax.json/javax.json-api -->
 		<dependency>
 			<groupId>javax.json</groupId>
 			<artifactId>javax.json-api</artifactId>
@@ -261,49 +239,46 @@
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-core</artifactId>
-			<version>2.14.0</version> <!-- O la versión más reciente disponible -->
+			<version>2.14.0</version>
 		</dependency>
-
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
 			<version>2.14.0</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/software.amazon.awssdk/lambda -->
-		<dependency>
-			<groupId>software.amazon.awssdk</groupId>
-			<artifactId>lambda</artifactId>
-			<version>2.28.17</version>
-		</dependency>
-
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-annotations</artifactId>
 			<version>2.14.0</version>
 		</dependency>
 
-		<!-- https://mvnrepository.com/artifact/commons-lang/commons-lang -->
+		<!-- AWS Lambda SDK -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>lambda</artifactId>
+			<version>2.28.17</version>
+		</dependency>
+
+		<!-- Commons Lang y Validator -->
 		<dependency>
 			<groupId>commons-lang</groupId>
 			<artifactId>commons-lang</artifactId>
 			<version>2.2</version>
 		</dependency>
-
 		<dependency>
 			<groupId>commons-validator</groupId>
 			<artifactId>commons-validator</artifactId>
 			<version>1.4.1</version>
 		</dependency>
 
-		<!-- Gson: Java to Json conversion -->
+		<!-- Gson para conversión JSON -->
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
-			<version>2.2.2</version>
-			<scope>compile</scope>
+			<version>2.8.8</version>
 		</dependency>
 
-		<!-- https://mvnrepository.com/artifact/org.docx4j/docx4j -->
+		<!-- Docx4j y Docx-Stamper -->
 		<dependency>
 			<groupId>org.docx4j</groupId>
 			<artifactId>docx4j</artifactId>
@@ -319,42 +294,46 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-
 		<dependency>
 			<groupId>org.wickedsource</groupId>
 			<artifactId>docx-stamper</artifactId>
 			<version>1.1.0</version>
 		</dependency>
 
-		<!-- Upload Files -->
+		<!-- Commons FileUpload y Templ4docx -->
 		<dependency>
 			<groupId>commons-fileupload</groupId>
 			<artifactId>commons-fileupload</artifactId>
 			<version>1.3.1</version>
 		</dependency>
-
 		<dependency>
 			<groupId>pl.jsolve</groupId>
 			<artifactId>templ4docx</artifactId>
 			<version>2.0.0</version>
 		</dependency>
 
+		<!-- Tomcat Embedded y APIs para JSP/EL -->
 		<dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
 			<artifactId>tomcat-embed-core</artifactId>
-			<version>9.0.30</version>
+			<version>${tomcat.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
 			<artifactId>tomcat-embed-el</artifactId>
-			<version>9.0.30</version>
+			<version>${tomcat.version}</version>
 		</dependency>
-
 		<dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
 			<artifactId>tomcat-embed-jasper</artifactId>
 			<version>${tomcat.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>com.huaweicloud.sdk</groupId>
+			<artifactId>huaweicloud-sdk-functiongraph</artifactId>
+			<version>3.1.116</version>
+		</dependency>
+
 		<dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
 			<artifactId>tomcat-embed-websocket</artifactId>
@@ -372,55 +351,39 @@
 		</dependency>
 
 		<!-- Google Sheets -->
-		<!-- https://mvnrepository.com/artifact/com.google.api-client/google-api-client -->
-		<!-- https://mvnrepository.com/artifact/com.google.api-client/google-api-client -->
-		<dependency>
-			<groupId>com.google.api-client</groupId>
-			<artifactId>google-api-client</artifactId>
-			<version>1.35.2</version>
-		</dependency>
-
-
 		<dependency>
 			<groupId>com.google.oauth-client</groupId>
 			<artifactId>google-oauth-client-jetty</artifactId>
 			<version>1.23.0</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/com.google.apis/google-api-services-sheets -->
 		<dependency>
 			<groupId>com.google.apis</groupId>
 			<artifactId>google-api-services-sheets</artifactId>
 			<version>v4-rev614-1.18.0-rc</version>
 		</dependency>
 
-
-
-		<!-- https://mvnrepository.com/artifact/com.google.apis/google-api-services-gmail -->
-		<dependency>
-			<groupId>com.google.apis</groupId>
-			<artifactId>google-api-services-gmail</artifactId>
-			<version>v1-rev110-1.25.0</version>
-		</dependency>
-
+		<!-- Google GData -->
 		<dependency>
 			<groupId>com.google.gdata</groupId>
 			<artifactId>core</artifactId>
 			<version>1.47.1</version>
 		</dependency>
 
+		<!-- Sentry -->
 		<dependency>
 			<groupId>io.sentry</groupId>
 			<artifactId>sentry-spring</artifactId>
 			<version>1.7.30</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.postgresql/postgresql -->
+
+		<!-- PostgreSQL -->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<version>42.3.3</version>
 		</dependency>
-
 	</dependencies>
+
 
 	<build>
 		<finalName>${project.name}</finalName>

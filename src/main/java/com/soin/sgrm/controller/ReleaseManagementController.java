@@ -434,7 +434,6 @@ public class ReleaseManagementController extends BaseController {
 						String subject =getSubject(email,release);
 						
 						String statusName = status.getName();
-						
 						Thread newThread = new Thread(() -> {
 							try {
 								pemailService.sendMailNotifyChangeStatus(release.getReleaseNumber(), " del Release",
@@ -447,6 +446,7 @@ public class ReleaseManagementController extends BaseController {
 
 						});
 						newThread.start();
+						
 					} else {
 						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(31).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
