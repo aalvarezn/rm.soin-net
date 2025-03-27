@@ -1221,4 +1221,10 @@ public class PReleaseDaoImpl implements PReleaseDao {
 
 		    return null; // Return null if an exception occurs
 	}
+
+	@Override
+	public JsonSheet<?> findByTpoAndReq(String code) {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

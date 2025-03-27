@@ -127,5 +127,7 @@ public interface PReleaseDao {
 			Map<String, Object> columns, Criterion qSrch, List<String> fetchs, Map<String, String> alias, Integer veri);
 
 	List<Integer> findByIdManager(Integer idUser);
+
+	JsonSheet<?> findByTpoAndReq(String code);
 	
 }

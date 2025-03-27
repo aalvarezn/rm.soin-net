@@ -1,5 +1,6 @@
 package com.soin.sgrm.controller;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.http.HttpResponse;
@@ -30,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -109,6 +112,7 @@ import com.soin.sgrm.service.pos.PTypeObjectService;
 import com.soin.sgrm.service.pos.PUserInfoService;
 import com.soin.sgrm.utils.BulkLoad;
 import com.soin.sgrm.utils.CommonUtils;
+import com.soin.sgrm.utils.EnviromentConfig;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyError;
 
@@ -1204,4 +1208,72 @@ public class WebServiceController extends BaseController {
 		System.out.println("Received button status: " + function);
 		return message;
 	}
+	
+	@RequestMapping(value = { "/getReleaseHerarchy" }, method = RequestMethod.PUT)
+
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String getReleasesHerarchy(@RequestBody Map<String, String> payload) {
+		// Aquí puedes procesar el parámetro recibido
+
+		String codeSoin = payload.get("tpo");
+		String codeICE = payload.get("req");
+		//TPO3594.RQ25-0077
+		preleaseService.findByTpoAndReq(codeICE);
+		return "";
+	}
+	
+	@RequestMapping(value = { "/testPython" }, method = RequestMethod.PUT)
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String testPython(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
+		String action = payload.get("accion");
+		
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+	    String pythonScriptPathOff = pythonScriptsPath + "apagar_infra_oci.py";
+	    String pythonScriptPathOn = pythonScriptsPath + "encender_infra_oci.py";
+	    ProcessBuilder processBuilder=null;
+	    if(action.equals("encender")) {
+	    	 processBuilder = new ProcessBuilder("python3", pythonScriptPathOn);
+	    }else {
+	          processBuilder = new ProcessBuilder("python3", pythonScriptPathOff);
+	    }
+        // Ejecutar el script con Python
+       
+        processBuilder.redirectErrorStream(true); // Combina salida y errores en un solo stream
+        
+        Process process = processBuilder.start();
+        
+        // Leer la salida del script Python
+        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            System.out.println("Salida de Python: " + line);
+        }
+
+        // Esperar a que termine el proceso
+        int exitCode = process.waitFor();
+        System.out.println("Proceso terminado con código: " + exitCode);
+		return "Proceso terminado con código: " + exitCode;
+	}
+	 private final EnviromentConfig envConfig = new EnviromentConfig();
+	    
+	  // Obtención de las credenciales desde las variables de entorno
+    private final String clientId = envConfig.getEntry("gmailClientId"); // Debe estar en el contexto del Tomcat
+    private final String clientSecret = envConfig.getEntry("gmailClientSecret"); // Debe estar en el contexto del Tomcat
+    private final String redirectUri = envConfig.getEntry("redirectUri"); // Debe estar en el contexto del Tomcat
+
+	@RequestMapping(value = { "/getToken" }, method = RequestMethod.GET)
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String getToken(@RequestParam("code") String authorizationCode) throws IOException, InterruptedException {
+		
+        return "Refresh Token: ";
+
+	}
+	
+	   private String extractRefreshToken(String response) {
+	        // Lógica para extraer el refresh token del cuerpo de la respuesta JSON
+	        // Puedes usar una biblioteca como Jackson para convertir la respuesta JSON a un objeto
+	        // y extraer el refresh token
+	        return "REFRESH_TOKEN";  // Ejemplo: extraer el token del JSON
+	    }
+	
 }
