@@ -125,6 +125,15 @@ function initRFCTable() {
 						"mDataProp" : "systemInfo.name"
 					},
 					{
+						
+						"mDataProp" : "requestDateBegin"
+					},
+                    {
+						
+						"mDataProp" : "requestDateFinish"
+					},
+                   
+					{
 						"mRender" : function(data, type, row, meta) {
 							return row.user.fullName;
 						},
@@ -165,6 +174,15 @@ function initRFCTable() {
 						},
 					} ],
 					ordering : false,
+					 "rowCallback": function(row, data, index) {
+				            var fechaInicio = moment(data.requestDateBegin, 'DD/MM/YYYY hh:mm A');
+				            var ahora = moment();
+				            if (fechaInicio.isBefore(ahora)&& data.status.name === 'Solicitado') {
+				            	$(row).css('background-color', '#e81e61ff'); // O puedes usar 'red' si prefieres.
+				            }else if (data.status.name === 'Solicitado'){
+				            	$(row).css('background-color', '#ff9900ff'); // O puedes usar 'red' si prefieres.
+				            }
+				        }
 			});
 }
 
@@ -288,7 +306,7 @@ function changeStatusRFC(idRFC) {
 	$formChangeStatus[0].reset();
 	// $formChangeStatus.validate().resetForm();
 
-	//$formChangeStatus.find('#senders').val(rowData.siges.emailTemplate.cc);
+	// $formChangeStatus.find('#senders').val(rowData.siges.emailTemplate.cc);
 	$('.tagInitMail#senders').importTags(rowData.siges.emailTemplate.cc);
 	$formChangeStatus.find('#note').val("");
 	$formChangeStatus.find('#idRFC').val(idRFC);

@@ -97,6 +97,10 @@
 					class="form-control" placeholder="Ingrese los requerimientos ..."
 					style="">${requestR2.requeriments }</textarea>
 			</div>
+				<h5 style="color: #F28B82;">* Se deben indicar requerimientos
+				mínimos para la configuración de los servidores y aplicaciones
+				(CPUs, memoria, espacio disco, SO, version de aplicación, ip publica
+				o privada)</h5>
 			<label id="requeriments_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
@@ -108,10 +112,26 @@
 			<div class="form-line">
 				<textarea rows="2" cols="" name='justify' id="justify"
 					class="form-control"
-					placeholder="Ingrese la justificaci&oacute;n del cambio y los posibles riesgos de no implementar esta solicitud" style="">${requestR2.justify }</textarea>
+					placeholder="Ingrese la justificaci&oacute;n del cambio..." style="">${requestR2.justify }</textarea>
 
 			</div>
+			<h5 style="color: #F28B82;">*Se deben ingresar la justificaci&oacute;n del cambio y los posibles riesgos de no implementar la solicitud </h5>
 			<label id="justify_error" class="error fieldError" for="name"
+				style="visibility: hidden;">Campo requerido.</label>
+		</div>
+	</div>
+	
+	<div class="col-lg-5 col-md-5 col-sm-5 col-xs-5">
+		<label>Riesgos de Seguridad</label>
+		<div class="form-group m-b-0i">
+			<div class="form-line">
+				<textarea rows="2" cols="" name='securityRisks' id="securityRisks"
+					class="form-control"
+					placeholder="Ingrese riesgos asociados a la solicitud..." style="">${requestR2.securityRisks }</textarea>
+
+			</div>
+			<h5 style="color: #F28B82;">*Se debe ingresar los riesgos asociados a la seguridad de la solicitud, si no se contempla riesgos digitar N/A</h5>
+			<label id="securityRisks_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
 	</div>

@@ -11,6 +11,7 @@ import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -31,6 +32,7 @@ import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
 import javax.mail.internet.PreencodedMimeBodyPart;
 
+import com.soin.sgrm.configuration.GmailConfig;
 import com.soin.sgrm.dao.pos.PEmailTemplateDao;
 import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.Ambient;
@@ -81,6 +83,20 @@ import com.soin.sgrm.service.SigesService;
 import com.soin.sgrm.utils.CommonUtils;
 import com.soin.sgrm.utils.Constant;
 import com.soin.sgrm.utils.EnviromentConfig;
+
+//import com.google.auth.oauth2.UserCredentials;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+
+import javax.mail.BodyPart;
+import javax.mail.Message;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMessage;
+import java.io.ByteArrayOutputStream;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 
 @Transactional("transactionManagerPos")
 @Service("PEmailTemplateService")
@@ -134,6 +150,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 	
 	@Autowired
 	PPriorityService ppriorityService;
+
 	
 	EnviromentConfig envConfig = new EnviromentConfig();
 
@@ -147,7 +164,84 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 		return dao.findById(id);
 	}
 
+	
 	@Override
+	 public void sendMail(String to, String cc, String subject, String html) throws Exception {
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
+        try {
+            Map<String, String> inlineImage = new HashMap<>();
+            String body = html;
+            body = Constant.getCharacterEmail(body);
+            final Matcher matcher = imgRegExp.matcher(body);
+            int i = 0;
+            while (matcher.find()) {
+                String src = matcher.group();
+                if (body.indexOf(src) != -1) {
+                    String srcToken = "src=\"";
+                    int x = src.indexOf(srcToken);
+                    int y = src.indexOf("\"", x + srcToken.length());
+                    String srcText = src.substring(x + srcToken.length(), y);
+                    String cid = "image" + i;
+                    String newSrc = src.replace(srcText, "cid:" + cid);
+                    inlineImage.put(cid, srcText.split(",")[1]);
+                    body = body.replace(src, newSrc);
+                    i++;
+                }
+            }
+            mimeMessage.setSubject(subject);
+            mimeMessage.setSender(new InternetAddress("releaseice@soin.co.cr"));
+            mimeMessage.setFrom(new InternetAddress("releaseice@soin.co.cr"));
+
+            BodyPart bp = new MimeBodyPart();
+            bp.setContent(body, "text/html");
+
+            MimeMultipart mmp = new MimeMultipart();
+            mmp.addBodyPart(bp);
+
+            Iterator<Map.Entry<String, String>> it = inlineImage.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, String> pairs = it.next();
+                PreencodedMimeBodyPart pmp = new PreencodedMimeBodyPart("base64");
+                pmp.setHeader("Content-ID", "<" + pairs.getKey() + ">");
+                pmp.setDisposition(MimeBodyPart.INLINE);
+                pmp.setContent(pairs.getValue(), "image/png");
+                mmp.addBodyPart(pmp);
+            }
+
+            mimeMessage.setContent(mmp, "UTF-8");
+
+            for (String toUser : to.split(",")) {
+                mimeMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(toUser));
+            }
+
+            if (cc != null && !cc.trim().isEmpty()) {
+                for (String ccUser : cc.split(",")) {
+                    mimeMessage.addRecipient(javax.mail.Message.RecipientType.CC, new InternetAddress(ccUser));
+                }
+            }
+
+            // Enviar correo utilizando el servicio Gmail API (OAuth)
+            sendEmailUsingOAuth(mimeMessage);
+        } catch (Exception e) {
+            Sentry.capture(e, "email");
+            throw e;
+        }
+    }
+	
+	private void sendEmailUsingOAuth(MimeMessage mimeMessage) throws Exception {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        mimeMessage.writeTo(buffer);
+        byte[] bytes = buffer.toByteArray();
+        String encodedEmail = Base64.getUrlEncoder().encodeToString(bytes);
+     // Instead of importing both, use the full package name when referring to the class
+        com.google.api.services.gmail.model.Message message = new com.google.api.services.gmail.model.Message();
+        message.setRaw(encodedEmail);
+        GmailConfig gmailConfig =new GmailConfig();
+        // Enviar correo usando la API de Gmail con las credenciales OAuth
+       gmailConfig.gmailService().users().messages().send("me", message).execute();
+    }
+	/*
 	public void sendMail(String to, String cc, String subject, String html) throws Exception {
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
 		mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
@@ -197,13 +291,14 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 				}
 			}
 
-			mailSender.send(mimeMessage);
+			sendEmailUsingOAuth(mimeMessage);
 		} catch (Exception e) {
 			Sentry.capture(e, "email");
 			throw e;
 		}
 	}
-
+*/
+	
 	@Override
 	public void updateEmail(PEmailTemplate email) {
 		dao.updateEmail(email);
@@ -305,8 +400,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 		for (String ccUser : ccUserFinal.split(",")) {
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 		}
-
-		mailSender.send(mimeMessage);
+		sendEmailUsingOAuth(mimeMessage);
 	}
 	
 	public PEmailTemplate fillEmail(PEmailTemplate email, PRelease release) {
@@ -695,7 +789,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			}
 			mimeMessage.setContent(mmp);
 			mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(user.getEmailAddress()));
-			mailSender.send(mimeMessage);
+			sendEmailUsingOAuth(mimeMessage);
 		} catch (Exception e) {
 			Sentry.capture(e, "email");
 			throw e;
@@ -760,7 +854,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			// Se notifica el usuario que lo solicito
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(releaseEmail.getUser().getEmail()));
 
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -810,7 +909,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			for (PWFUser toUser : releaseEmail.getNode().getActors()) {
 				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.getEmail()));
 			}
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -889,7 +993,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			for (PWFUser toUser : releaseEmail.getNode().getUsers()) {
 				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.getEmail()));
 			}
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -992,7 +1101,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 		}
 
-		mailSender.send(mimeMessage);
+		sendEmailUsingOAuth(mimeMessage);
 	}
 
 	public PEmailTemplate fillEmail(PEmailTemplate email, PRFC rfc) {
@@ -1308,7 +1417,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 		}
 
-		mailSender.send(mimeMessage);
+		sendEmailUsingOAuth(mimeMessage);
 	}
 
 	public PEmailTemplate fillEmail(PEmailTemplate email, PRequestBaseR1 request) {
@@ -1676,7 +1785,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			for (PWFUser toUser : rfcEmail.getNode().getActors()) {
 				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.getEmail()));
 			}
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -1749,7 +1863,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			for (PWFUser toUser : rfcEmail.getNode().getUsers()) {
 				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.getEmail()));
 			}
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -1821,7 +1940,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			// Se notifica el usuario que lo solicito
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(rfcEmail.getUser().getEmail()));
 
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -1876,7 +2000,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 				}
 
 			}
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -1952,7 +2081,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 					mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.getEmail()));
 				}
 			}
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -2046,7 +2180,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 
 		}
 
-		mailSender.send(mimeMessage);
+		sendEmailUsingOAuth(mimeMessage);
 	}
 
 	private PEmailTemplate fillEmail(PEmailTemplate email, PIncidence incidenceEmail) {
@@ -2171,7 +2305,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			mimeMessage.addRecipient(Message.RecipientType.CC,
 					new InternetAddress(incidenceEmail.getUser().getEmail()));
 
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -2255,7 +2394,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 
 			mimeMessage.addRecipient(Message.RecipientType.TO,
 					new InternetAddress(emailUserRequest));
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -2346,7 +2490,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 					new InternetAddress(emailUserRequest));
 
 
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -2402,7 +2551,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			// Se notifica el usuario que lo solicito
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(newUser.getEmail()));
 
-			mailSender.send(mimeMessage);
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		} catch (AddressException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -2522,6 +2676,11 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 		}
 
-		mailSender.send(mimeMessage);
+		try {
+			sendEmailUsingOAuth(mimeMessage);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 }

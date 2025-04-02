@@ -68,7 +68,7 @@
 					class="form-control"
 					placeholder="Ingrese la informaci&oacute;n del cambio..." style="">${requestR5.changeService }</textarea>
 			</div>
-			<h5 style="color: red;">* Se deben indicar requerimientos
+			<h5 style="color: #F28B82;">* Se deben indicar requerimientos
 				mínimos para la configuración de los servidores y aplicaciones
 				(CPUs, memoria, espacio disco, SO, version de aplicación, ip publica
 				o privada)</h5>
@@ -85,10 +85,24 @@
 					placeholder="Ingrese la justificac&oacute;n del cambio..." style="">${requestR5.justify }</textarea>
 
 			</div>
-			<h5 style="color: red;">* Se deben adjuntar las aprobaciones de
-				presupuesto para cambios a nivel nube</h5>
+			<h5 style="color: #F28B82;">* Se debe adjuntar al menos un archivo con las aprobaciones de
+				presupuesto para cambios a nivel nube </h5>
 
 			<label id="justify_error" class="error fieldError" for="name"
+				style="visibility: hidden;">Campo requerido.</label>
+		</div>
+	</div>
+		<div class="col-lg-6 col-md-6 col-sm-6 col-xs-6">
+		<label>Riesgos de Seguridad</label>
+		<div class="form-group m-b-0i">
+			<div class="form-line">
+				<textarea rows="2" cols="" name='securityRisks' id="securityRisks"
+					class="form-control"
+					placeholder="Ingrese riesgos asociados a la solicitud..." style="">${requestR5.securityRisks }</textarea>
+
+			</div>
+			<h5 style="color: #F28B82;">*Se debe ingresar los riesgos asociados a la seguridad de la solicitud, si no se contempla riesgos digitar N/A</h5>
+			<label id="securityRisks_error" class="error fieldError" for="name"
 				style="visibility: hidden;">Campo requerido.</label>
 		</div>
 	</div>
@@ -138,6 +152,7 @@
 					</c:forEach>
 				</tbody>
 			</table>
+			<h5 style="color: #F28B82;">* Adjuntar aprobaci&oacute;n de presupuesto en el caso que se necesite. </h5>
 		</div>
 	</div>
 </div>

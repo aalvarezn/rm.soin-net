@@ -563,6 +563,12 @@ public class PReleaseServiceImpl implements PReleaseService {
 		
 		return dao.findByIdManager(idUser);
 	}
+
+	@Override
+	public JsonSheet<?> findByTpoAndReq(String code) {
+		// TODO Auto-generated method stub
+		return dao.findByTpoAndReq(code);
+	}
 	
 	
 

@@ -137,6 +137,8 @@ public interface PReleaseService {
 
 	List<Integer> findByIdManager(Integer idUser);
 
+	JsonSheet<?> findByTpoAndReq(String string);
+
 
 
 
