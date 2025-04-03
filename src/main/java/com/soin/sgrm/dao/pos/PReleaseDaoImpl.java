@@ -23,7 +23,10 @@ import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.hibernate.transform.Transformers;
+import org.hibernate.type.IntegerType;
 import org.hibernate.type.StandardBasicTypes;
+import org.hibernate.type.StringType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
@@ -48,6 +51,8 @@ import com.soin.sgrm.model.pos.PReleaseUserFast;
 import com.soin.sgrm.model.pos.PRelease_RFC;
 import com.soin.sgrm.model.pos.PRelease_RFCFast;
 import com.soin.sgrm.model.pos.PReleases_WithoutObj;
+import com.soin.sgrm.model.pos.PTreeNode;
+import com.soin.sgrm.model.pos.PTreeProcessor;
 import com.soin.sgrm.model.pos.PUserInfo;
 import com.soin.sgrm.utils.Constant;
 import com.soin.sgrm.utils.ItemObject;
@@ -1222,9 +1227,87 @@ public class PReleaseDaoImpl implements PReleaseDao {
 		    return null; // Return null if an exception occurs
 	}
 
+
+	
+	@SuppressWarnings("unchecked")
 	@Override
-	public JsonSheet<?> findByTpoAndReq(String code) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	public String getReleaseTree(String codeSoin, String codeICE) {
+		Session session = sessionFactory.getCurrentSession();
+
+		// Escribe la consulta SQL tal y como la tienes funcionando en DBeaver
+		String sql = "WITH RECURSIVE EXPL (\"FROM_RELEASE_ID\", \"TO_RELEASE_ID\", \"DEPTHNODE\", \"STATUS\", \"STOP\") AS ( " +
+		    "    SELECT ROOT.\"FROM_RELEASE_ID\", ROOT.\"TO_RELEASE_ID\", 1 AS \"DEPTHNODE\", EST.\"NOMBRE\" AS \"STATUS\", " +
+		    "    CASE WHEN EST.\"NOMBRE\" = 'Produccion' THEN 1 ELSE 0 END AS \"STOP\" " +
+		    "    FROM \"RELEASES_RELEASE_DEPENDENCIAS\" ROOT " +
+		    "    INNER JOIN \"RELEASES_RELEASE\" R1 " +
+		    "    ON R1.\"ID\" = ROOT.\"FROM_RELEASE_ID\" " +
+		    "    INNER JOIN \"RELEASES_ESTADO\" EST " +
+		    "    ON EST.\"ID\" = R1.\"ESTADO_ID\" " +
+		    "    WHERE R1.\"ID\" = (SELECT rr.\"ID\" FROM \"RELEASES_RELEASE\" rr " +
+		    "    WHERE rr.\"ID\" = (SELECT rrr.\"RELEASE_ID\" FROM \"RELEASES_RELEASE_REQUERIMIENTO\" rrr " +
+		    "    WHERE rrr.\"REQUERIMIENTO_ID\" = (SELECT rr.\"ID\" FROM \"REQUERIMIENTOS_REQUERIMIENTO\" rr " +
+		    "    WHERE rr.\"CODIGO_SOIN\" = :codeSoin AND rr.\"CODIGO_ICE\" = :codeICE))) " +
+		    "    UNION ALL " +
+		    "    SELECT CHILD.\"FROM_RELEASE_ID\", CHILD.\"TO_RELEASE_ID\", PARENT.\"DEPTHNODE\" + 1, EST.\"NOMBRE\" AS \"STATUS\", " +
+		    "    CASE WHEN PARENT.\"STOP\" = 1 THEN 1 " +
+		    "         WHEN EST.\"NOMBRE\" = 'Produccion' THEN 1 ELSE 0 END AS \"STOP\" " +
+		    "    FROM EXPL PARENT " +
+		    "    INNER JOIN \"RELEASES_RELEASE_DEPENDENCIAS\" CHILD " +
+		    "    ON PARENT.\"TO_RELEASE_ID\" = CHILD.\"FROM_RELEASE_ID\" " +
+		    "    INNER JOIN \"RELEASES_RELEASE\" R2 " +
+		    "    ON CHILD.\"TO_RELEASE_ID\" = R2.\"ID\" " +
+		    "    INNER JOIN \"RELEASES_ESTADO\" EST " +
+		    "    ON EST.\"ID\" = R2.\"ESTADO_ID\" " +
+		    "    WHERE PARENT.\"DEPTHNODE\" < 10 " +
+		    "    AND PARENT.\"STOP\" = 0 " +
+		    ") " +
+		    "SELECT NULL AS FATHER, NULL AS FATHERID, ORIGIN.\"NUMERO_RELEASE\" AS CHILDREN, ORIGIN.\"ID\" AS CHILDRENID, " +
+		    "SORIGIN.\"NOMBRE\" AS STATUS, 0 AS \"DEPTHNODE\" " +
+		    "FROM \"RELEASES_RELEASE\" ORIGIN " +
+		    "INNER JOIN \"RELEASES_ESTADO\" SORIGIN " +
+		    "ON SORIGIN.\"ID\" = ORIGIN.\"ESTADO_ID\" " +
+		    "WHERE ORIGIN.\"ID\" = (SELECT rr.\"ID\" FROM \"RELEASES_RELEASE\" rr " +
+		    "WHERE rr.\"ID\" = (SELECT rrr.\"RELEASE_ID\" FROM \"RELEASES_RELEASE_REQUERIMIENTO\" rrr " +
+		    "WHERE rrr.\"REQUERIMIENTO_ID\" = (SELECT rr.\"ID\" FROM \"REQUERIMIENTOS_REQUERIMIENTO\" rr " +
+		    "WHERE rr.\"CODIGO_SOIN\" = :codeSoin AND rr.\"CODIGO_ICE\" = :codeICE))) " +
+		    "UNION ALL " +
+		    "SELECT FATHER.\"NUMERO_RELEASE\", RQ.\"FROM_RELEASE_ID\", CHILDREN.\"NUMERO_RELEASE\", RQ.\"TO_RELEASE_ID\", " +
+		    "CORIGIN.\"NOMBRE\" AS STATUS, RQ.\"DEPTHNODE\" " +
+		    "FROM EXPL RQ " +
+		    "INNER JOIN \"RELEASES_RELEASE\" FATHER " +
+		    "ON RQ.\"FROM_RELEASE_ID\" = FATHER.\"ID\" " +
+		    "INNER JOIN \"RELEASES_RELEASE\" CHILDREN " +
+		    "ON RQ.\"TO_RELEASE_ID\" = CHILDREN.\"ID\" " +
+		    "INNER JOIN \"RELEASES_ESTADO\" CORIGIN " +
+		    "ON CORIGIN.\"ID\" = CHILDREN.\"ESTADO_ID\"";
+		Query query = session.createSQLQuery(sql)
+		        .addScalar("father", new StringType())
+		        .addScalar("fatherId", new IntegerType())
+		        .addScalar("children", new StringType())
+		        .addScalar("childrenId", new IntegerType())
+		        .addScalar("status", new StringType())
+		        .addScalar("DEPTHNODE", new IntegerType())
+		        .setResultTransformer(Transformers.ALIAS_TO_ENTITY_MAP);
+
+		query.setParameter("codeSoin", codeSoin, StringType.INSTANCE);
+		query.setParameter("codeICE", codeICE, StringType.INSTANCE);
+
+	        List<Map<String, Object>> results = query.list();
+
+	        if (results.isEmpty()) {
+	            return "{}";
+	        }
+
+	        PTreeNode root = PTreeProcessor.buildTree(results);
+
+	        try {
+	            return PTreeProcessor.toJson(root);
+	        } catch (Exception e) {
+	            e.printStackTrace();
+	            return "{}";
+	        }
+	    }
+	
+	
+	
 }

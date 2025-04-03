@@ -1208,18 +1208,33 @@ public class WebServiceController extends BaseController {
 		System.out.println("Received button status: " + function);
 		return message;
 	}
-	
-	@RequestMapping(value = { "/getReleaseHerarchy" }, method = RequestMethod.PUT)
+	@RequestMapping(value = { "/testRelease" }, method = RequestMethod.PUT)
 
+	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	public String testRelease(@RequestBody Map<String, String> payload) {
+		// Aquí puedes procesar el parámetro recibido
+
+		String function = payload.get("function");
+		String codeSOIN = payload.get("tpo");
+		String codeICE = payload.get("req");
+		
+		String tree=preleaseService.getReleaseTree(codeSOIN,codeICE);
+		
+		//TPO3594.RQ25-0077
+		return tree;
+		//return ;
+		
+	}
+	@RequestMapping(value = { "/getReleaseHerarchy" }, method = RequestMethod.PUT)
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
 	public String getReleasesHerarchy(@RequestBody Map<String, String> payload) {
 		// Aquí puedes procesar el parámetro recibido
 
-		String codeSoin = payload.get("tpo");
+		String codeSOIN = payload.get("tpo");
 		String codeICE = payload.get("req");
 		//TPO3594.RQ25-0077
-		preleaseService.findByTpoAndReq(codeICE);
-		return "";
+		return codeSOIN+codeICE;
+		//return preleaseService.getReleaseTree(codeSOIN,codeICE);
 	}
 	
 	@RequestMapping(value = { "/testPython" }, method = RequestMethod.PUT)
