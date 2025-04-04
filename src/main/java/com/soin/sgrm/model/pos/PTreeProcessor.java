@@ -48,4 +48,10 @@ public class PTreeProcessor {
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
     }
+    
+    public static String toJsonForest(Map<String, PTreeNode> forest) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(forest);
+    }
 }
