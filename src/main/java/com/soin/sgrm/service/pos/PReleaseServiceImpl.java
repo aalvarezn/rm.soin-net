@@ -565,9 +565,9 @@ public class PReleaseServiceImpl implements PReleaseService {
 	}
 
 	@Override
-	public JsonSheet<?> findByTpoAndReq(String code) {
+	public String getReleaseTree(String codeSOIN,String CodeICE) {
 		// TODO Auto-generated method stub
-		return dao.findByTpoAndReq(code);
+		return dao.getReleaseTree(codeSOIN,CodeICE);
 	}
 	
 	
