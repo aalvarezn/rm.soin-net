@@ -144,8 +144,8 @@ public class CronHuawei {
 				logButtonAction.setMessage("Se encuentra en proceso de apagado");
 			}
 			buttonHuaweii.setTryAuth(buttonHuaweii.getTryAuth() + 1);
-			if (buttonHuaweii.getTryAuth() == 5) {
-				buttonHuaweii.setStatus("3");
+			if (buttonHuaweii.getTryAuth() > 5) {
+				buttonHuaweii.setStatus("-1");
 				logButtonAction.setMessage("Ocurrio un error");
 			}
 

@@ -24,6 +24,8 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -1210,16 +1212,18 @@ public class WebServiceController extends BaseController {
 	}
 	@RequestMapping(value = { "/findReleases" }, method = RequestMethod.PUT)
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
-	public String findReleases(@RequestBody Map<String, String> payload) {
+	public ResponseEntity<String> findReleases(@RequestBody Map<String, String> payload) {
 		// Aquí puedes procesar el parámetro recibido
 
 		String codeSOIN = payload.get("tpo");
 		String codeICE = payload.get("req");
-		
-		String tree=preleaseService.getReleaseTree(codeSOIN,codeICE);
+		Integer level = Integer.valueOf(payload.get("level"));
+		String tree=preleaseService.getReleaseTree(codeSOIN,codeICE,level);
 		
 		//TPO3594.RQ25-0077
-		return tree;
+		 return ResponseEntity.ok()
+                 .contentType(MediaType.APPLICATION_JSON)
+                 .body(tree);
 		//return ;
 		
 	}

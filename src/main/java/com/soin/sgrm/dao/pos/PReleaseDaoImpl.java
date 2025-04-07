@@ -1232,7 +1232,7 @@ public class PReleaseDaoImpl implements PReleaseDao {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public String getReleaseTree(String codeSoin, String codeICE) {
+	public String getReleaseTree(String codeSoin, String codeICE,Integer level) {
 		Session session = sessionFactory.getCurrentSession();
 
 		// Consulta para obtener la lista de IDs
@@ -1277,7 +1277,7 @@ public class PReleaseDaoImpl implements PReleaseDao {
 		    		    "    INNER JOIN \"RELEASES_RELEASE_DEPENDENCIAS\" CHILD ON PARENT.\"TO_RELEASE_ID\" = CHILD.\"FROM_RELEASE_ID\" " +
 		    		    "    INNER JOIN \"RELEASES_RELEASE\" R2 ON CHILD.\"TO_RELEASE_ID\" = R2.\"ID\" " +
 		    		    "    INNER JOIN \"RELEASES_ESTADO\" EST ON EST.\"ID\" = R2.\"ESTADO_ID\" " +
-		    		    "    WHERE PARENT.\"DEPTHNODE\" < 10 AND PARENT.\"STOP\" = 0 " +
+		    		    "    WHERE PARENT.\"DEPTHNODE\" < :level AND PARENT.\"STOP\" = 0 " +
 		    		    ") " +
 		    		    "SELECT NULL AS FATHER, NULL AS FATHERID, ORIGIN.\"NUMERO_RELEASE\" AS CHILDREN, ORIGIN.\"ID\" AS CHILDRENID, " +
 		    		    "       SORIGIN.\"NOMBRE\" AS STATUS, 0 AS \"DEPTHNODE\" " +
@@ -1305,6 +1305,7 @@ public class PReleaseDaoImpl implements PReleaseDao {
 		            .setResultTransformer(Transformers.ALIAS_TO_ENTITY_MAP);
 
 		        query.setParameter("idRelease", idRelease, IntegerType.INSTANCE);
+		        query.setParameter("level", level, IntegerType.INSTANCE);
 		        // En este caso usamos :releaseId en la consulta; lo mismo puede pasarse igual que idRelease
 
 		        List<Map<String, Object>> results = query.list();
