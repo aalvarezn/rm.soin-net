@@ -128,6 +128,6 @@ public interface PReleaseDao {
 
 	List<Integer> findByIdManager(Integer idUser);
 
-	String getReleaseTree(String codeSoin, String codeICE);
+	String getReleaseTree(String codeSoin, String codeICE,Integer level);
 	
 }

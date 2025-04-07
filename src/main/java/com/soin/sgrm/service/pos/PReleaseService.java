@@ -137,7 +137,7 @@ public interface PReleaseService {
 
 	List<Integer> findByIdManager(Integer idUser);
 
-	String getReleaseTree(String codeSOIN,String codeICE);
+	String getReleaseTree(String codeSOIN,String codeICE,Integer level);
 
 
 
