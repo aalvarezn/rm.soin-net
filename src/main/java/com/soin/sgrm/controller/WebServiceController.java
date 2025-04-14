@@ -1252,7 +1252,10 @@ public class WebServiceController extends BaseController {
 	        "-p", profile,
 	        "-i", instanceId
 	    );
-
+	    // Configurar la variable de entorno PYTHONWARNINGS
+	    Map<String, String> env = processBuilder.environment();
+	    env.put("PYTHONWARNINGS", "ignore");
+	    
 	    processBuilder.redirectErrorStream(true);
 
 	    Process process = processBuilder.start();
