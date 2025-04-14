@@ -1230,37 +1230,49 @@ public class WebServiceController extends BaseController {
 
 	
 	@RequestMapping(value = { "/testPython" }, method = RequestMethod.PUT)
-	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
+	@ResponseStatus(HttpStatus.OK)
 	public String testPython(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
-		String action = payload.get("accion");
-		
-		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
-	    String pythonScriptPathOff = pythonScriptsPath + "apagar_infra_oci.py";
-	    String pythonScriptPathOn = pythonScriptsPath + "encender_infra_oci.py";
-	    ProcessBuilder processBuilder=null;
-	    if(action.equals("encender")) {
-	    	 processBuilder = new ProcessBuilder("python3", pythonScriptPathOn);
-	    }else {
-	          processBuilder = new ProcessBuilder("python3", pythonScriptPathOff);
-	    }
-        // Ejecutar el script con Python
-       
-        processBuilder.redirectErrorStream(true); // Combina salida y errores en un solo stream
-        
-        Process process = processBuilder.start();
-        
-        // Leer la salida del script Python
-        BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-        String line;
-        while ((line = reader.readLine()) != null) {
-            System.out.println("Salida de Python: " + line);
-        }
+	    String action = payload.get("accion"); // "encender" o "apagar"
+	    String profile = payload.getOrDefault("perfil", "DEFAULT"); // perfil opcional
+	    String instanceId = payload.get("instancia"); // OCID de la instancia
 
-        // Esperar a que termine el proceso
-        int exitCode = process.waitFor();
-        System.out.println("Proceso terminado con código: " + exitCode);
-		return "Proceso terminado con código: " + exitCode;
+	    if (instanceId == null || action == null) {
+	        return "Faltan parámetros obligatorios: 'accion' e 'instancia'";
+	    }
+
+	    String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+	    String scriptName = action.equalsIgnoreCase("encender") ? "encender_infra_oci.py" : "apagar_infra_oci.py";
+	    String scriptPath = pythonScriptsPath + scriptName;
+
+	    // Armar el comando con argumentos
+	    ProcessBuilder processBuilder = new ProcessBuilder(
+	        "python3",
+	        scriptPath,
+	        "-s",
+	        "-p", profile,
+	        "-i", instanceId
+	    );
+
+	    processBuilder.redirectErrorStream(true);
+
+	    Process process = processBuilder.start();
+
+	    // Leer la salida del script
+	    StringBuilder output = new StringBuilder();
+	    try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+	        String line;
+	        while ((line = reader.readLine()) != null) {
+	            output.append(line).append("\n");
+	        }
+	    }
+
+	    int exitCode = process.waitFor();
+	    System.out.println("Salida Python:\n" + output);
+	    System.out.println("Código de salida: " + exitCode);
+
+	    return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
 	}
+
 	 private final EnviromentConfig envConfig = new EnviromentConfig();
 	    
 	  // Obtención de las credenciales desde las variables de entorno
