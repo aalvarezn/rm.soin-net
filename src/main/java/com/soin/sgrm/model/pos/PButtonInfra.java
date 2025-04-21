@@ -55,6 +55,12 @@ public class PButtonInfra implements Serializable{
 	@Column(name = "FUNCION_VER_ENCENDIDO")
 	private String functionVerificationOn;
 	
+	@Column(name = "OCI_ID")
+	private String ociId;
+	
+	@Column(name = "TYPE_OCI")
+	private String typeOci;
+	
 	@Column(name="ESTADO")
 	private String status;
 	
@@ -239,6 +245,20 @@ public class PButtonInfra implements Serializable{
 		this.functionVerificationOn = functionVerificationOn;
 	}
 
-	
-	
+	public String getOciId() {
+		return ociId;
+	}
+
+	public void setOciId(String ociId) {
+		this.ociId = ociId;
+	}
+
+	public String getTypeOci() {
+		return typeOci;
+	}
+
+	public void setTypeOci(String typeOci) {
+		this.typeOci = typeOci;
+	}
+
 }
