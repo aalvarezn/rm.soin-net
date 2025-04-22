@@ -251,7 +251,7 @@ public class ButtonInfraController extends BaseController {
 					res.setData(body);
 				}
 
-			} else {
+			} else if (button.getType().equals("AWS")) {
 				// Creacion aws
 				// Convertir el mapa en un String JSON
 				Map<String, String> payloadMap = new HashMap<>();
@@ -339,6 +339,50 @@ public class ButtonInfraController extends BaseController {
 
 				}
 
+			} else {
+				// Invocacion si es OCI
+				if (button.getStatus().equals("1")) {
+					function = button.getFunctionVerificationOn();
+					validateStatus = invokeFunctionOCI(function, button, true);
+					function = button.getButtonOn().getFunction();
+				} else if (button.getStatus().equals("2")) {
+					function = button.getFunctionVerificationOff();
+					validateStatus = invokeFunctionOCI(function, button, true);
+					function = button.getButtonOff().getFunction();
+				}
+				if (!validateStatus) {
+					validateStatus = invokeFunctionOCI(function, button, true);
+
+					button.setOldStatus(button.getStatus());
+					
+					button.setTryAuth(0);
+					if (validateStatus) {
+						button.setStatus("3");
+						pbuttonInfraService.update(button);
+					} else {
+						button.setStatus("-1");
+						pbuttonInfraService.update(button);
+					}
+					String body = "Se ejecuto correctamente el proceso";
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					res.setStatus("success");
+					res.setData(body);
+
+				} else {
+					String body = "";
+					if (button.getStatus().equals("1")) {
+						body = "Ya se encuentra apagado";
+						res.setException("Ya se encuentra apagado");
+					} else {
+						body = "Ya se encuentra encendido";
+						res.setException("Ya se encuentra encendido");
+					}
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					res.setStatus("exception");
+					res.setData(body);
+				}
 			}
 
 			return res;
@@ -413,10 +457,10 @@ public class ButtonInfraController extends BaseController {
 
 	}
 
-	private String invokeFunctionOCI(Map<String, String> payloadMap, String region, PButtonInfra button)
+	@SuppressWarnings("unlikely-arg-type")
+	private boolean invokeFunctionOCI(String action, PButtonInfra button, Boolean isVerification)
 			throws IOException, InterruptedException {
 
-		String action = payloadMap.get("accion"); // "encender" o "apagar"
 		String profile = "DEFAULT"; // perfil opcional
 		String instanceId = button.getOciId(); // OCID de la instancia
 
@@ -426,43 +470,53 @@ public class ButtonInfraController extends BaseController {
 		String scriptPath = pythonScriptsPath + "apagar_infra_oci.py";
 		// Armar el comando con argumentos
 		ProcessBuilder processBuilder = null;
-		if (button.getTypeOci().equals("COMPUTE")) {
-			if (action.equals("STATUS")) {
+		if (isVerification) {
+			if (button.getTypeOci().equals("COMPUTE")) {
 				// Armar el comando con argumentos
 				processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-i", instanceId);
-			} else if (action.equals("APAGAR")) {
-				// Armar el comando con argumentos
-				processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-compute", "-a",
-						button.getButtonOff().getFunction(), "-i", instanceId);
-			} else {
-				processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-compute", "-a",
-						button.getButtonOn().getFunction(), "-i", instanceId);
-			}
-		} else if (button.getTypeOci().equals("POOL")) {
-			if (action.equals("STATUS")) {
+
+			} else if (button.getTypeOci().equals("POOL")) {
+
 				// Armar el comando con argumentos
 				processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool", "--pool_state",
 						"--pool_id", instanceId);
-			} else if (action.equals("APAGAR")) {
-				// Armar el comando con argumentos
-				processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
-						"--pool-size", button.getButtonOff().getFunction(), "--pool_id", instanceId);
-			} else {
-				processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
-						"--pool-size", button.getButtonOn().getFunction(), "--pool_id", instanceId);
-			}
-		} else if (button.getTypeOci().equals("NODE")) {
-			if (action.equals("STATUS")) {
+
+			} else if (button.getTypeOci().equals("NODE")) {
+
 				// Armar el comando con argumentos
 				processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
-						"--db_node_action","--db_node_state", "--db_node_id", instanceId);
-			} else if (action.equals("APAGAR")) {
-				processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
-						"--db_node_action", button.getButtonOff().getFunction(), "--db_node_id", instanceId);
-			} else {
-				processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
-						"--db_node_action", button.getButtonOn().getFunction(), "--db_node_id", instanceId);
+						"--db_node_action", "--db_node_state", "--db_node_id", instanceId);
 			}
+
+		} else {
+			if (button.getTypeOci().equals("COMPUTE")) {
+				if (action.equals("APAGAR")) {
+					// Armar el comando con argumentos
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-compute", "-a",
+							button.getButtonOff().getFunction(), "-i", instanceId);
+				} else {
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-compute", "-a",
+							button.getButtonOn().getFunction(), "-i", instanceId);
+				}
+			} else if (button.getTypeOci().equals("POOL")) {
+				if (action.equals("APAGAR")) {
+					// Armar el comando con argumentos
+					processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
+							"--pool-size", button.getButtonOff().getFunction(), "--pool_id", instanceId);
+				} else {
+					processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
+							"--pool-size", button.getButtonOn().getFunction(), "--pool_id", instanceId);
+				}
+			} else if (button.getTypeOci().equals("NODE")) {
+				if (action.equals("APAGAR")) {
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
+							"--db_node_action", button.getButtonOff().getFunction(), "--db_node_id", instanceId);
+				} else {
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
+							"--db_node_action", button.getButtonOn().getFunction(), "--db_node_id", instanceId);
+				}
+			}
+
 		}
 
 		// Configurar la variable de entorno PYTHONWARNINGS
@@ -484,10 +538,37 @@ public class ButtonInfraController extends BaseController {
 
 		int exitCode = process.waitFor();
 		System.out.println("Salida Python:\n" + output);
-		System.out.println("Código de salida: " + exitCode);
+		if (isVerification) {
+			if (action.equals("ENCENDER")) {
+				if (output.equals("RUNNING")) {
+					return true;
+				} else {
+					return false;
+				}
+			} else {
+				if (output.equals("STOPPED")) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+		} else {
+			if (action.equals("ENCENDER")) {
+				if (output.equals("STARTING")) {
+					return true;
+				} else {
+					return false;
+				}
+			} else {
+				if (output.equals("STOPPING")) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+		}
 
-		return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
-
+		
 	}
 
 	private boolean invokeFunction(String function, PButtonInfra buttonHuaweii)
