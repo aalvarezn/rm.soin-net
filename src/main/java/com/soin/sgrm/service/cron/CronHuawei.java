@@ -1,6 +1,7 @@
 package com.soin.sgrm.service.cron;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
@@ -48,7 +49,7 @@ public class CronHuawei {
 	@Autowired
 	private Environment env;
 	@Scheduled(cron = "0 * * * * *") // Cada minuto
-	public void executeTask() throws JsonMappingException, JsonProcessingException {
+	public void executeTask() throws IOException {
 
 		Boolean validate = pbuttonInfraService.validateButtonsHuawei();
 		/*
@@ -178,7 +179,7 @@ public class CronHuawei {
 	}
 	
 	private void invokeFunctionOCI(String function, PButtonInfra button)
-			throws JsonMappingException, JsonProcessingException {
+			throws IOException {
 
 		
 		
