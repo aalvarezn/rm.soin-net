@@ -465,9 +465,11 @@ public class ButtonInfraController extends BaseController {
 		String instanceId = button.getOciId(); // OCID de la instancia
 
 		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+		System.out.println("RUTA Python:\n" + pythonScriptsPath);
 		// String scriptName = action.equalsIgnoreCase("encender") ?
 		// "encender_infra_oci.py" : "apagar_infra_oci.py";
 		String scriptPath = pythonScriptsPath + "apagar_infra_oci.py";
+		System.out.println("RUTA Completa Python:\n" + scriptPath);
 		// Armar el comando con argumentos
 		ProcessBuilder processBuilder = null;
 		if (isVerification) {
