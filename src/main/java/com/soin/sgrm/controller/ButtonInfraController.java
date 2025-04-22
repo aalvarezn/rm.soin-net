@@ -342,11 +342,11 @@ public class ButtonInfraController extends BaseController {
 			} else {
 				// Invocacion si es OCI
 				if (button.getStatus().equals("1")) {
-					function = button.getFunctionVerificationOn();
+					function = button.getButtonOn().getFunction();
 					validateStatus = invokeFunctionOCI(function, button, true);
 					function = button.getButtonOn().getFunction();
 				} else if (button.getStatus().equals("2")) {
-					function = button.getFunctionVerificationOff();
+					function = button.getButtonOff().getFunction();
 					validateStatus = invokeFunctionOCI(function, button, true);
 					function = button.getButtonOff().getFunction();
 				}
