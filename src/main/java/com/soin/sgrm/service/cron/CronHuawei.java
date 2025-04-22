@@ -83,12 +83,12 @@ public class CronHuawei {
 					String function = "";
 					String oldStatus = buttonHuaweii.getOldStatus();
 					if (oldStatus.equals("1")) {
-						function = buttonHuaweii.getFunctionVerificationOn();
+						function = buttonHuaweii.getButtonOn().getFunction();
 
 						invokeFunctionOCI(function, buttonHuaweii);
 					}
 					if (oldStatus.equals("2")) {
-						function = buttonHuaweii.getFunctionVerificationOff();
+						function = buttonHuaweii.getButtonOff().getFunction();
 						invokeFunctionOCI(function, buttonHuaweii);
 					}
 				}else {
