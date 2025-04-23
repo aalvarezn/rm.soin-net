@@ -371,7 +371,7 @@ public class ButtonInfraController extends BaseController {
 
 				} else {
 					String body = "";
-					if (button.getStatus().equals("1")) {
+					if (button.getStatus().equals("2")) {
 						body = "Ya se encuentra apagado";
 						res.setException("Ya se encuentra apagado");
 						button.setStatus("1");
