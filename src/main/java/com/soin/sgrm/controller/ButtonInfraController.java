@@ -550,7 +550,7 @@ public class ButtonInfraController extends BaseController {
 		String outputClean=output.toString().replaceAll("[\\n]","");
 		System.out.println(outputClean.equals("STOPPED"));
 		if (isVerification) {
-			if (action.equals("ENCENDER")) {
+			if (action.equals("START")) {
 				if (outputClean.equals("RUNNING")) {
 					return true;
 				} else {
@@ -564,7 +564,7 @@ public class ButtonInfraController extends BaseController {
 				}
 			}
 		} else {
-			if (action.equals("ENCENDER")) {
+			if (action.equals("START")) {
 				if (outputClean.equals("STARTING")) {
 					return true;
 				} else {
