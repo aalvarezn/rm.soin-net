@@ -1,5 +1,8 @@
 package com.soin.sgrm.controller;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -48,6 +51,7 @@ import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PSystemService;
+import com.soin.sgrm.utils.EnviromentConfig;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
 
@@ -74,7 +78,8 @@ public class ButtonInfraController extends BaseController {
 
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
-
+	@Autowired
+	private Environment env;
 	private final Environment environment;
 
 	@Autowired
@@ -246,7 +251,7 @@ public class ButtonInfraController extends BaseController {
 					res.setData(body);
 				}
 
-			} else {
+			} else if (button.getType().equals("AWS")) {
 				// Creacion aws
 				// Convertir el mapa en un String JSON
 				Map<String, String> payloadMap = new HashMap<>();
@@ -257,7 +262,7 @@ public class ButtonInfraController extends BaseController {
 					payloadMap.put("action_id", buttonAction.getFunction());
 					payloadMap.put("tipo_accion", "0");
 					try {
-						validateStatus = invokeFunctionAWS(payloadMap,region,button);
+						validateStatus = invokeFunctionAWS(payloadMap, region, button);
 					} catch (Exception e) {
 						String body = "Ocurrio un error al llamar la funcion de verificacion comunicarse con RM";
 						res.setStatus("error");
@@ -329,11 +334,57 @@ public class ButtonInfraController extends BaseController {
 						logButtonAction.setMessage(body);
 						pbuttonInfralogService.save(logButtonAction);
 					}
-					pbuttonInfraService.update(button); 
+					pbuttonInfraService.update(button);
 					return res;
-					
+
 				}
 
+			} else {
+				// Invocacion si es OCI
+				if (button.getStatus().equals("1")) {
+					function = button.getButtonOn().getFunction();
+					validateStatus = invokeFunctionOCI(function, button, true);
+					
+				} else if (button.getStatus().equals("2")) {
+					function = button.getButtonOff().getFunction();
+					validateStatus = invokeFunctionOCI(function, button, true);
+				}
+				if (!validateStatus) {
+					validateStatus = invokeFunctionOCI(function, button, false);
+
+					button.setOldStatus(button.getStatus());
+					
+					button.setTryAuth(0);
+					if (validateStatus) {
+						button.setStatus("3");
+						pbuttonInfraService.update(button);
+					} else {
+						button.setStatus("-1");
+						pbuttonInfraService.update(button);
+					}
+					String body = "Se ejecuto correctamente el proceso";
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					res.setStatus("success");
+					res.setData(body);
+
+				} else {
+					String body = "";
+					if (button.getStatus().equals("2")) {
+						body = "Ya se encuentra apagado";
+						res.setException("Ya se encuentra apagado");
+						button.setStatus("1");
+					} else {
+						body = "Ya se encuentra encendido";
+						res.setException("Ya se encuentra encendido");
+						button.setStatus("2");
+					}
+					logButtonAction.setMessage(body);
+					pbuttonInfralogService.save(logButtonAction);
+					pbuttonInfraService.update(button);
+					res.setStatus("exception");
+					res.setData(body);
+				}
 			}
 
 			return res;
@@ -393,18 +444,141 @@ public class ButtonInfraController extends BaseController {
 		String result = jsonNode.get("result").toString();
 		if (statusCode == 200) {
 			if (button.getButtonOn().getFunction().equals(payloadMap.get("action_id"))) {
-					return true; 
+				return true;
 			} else {
 				return true;
 			}
 
-		}if(statusCode == 599) {
+		}
+		if (statusCode == 599) {
 			return false;
 		} else {
 			throw new RuntimeException(
 					"Error: El código de estado es diferente de 200. Código recibido: " + statusCode);
 		}
 
+	}
+
+	@SuppressWarnings("unlikely-arg-type")
+	private boolean invokeFunctionOCI(String action, PButtonInfra button, Boolean isVerification)
+			throws IOException, InterruptedException {
+
+		String profile = "DEFAULT"; // perfil opcional
+		String instanceId = button.getOciId(); // OCID de la instancia
+
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+		System.out.println("RUTA Python:\n" + pythonScriptsPath);
+		// String scriptName = action.equalsIgnoreCase("encender") ?
+		// "encender_infra_oci.py" : "apagar_infra_oci.py";
+		String scriptPath = pythonScriptsPath + "apagar_infra_oci.py";
+		System.out.println("RUTA Completa Python:\n" + scriptPath);
+		// Armar el comando con argumentos
+		ProcessBuilder processBuilder = null;
+		if (isVerification) {
+			if (button.getTypeOci().equals("COMPUTE")) {
+				// Armar el comando con argumentos
+				processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-i", instanceId);
+
+			} else if (button.getTypeOci().equals("POOL")) {
+
+				// Armar el comando con argumentos
+				processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool", "--pool_state",
+						"--pool_id", instanceId);
+
+			} else if (button.getTypeOci().equals("NODE")) {
+
+				// Armar el comando con argumentos
+				processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
+						"--db_node_action", "--db_node_state", "--db_node_id", instanceId);
+			}
+
+		} else {
+			if (button.getTypeOci().equals("COMPUTE")) {
+				if (action.equals("STOP")) {
+					// Armar el comando con argumentos
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--compute", "-a",
+							button.getButtonOff().getFunction(), "-i", instanceId);
+				} else {
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--compute", "-a",
+							button.getButtonOn().getFunction(), "-i", instanceId);
+				}
+			} else if (button.getTypeOci().equals("POOL")) {
+				if (action.equals("STOP")) {
+					// Armar el comando con argumentos
+					processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
+							"--pool-size", button.getButtonOff().getFunction(), "--pool_id", instanceId);
+				} else {
+					processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
+							"--pool-size", button.getButtonOn().getFunction(), "--pool_id", instanceId);
+				}
+			} else if (button.getTypeOci().equals("NODE")) {
+				if (action.equals("STOP")) {
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
+							"--db_node_action", button.getButtonOff().getFunction(), "--db_node_id", instanceId);
+				} else {
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
+							"--db_node_action", button.getButtonOn().getFunction(), "--db_node_id", instanceId);
+				}
+			}
+
+		}
+
+		// Configurar la variable de entorno PYTHONWARNINGS
+		Map<String, String> env = processBuilder.environment();
+		env.put("PYTHONWARNINGS", "ignore");
+
+		processBuilder.redirectErrorStream(true);
+
+		Process process = processBuilder.start();
+
+		// Leer la salida del script
+		StringBuilder output = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				output.append(line).append("\n");
+			}
+		}
+
+		int exitCode = process.waitFor();
+		System.out.println("Salida Python:\n" + output);
+		System.out.println("Accion \n" + action);
+		System.out.println(action.equals("ENCENDER"));
+		System.out.println("VERIFICACION"+ isVerification);
+		System.out.println(output.equals("STOPPED"));
+		String outputClean=output.toString().replaceAll("[\\n]","");
+		System.out.println(outputClean.equals("RUNNING"));
+		if (isVerification) {
+			if (action.equals("START")) {
+				if (outputClean.equals("RUNNING")) {
+					return true;
+				} else {
+					return false;
+				}
+			} else {
+				if (outputClean.equals("STOPPED")) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+		} else {
+			if (action.equals("START")) {
+				if (outputClean.equals("STARTING")) {
+					return true;
+				} else {
+					return false;
+				}
+			} else {
+				if (outputClean.equals("STOPPING")) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+		}
+
+		
 	}
 
 	private boolean invokeFunction(String function, PButtonInfra buttonHuaweii)

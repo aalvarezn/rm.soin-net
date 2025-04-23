@@ -187,10 +187,12 @@ function showbutton(index){
 	var obj = $dtbutton.row(index).data();
 	$fmbutton.find('#sId').val(obj.id);
 	$fmbutton.find('#sName').val(obj.name);
+	$fmbutton.find('#sServerName').val(obj.serverName);
 	$fmbutton.find('#sIdAccount').val(obj.idAccount);
 	$fmbutton.find('#sRegion').val(obj.region);
 	$fmbutton.find('#sAK').val(obj.accessKey);
 	$fmbutton.find('#sSK').val(obj.secretKey);
+	$fmbutton.find('#ociId').val(obj.ociId);
 	$fmbutton.find('#functionVerificationOn').val(obj.functionVerificationOn);
 	$fmbutton.find('#functionVerificationOff').val(obj.functionVerificationOff);
 	$mdbutton.find('#largeModalLabel').text("Editar Boton Infra");
@@ -198,9 +200,11 @@ function showbutton(index){
 	$fmbutton.find('#functionOffId').selectpicker('val',obj.buttonOff.id);
 	$fmbutton.find('#systemId').selectpicker('val',obj.system.id);
 	$fmbutton.find('#sType').selectpicker('val',obj.type);
+	$fmbutton.find('#sTypeOCI').selectpicker('val',obj.typeOci);
 	$fmbutton.find('#functionOffId').selectpicker('refresh');
 	$fmbutton.find('#functionOnId').selectpicker('refresh');
 	$fmbutton.find('#systemId').selectpicker('refresh');
+	$fmbutton.find('#sTypeOCI').selectpicker('refresh');
 	$fmbutton.find('#sType').selectpicker('refresh');
 	toggleAccountFields();
 	$('#systemId').prop('disabled', true);
@@ -286,6 +290,8 @@ function updatebutton() {
 					functionOffId :$fmbutton.find('#functionOffId').val(),
 					functionVerificationOn :$fmbutton.find('#functionVerificationOn').val(),
 					functionVerificationOff :$fmbutton.find('#functionVerificationOff').val(),
+					typeOci: $fmbutton.find('#sTypeOCI').val(),
+					ociId: $fmbutton.find('#ociId').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -333,6 +339,8 @@ function savebutton() {
 					functionOffId :$fmbutton.find('#functionOffId').val(),
 					functionVerificationOn :$fmbutton.find('#functionVerificationOn').val(),
 					functionVerificationOff :$fmbutton.find('#functionVerificationOff').val(),
+					typeOci: $fmbutton.find('#sTypeOCI').val(),
+					ociId: $fmbutton.find('#ociId').val(),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -460,11 +468,22 @@ function deletebuttonAction(index) {
 function toggleAccountFields() {
     var selectedType = $('#sType').val();
     if (selectedType == 'AWS') {
+    	console.log("aws");
         // Ocultar campos si el tipo seleccionado no es AWS
         $('.account-info').hide();
-    } else {
-        // Mostrar campos si el tipo seleccionado es AWS
+        $('.account-oci').hide();
+        $('.account-nooci-aws-huawei').show();
+    } else if(selectedType=='HUAWEI'){
+    	
+        // Mostrar campos si el tipo seleccionado es HUAWEI
         $('.account-info').show();
+        $('.account-oci').hide();
+        $('.account-nooci-aws-huawei').show();
+    }else if(selectedType=='OCI'){
+    	 // Mostrar campos si el tipo seleccionado es OCI
+        $('.account-oci').show();
+        $('.account-nooci').hide();
+        $('.account-nooci-aws-huawei').hide();
     }
 }
 
@@ -473,11 +492,15 @@ function addbutton(){
 	$fmbutton[0].reset();
 	 $('#sType').val('AWS'); 
      $('#sType').selectpicker('refresh');
+     $('#sType').val('COMPUTE'); 
+     $fmbutton.find('#sTypeOCI').selectpicker('refresh');
 	toggleAccountFields();
 	$fmbutton.find('#systemId').selectpicker('val',"");
 	$fmbutton.find('#functionOffId').selectpicker('val',"");
 	$fmbutton.find('#functionOnId').selectpicker('val',"");
 	$fmbutton.find('#systemId').selectpicker('refresh');
+	$fmbutton.find('#sServerName').val("");
+	$fmbutton.find('#sTypeOCI').selectpicker('refresh');
 	$fmbutton.find('#functionOffId').selectpicker('refresh');
 	$fmbutton.find('#functionOnId').selectpicker('refresh');
 	$mdbutton.find('#save').show();
@@ -596,6 +619,14 @@ function initbuttonFormValidation() {
 	            },
 	            minlength: 1,
 	            maxlength: 100
+	        },
+	        'ociId': {
+	            required: function() {
+	                // Requerido solo si el tipo es OCI
+	                return $('#sType').val() === 'OCI';
+	            },
+	            minlength: 1,
+	            maxlength: 100
 	        }
 		},
 		messages : {
@@ -629,6 +660,11 @@ function initbuttonFormValidation() {
 	            maxlength: "No puede poseer más de {0} caracteres"
 	        },
 	        'sSK': {
+	            required: "Ingrese un valor",
+	            minlength: "Ingrese un valor válido",
+	            maxlength: "No puede poseer más de {0} caracteres"
+	        },
+	        'ociId': {
 	            required: "Ingrese un valor",
 	            minlength: "Ingrese un valor válido",
 	            maxlength: "No puede poseer más de {0} caracteres"
