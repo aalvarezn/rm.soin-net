@@ -344,11 +344,10 @@ public class ButtonInfraController extends BaseController {
 				if (button.getStatus().equals("1")) {
 					function = button.getButtonOn().getFunction();
 					validateStatus = invokeFunctionOCI(function, button, true);
-					function = button.getButtonOn().getFunction();
+					
 				} else if (button.getStatus().equals("2")) {
 					function = button.getButtonOff().getFunction();
 					validateStatus = invokeFunctionOCI(function, button, true);
-					function = button.getButtonOff().getFunction();
 				}
 				if (!validateStatus) {
 					validateStatus = invokeFunctionOCI(function, button, false);
@@ -495,16 +494,16 @@ public class ButtonInfraController extends BaseController {
 
 		} else {
 			if (button.getTypeOci().equals("COMPUTE")) {
-				if (action.equals("APAGAR")) {
+				if (action.equals("STOP")) {
 					// Armar el comando con argumentos
-					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-compute", "-a",
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "--compute", "-a",
 							button.getButtonOff().getFunction(), "-i", instanceId);
 				} else {
-					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-compute", "-a",
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "--compute", "-a",
 							button.getButtonOn().getFunction(), "-i", instanceId);
 				}
 			} else if (button.getTypeOci().equals("POOL")) {
-				if (action.equals("APAGAR")) {
+				if (action.equals("STOP")) {
 					// Armar el comando con argumentos
 					processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
 							"--pool-size", button.getButtonOff().getFunction(), "--pool_id", instanceId);
@@ -513,7 +512,7 @@ public class ButtonInfraController extends BaseController {
 							"--pool-size", button.getButtonOn().getFunction(), "--pool_id", instanceId);
 				}
 			} else if (button.getTypeOci().equals("NODE")) {
-				if (action.equals("APAGAR")) {
+				if (action.equals("STOP")) {
 					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
 							"--db_node_action", button.getButtonOff().getFunction(), "--db_node_id", instanceId);
 				} else {
@@ -548,7 +547,7 @@ public class ButtonInfraController extends BaseController {
 		System.out.println("VERIFICACION"+ isVerification);
 		System.out.println(output.equals("STOPPED"));
 		String outputClean=output.toString().replaceAll("[\\n]","");
-		System.out.println(outputClean.equals("STOPPED"));
+		System.out.println(outputClean.equals("RUNNING"));
 		if (isVerification) {
 			if (action.equals("START")) {
 				if (outputClean.equals("RUNNING")) {
