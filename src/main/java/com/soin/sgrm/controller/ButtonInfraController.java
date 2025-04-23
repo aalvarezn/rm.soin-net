@@ -351,7 +351,7 @@ public class ButtonInfraController extends BaseController {
 					function = button.getButtonOff().getFunction();
 				}
 				if (!validateStatus) {
-					validateStatus = invokeFunctionOCI(function, button, true);
+					validateStatus = invokeFunctionOCI(function, button, false);
 
 					button.setOldStatus(button.getStatus());
 					
