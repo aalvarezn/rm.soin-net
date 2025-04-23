@@ -496,10 +496,10 @@ public class ButtonInfraController extends BaseController {
 			if (button.getTypeOci().equals("COMPUTE")) {
 				if (action.equals("STOP")) {
 					// Armar el comando con argumentos
-					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "--compute", "-a",
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--compute", "-a",
 							button.getButtonOff().getFunction(), "-i", instanceId);
 				} else {
-					processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "--compute", "-a",
+					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--compute", "-a",
 							button.getButtonOn().getFunction(), "-i", instanceId);
 				}
 			} else if (button.getTypeOci().equals("POOL")) {
