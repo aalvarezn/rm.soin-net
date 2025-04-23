@@ -54,7 +54,7 @@
 								</div>
 							</div>
 							<!--  -->
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-nooci-aws-huawei">
 								<label for="name">Region</label>
 								<div class="form-group">
 									<div class="form-line">
@@ -63,6 +63,18 @@
 											placeholder="Ingrese una region valida" style="height: 60px;">
 										<div class="help-info">Máx. 20 caracteres</div>
 									</div>
+								</div>
+							</div>
+								<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-oci">
+								<label for="name">Tipo OCI</label>
+								<div class="form-group">
+									<select id="sTypeOCI" name="sTypeOCI"
+										class="form-control show-tick selectpicker"
+										data-live-search="true">
+										<option value="COMPUTE">COMPUTE</option>
+										<option value="POOL">POOL</option>
+										<option value="NODE">NODE</option>
+									</select>
 								</div>
 							</div>
 							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
@@ -102,10 +114,11 @@
 										data-live-search="true">
 										<option value="AWS">AWS</option>
 										<option value="HUAWEI">HUAWEI</option>
+										<option value="OCI">OCI</option>
 									</select>
 								</div>
 							</div>
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
 								<label for="name">ID Cuenta</label>
 								<div class="form-group">
 									<div class="form-line">
@@ -118,7 +131,7 @@
 								</div>
 							</div>
 
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
 								<label for="name">Access Key</label>
 								<div class="form-group">
 									<div class="form-line">
@@ -130,7 +143,7 @@
 								</div>
 							</div>
 
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
 								<label for="name">Secret Key </label>
 								<div class="form-group">
 									<div class="form-line">
@@ -141,7 +154,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
 								<label for="name">Funcion verificacion encendido</label>
 								<div class="form-group">
 									<div class="form-line">
@@ -152,7 +165,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info">
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
 								<label for="name">Funcion verificacion apagado</label>
 								<div class="form-group">
 									<div class="form-line">
@@ -163,6 +176,39 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
+								<label for="name">Funcion verificacion apagado</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="functionVerificationOff"
+											maxlength="50" name="functionVerificationOff"
+											placeholder="Ingrese una funcion valida" style="height: 60px;">
+										<div class="help-info">Máx. 50 caracteres</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-info account-nooci">
+								<label for="name">Funcion verificacion apagado</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="functionVerificationOff"
+											maxlength="50" name="functionVerificationOff"
+											placeholder="Ingrese una funcion valida" style="height: 60px;">
+										<div class="help-info">Máx. 50 caracteres</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 account-oci">
+								<label for="name">OCI ID</label>
+								<div class="form-group">
+									<div class="form-line">
+										<input type="text" class="form-control" id="ociId"
+											maxlength="100" name="ociId"
+											placeholder="Ingrese una id valido" style="height: 60px;">
+										<div class="help-info">Máx. 100 caracteres</div>
+									</div>
+								</div>
+							</div>						
 						</div>
 					</div>
 				</form>

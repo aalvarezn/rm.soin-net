@@ -128,6 +128,6 @@ public interface PReleaseDao {
 
 	List<Integer> findByIdManager(Integer idUser);
 
-	JsonSheet<?> findByTpoAndReq(String code);
+	String getReleaseTree(String codeSoin, String codeICE,Integer level);
 	
 }

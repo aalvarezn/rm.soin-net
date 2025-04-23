@@ -1,5 +1,8 @@
 package com.soin.sgrm.service.cron;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -8,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -42,9 +46,10 @@ public class CronHuawei {
 	PButtonInfraService pbuttonInfraService;
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
-
+	@Autowired
+	private Environment env;
 	@Scheduled(cron = "0 * * * * *") // Cada minuto
-	public void executeTask() throws JsonMappingException, JsonProcessingException {
+	public void executeTask() throws IOException {
 
 		Boolean validate = pbuttonInfraService.validateButtonsHuawei();
 		/*
@@ -73,7 +78,20 @@ public class CronHuawei {
 				if (buttonHuaweii.getType().equalsIgnoreCase("AWS")) {
 
 					invokeFunctionAWS(buttonHuaweii);
-				} else {
+				}else if(buttonHuaweii.getType().equalsIgnoreCase("OCI")) {
+					System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
+					String function = "";
+					String oldStatus = buttonHuaweii.getOldStatus();
+					if (oldStatus.equals("1")) {
+						function = buttonHuaweii.getButtonOn().getFunction();
+
+						invokeFunctionOCI(function, buttonHuaweii);
+					}
+					if (oldStatus.equals("2")) {
+						function = buttonHuaweii.getButtonOff().getFunction();
+						invokeFunctionOCI(function, buttonHuaweii);
+					}
+				}else {
 
 					System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
 					String function = "";
@@ -144,8 +162,8 @@ public class CronHuawei {
 				logButtonAction.setMessage("Se encuentra en proceso de apagado");
 			}
 			buttonHuaweii.setTryAuth(buttonHuaweii.getTryAuth() + 1);
-			if (buttonHuaweii.getTryAuth() == 5) {
-				buttonHuaweii.setStatus("3");
+			if (buttonHuaweii.getTryAuth() > 5) {
+				buttonHuaweii.setStatus("-1");
 				logButtonAction.setMessage("Ocurrio un error");
 			}
 
@@ -157,6 +175,101 @@ public class CronHuawei {
 		logButtonAction.setName(buttonAction.getDescription());
 		logButtonAction.setUserName("CONSOLA HUAWEI");
 		logButtonAction.setPbutton(buttonHuaweii);
+		pbuttonInfralogService.save(logButtonAction);
+	}
+	
+	private void invokeFunctionOCI(String function, PButtonInfra button)
+			throws IOException {
+
+		
+		
+	
+		PButtonInfraFunction buttonAction = null;
+		PButtonInfraLog logButtonAction = new PButtonInfraLog();
+		String profile = "DEFAULT"; // perfil opcional
+		String instanceId = button.getOciId(); // OCID de la instancia
+
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+		// String scriptName = action.equalsIgnoreCase("encender") ?
+		// "encender_infra_oci.py" : "apagar_infra_oci.py";
+		String scriptPath = pythonScriptsPath + "apagar_infra_oci.py";
+		ProcessBuilder processBuilder = null;
+		if (button.getTypeOci().equals("COMPUTE")) {
+			// Armar el comando con argumentos
+			processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-i", instanceId);
+
+		} else if (button.getTypeOci().equals("POOL")) {
+
+			// Armar el comando con argumentos
+			processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool", "--pool_state",
+					"--pool_id", instanceId);
+
+		} else if (button.getTypeOci().equals("NODE")) {
+
+			// Armar el comando con argumentos
+			processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
+					"--db_node_action", "--db_node_state", "--db_node_id", instanceId);
+		}
+		
+		// Configurar la variable de entorno PYTHONWARNINGS
+		Map<String, String> env = processBuilder.environment();
+		env.put("PYTHONWARNINGS", "ignore");
+
+		processBuilder.redirectErrorStream(true);
+
+		Process process = processBuilder.start();
+
+		// Leer la salida del script
+		StringBuilder output = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				output.append(line).append("\n");
+			}
+		}
+		String outputClean=output.toString().replaceAll("[\\n]","");
+		
+		if (function.equals("START")) {
+			if (outputClean.equals("RUNNING")) {
+				button.setStatus("2");
+				buttonAction = button.getButtonOn();
+				logButtonAction.setMessage("Se encendio correctamente");
+				pbuttonInfraService.update(button);
+			} else {
+				buttonAction = button.getButtonOn();
+				logButtonAction.setMessage("Se encuentra en proceso de encendido");
+				button.setTryAuth(button.getTryAuth() + 1);
+				if (button.getTryAuth() > 5) {
+					button.setStatus("-1");
+					logButtonAction.setMessage("Ocurrio un error");
+				}
+
+				pbuttonInfraService.update(button);
+			}
+		} else {
+			if (outputClean.equals("STOPPED")) {
+				button.setStatus("1");
+				buttonAction = button.getButtonOff();
+				logButtonAction.setMessage("Se apago correctamente");
+				pbuttonInfraService.update(button);
+			} else {
+				buttonAction = button.getButtonOn();
+				logButtonAction.setMessage("Se encuentra en proceso de encendido");
+				button.setTryAuth(button.getTryAuth() + 1);
+				if (button.getTryAuth() > 5) {
+					button.setStatus("-1");
+					logButtonAction.setMessage("Ocurrio un error");
+				}
+
+				pbuttonInfraService.update(button);
+			}
+		}
+		
+	   logButtonAction.setButtonAction(buttonAction);
+		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
+		logButtonAction.setName(buttonAction.getDescription());
+		logButtonAction.setUserName("CONSOLA OCI");
+		logButtonAction.setPbutton(button);
 		pbuttonInfralogService.save(logButtonAction);
 	}
 
