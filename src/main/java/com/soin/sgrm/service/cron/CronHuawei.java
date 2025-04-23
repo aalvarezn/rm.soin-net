@@ -229,7 +229,7 @@ public class CronHuawei {
 		}
 		String outputClean=output.toString().replaceAll("[\\n]","");
 		
-		if (function.equals("ENCENDER")) {
+		if (function.equals("START")) {
 			if (outputClean.equals("RUNNING")) {
 				button.setStatus("2");
 				buttonAction = button.getButtonOn();
