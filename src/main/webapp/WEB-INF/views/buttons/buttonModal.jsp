@@ -203,9 +203,9 @@
 								<div class="form-group">
 									<div class="form-line">
 										<input type="text" class="form-control" id="ociId"
-											maxlength="50" name="ociId"
+											maxlength="100" name="ociId"
 											placeholder="Ingrese una id valido" style="height: 60px;">
-										<div class="help-info">Máx. 50 caracteres</div>
+										<div class="help-info">Máx. 100 caracteres</div>
 									</div>
 								</div>
 							</div>						
