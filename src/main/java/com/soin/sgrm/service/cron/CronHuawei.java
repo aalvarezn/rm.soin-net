@@ -234,6 +234,7 @@ public class CronHuawei {
 				button.setStatus("2");
 				buttonAction = button.getButtonOn();
 				logButtonAction.setMessage("Se encendio correctamente");
+				pbuttonInfraService.update(button);
 			} else {
 				buttonAction = button.getButtonOn();
 				logButtonAction.setMessage("Se encuentra en proceso de encendido");
@@ -250,6 +251,7 @@ public class CronHuawei {
 				button.setStatus("1");
 				buttonAction = button.getButtonOff();
 				logButtonAction.setMessage("Se apago correctamente");
+				pbuttonInfraService.update(button);
 			} else {
 				buttonAction = button.getButtonOn();
 				logButtonAction.setMessage("Se encuentra en proceso de encendido");
