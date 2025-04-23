@@ -540,6 +540,9 @@ public class ButtonInfraController extends BaseController {
 
 		int exitCode = process.waitFor();
 		System.out.println("Salida Python:\n" + output);
+		System.out.println("Accion \n" + action);
+		System.out.println(action.equals("ENCENDER"));
+		System.out.println("VERIFICACION"+ isVerification);
 		if (isVerification) {
 			if (action.equals("ENCENDER")) {
 				if (output.equals("RUNNING")) {
