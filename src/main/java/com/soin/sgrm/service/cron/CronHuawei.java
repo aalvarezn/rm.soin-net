@@ -227,18 +227,10 @@ public class CronHuawei {
 				output.append(line).append("\n");
 			}
 		}
-		if (button.getOldStatus().equals("1")) {
-			buttonAction = button.getButtonOn();
-			logButtonAction.setMessage("Se encuentra en proceso de encendido");
-		}
-		if (button.getOldStatus().equals("2")) {
-			buttonAction = button.getButtonOff();
-			logButtonAction.setMessage("Se encuentra en proceso de apagado");
-		}
-		
+		String outputClean=output.toString().replaceAll("[\\n]","");
 		
 		if (function.equals("ENCENDER")) {
-			if (output.equals("RUNNING")) {
+			if (outputClean.equals("RUNNING")) {
 				button.setStatus("2");
 				buttonAction = button.getButtonOn();
 				logButtonAction.setMessage("Se encendio correctamente");
@@ -254,7 +246,7 @@ public class CronHuawei {
 				pbuttonInfraService.update(button);
 			}
 		} else {
-			if (output.equals("STOPPED")) {
+			if (outputClean.equals("STOPPED")) {
 				button.setStatus("1");
 				buttonAction = button.getButtonOff();
 				logButtonAction.setMessage("Se apago correctamente");

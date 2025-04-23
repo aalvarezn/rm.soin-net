@@ -374,9 +374,11 @@ public class ButtonInfraController extends BaseController {
 					if (button.getStatus().equals("1")) {
 						body = "Ya se encuentra apagado";
 						res.setException("Ya se encuentra apagado");
+						button.setStatus("1");
 					} else {
 						body = "Ya se encuentra encendido";
 						res.setException("Ya se encuentra encendido");
+						button.setStatus("2");
 					}
 					logButtonAction.setMessage(body);
 					pbuttonInfralogService.save(logButtonAction);
