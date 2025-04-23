@@ -543,15 +543,18 @@ public class ButtonInfraController extends BaseController {
 		System.out.println("Accion \n" + action);
 		System.out.println(action.equals("ENCENDER"));
 		System.out.println("VERIFICACION"+ isVerification);
+		System.out.println(output.equals("STOPPED"));
+		String outputClean=output.toString().replaceAll("[\\n]","");
+		System.out.println(outputClean.equals("STOPPED"));
 		if (isVerification) {
 			if (action.equals("ENCENDER")) {
-				if (output.equals("RUNNING")) {
+				if (outputClean.equals("RUNNING")) {
 					return true;
 				} else {
 					return false;
 				}
 			} else {
-				if (output.equals("STOPPED")) {
+				if (outputClean.equals("STOPPED")) {
 					return true;
 				} else {
 					return false;
@@ -559,13 +562,13 @@ public class ButtonInfraController extends BaseController {
 			}
 		} else {
 			if (action.equals("ENCENDER")) {
-				if (output.equals("STARTING")) {
+				if (outputClean.equals("STARTING")) {
 					return true;
 				} else {
 					return false;
 				}
 			} else {
-				if (output.equals("STOPPING")) {
+				if (outputClean.equals("STOPPING")) {
 					return true;
 				} else {
 					return false;
