@@ -382,6 +382,7 @@ public class ButtonInfraController extends BaseController {
 					}
 					logButtonAction.setMessage(body);
 					pbuttonInfralogService.save(logButtonAction);
+					pbuttonInfraService.update(button);
 					res.setStatus("exception");
 					res.setData(body);
 				}
