@@ -1,6 +1,7 @@
 package com.soin.sgrm.controller;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -8,13 +9,25 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
+
+import javax.mail.BodyPart;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMessage;
+import javax.mail.internet.MimeMultipart;
+import javax.mail.internet.PreencodedMimeBodyPart;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
@@ -26,6 +39,7 @@ import org.apache.http.util.EntityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,6 +54,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.soin.sgrm.configuration.GmailConfig;
 import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.ConfigurationItem;
 import com.soin.sgrm.model.Dependency;
@@ -114,6 +129,7 @@ import com.soin.sgrm.service.pos.PTypeObjectService;
 import com.soin.sgrm.service.pos.PUserInfoService;
 import com.soin.sgrm.utils.BulkLoad;
 import com.soin.sgrm.utils.CommonUtils;
+import com.soin.sgrm.utils.Constant;
 import com.soin.sgrm.utils.EnviromentConfig;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyError;
@@ -121,6 +137,7 @@ import com.soin.sgrm.utils.MyError;
 @RestController
 @RequestMapping("/ws")
 public class WebServiceController extends BaseController {
+	private static final Pattern imgRegExp = Pattern.compile("<img[^>]+src\\s*=\\s*['\"]([^'\"]+)['\"][^>]*>");
 
 	@Autowired
 	RFCService rfcService;
@@ -166,6 +183,8 @@ public class WebServiceController extends BaseController {
 	private Environment env;
 	@Autowired
 	private ProjectService projectService;
+	@Autowired
+	private JavaMailSender mailSender;
 
 	@Autowired
 	private PButtonInfraFunctionService pButtonInfraFunctionService;
@@ -194,6 +213,7 @@ public class WebServiceController extends BaseController {
 	PRequestService prequestService;
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
+
 	@Autowired
 	public WebServiceController(Environment environment) {
 		this.environment = environment;
@@ -1172,10 +1192,10 @@ public class WebServiceController extends BaseController {
 		String function = payload.get("function");
 		String error = payload.get("error");
 		String message = "";
-		String action="";
+		String action = "";
 		PButtonInfra buttonAction = pButtonInfraService.findByFunction(function);
 		PButtonInfraLog logButtonAction = new PButtonInfraLog();
-		
+
 		if (error.equals("si")) {
 			buttonAction.setStatus("-1");
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
@@ -1183,25 +1203,26 @@ public class WebServiceController extends BaseController {
 				logButtonAction.setButtonAction(buttonAction.getButtonOn());
 				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
 			} else {
-				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOff().getDescription();
+				message = "Se presento un error en la funcion del boton "
+						+ buttonAction.getButtonOff().getDescription();
 				logButtonAction.setButtonAction(buttonAction.getButtonOff());
 				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
 			}
 		} else {
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
 
-				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOn().getDescription();
+				message = "Se actualizo el estado del boton " + buttonAction.getButtonOn().getDescription();
 				buttonAction.setStatus("2");
 				logButtonAction.setButtonAction(buttonAction.getButtonOn());
 				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
 			} else {
 				buttonAction.setStatus("1");
-				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOff().getDescription();
+				message = "Se actualizo el estado del boton " + buttonAction.getButtonOff().getDescription();
 				logButtonAction.setButtonAction(buttonAction.getButtonOff());
 				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
 			}
 		}
-		
+
 		logButtonAction.setUserName("CONSOLA AWS");
 		logButtonAction.setPbutton(buttonAction);
 		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
@@ -1210,6 +1231,7 @@ public class WebServiceController extends BaseController {
 		System.out.println("Received button status: " + function);
 		return message;
 	}
+
 	@RequestMapping(value = { "/findReleases" }, method = RequestMethod.PUT)
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
 	public ResponseEntity<String> findReleases(@RequestBody Map<String, String> payload) {
@@ -1218,84 +1240,154 @@ public class WebServiceController extends BaseController {
 		String codeSOIN = payload.get("tpo");
 		String codeICE = payload.get("req");
 		Integer level = Integer.valueOf(payload.get("level"));
-		String tree=preleaseService.getReleaseTree(codeSOIN,codeICE,level);
-		
-		//TPO3594.RQ25-0077
-		 return ResponseEntity.ok()
-                 .contentType(MediaType.APPLICATION_JSON)
-                 .body(tree);
-		//return ;
-		
+		String tree = preleaseService.getReleaseTree(codeSOIN, codeICE, level);
+
+		// TPO3594.RQ25-0077
+		return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(tree);
+		// return ;
+
 	}
 
-	
 	@RequestMapping(value = { "/testPython" }, method = RequestMethod.PUT)
 	@ResponseStatus(HttpStatus.OK)
 	public String testPython(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
-	    String action = payload.get("accion"); // "encender" o "apagar"
-	    String profile = payload.getOrDefault("perfil", "DEFAULT"); // perfil opcional
-	    String instanceId = payload.get("instancia"); // OCID de la instancia
+		String action = payload.get("accion"); // "encender" o "apagar"
+		String profile = payload.getOrDefault("perfil", "DEFAULT"); // perfil opcional
+		String instanceId = payload.get("instancia"); // OCID de la instancia
 
-	    if (instanceId == null || action == null) {
-	        return "Faltan parámetros obligatorios: 'accion' e 'instancia'";
-	    }
+		if (instanceId == null || action == null) {
+			return "Faltan parámetros obligatorios: 'accion' e 'instancia'";
+		}
 
-	    String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
-	    String scriptName = action.equalsIgnoreCase("encender") ? "encender_infra_oci.py" : "apagar_infra_oci.py";
-	    String scriptPath = pythonScriptsPath + scriptName;
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+		String scriptName = action.equalsIgnoreCase("encender") ? "encender_infra_oci.py" : "apagar_infra_oci.py";
+		String scriptPath = pythonScriptsPath + scriptName;
 
-	    // Armar el comando con argumentos
-	    ProcessBuilder processBuilder = new ProcessBuilder(
-	        "python3",
-	        scriptPath,
-	        "-s",
-	        "-p", profile,
-	        "-i", instanceId
-	    );
-	    // Configurar la variable de entorno PYTHONWARNINGS
-	    Map<String, String> env = processBuilder.environment();
-	    env.put("PYTHONWARNINGS", "ignore");
-	    	
-	    processBuilder.redirectErrorStream(true);
+		// Armar el comando con argumentos
+		ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-i",
+				instanceId);
+		// Configurar la variable de entorno PYTHONWARNINGS
+		Map<String, String> env = processBuilder.environment();
+		env.put("PYTHONWARNINGS", "ignore");
 
-	    Process process = processBuilder.start();
+		processBuilder.redirectErrorStream(true);
 
-	    // Leer la salida del script
-	    StringBuilder output = new StringBuilder();
-	    try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-	        String line;
-	        while ((line = reader.readLine()) != null) {
-	            output.append(line).append("\n");
-	        }
-	    }
+		Process process = processBuilder.start();
 
-	    int exitCode = process.waitFor();
-	    System.out.println("Salida Python:\n" + output);
-	    System.out.println("Código de salida: " + exitCode);
+		// Leer la salida del script
+		StringBuilder output = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				output.append(line).append("\n");
+			}
+		}
 
-	    return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
+		int exitCode = process.waitFor();
+		System.out.println("Salida Python:\n" + output);
+		System.out.println("Código de salida: " + exitCode);
+
+		return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
 	}
 
-	 private final EnviromentConfig envConfig = new EnviromentConfig();
-	    
-	  // Obtención de las credenciales desde las variables de entorno
-    private final String clientId = envConfig.getEntry("gmailClientId"); // Debe estar en el contexto del Tomcat
-    private final String clientSecret = envConfig.getEntry("gmailClientSecret"); // Debe estar en el contexto del Tomcat
-    private final String redirectUri = envConfig.getEntry("redirectUri"); // Debe estar en el contexto del Tomcat
+	private final EnviromentConfig envConfig = new EnviromentConfig();
+
+	// Obtención de las credenciales desde las variables de entorno
+	private final String clientId = envConfig.getEntry("gmailClientId"); // Debe estar en el contexto del Tomcat
+	private final String clientSecret = envConfig.getEntry("gmailClientSecret"); // Debe estar en el contexto del Tomcat
+	private final String redirectUri = envConfig.getEntry("redirectUri"); // Debe estar en el contexto del Tomcat
 
 	@RequestMapping(value = { "/getToken" }, method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
 	public String getToken(@RequestParam("code") String authorizationCode) throws IOException, InterruptedException {
-		
-        return "Refresh Token: ";
+
+		return "Refresh Token: ";
 
 	}
-	
-	   private String extractRefreshToken(String response) {
-	        // Lógica para extraer el refresh token del cuerpo de la respuesta JSON
-	        // Puedes usar una biblioteca como Jackson para convertir la respuesta JSON a un objeto
-	        // y extraer el refresh token
-	        return "REFRESH_TOKEN";  // Ejemplo: extraer el token del JSON
-	    }
-	
+
+	@RequestMapping(value = { "/sendEmail" }, method = RequestMethod.PUT)
+	@ResponseStatus(HttpStatus.OK)
+	public void sendMail(String to, String cc, String subject, String html) throws Exception {
+		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
+		try {
+			Map<String, String> inlineImage = new HashMap<>();
+			String body = html;
+			body = Constant.getCharacterEmail(body);
+			final Matcher matcher = imgRegExp.matcher(body);
+			int i = 0;
+			while (matcher.find()) {
+				String src = matcher.group();
+				if (body.indexOf(src) != -1) {
+					String srcToken = "src=\"";
+					int x = src.indexOf(srcToken);
+					int y = src.indexOf("\"", x + srcToken.length());
+					String srcText = src.substring(x + srcToken.length(), y);
+					String cid = "image" + i;
+					String newSrc = src.replace(srcText, "cid:" + cid);
+					inlineImage.put(cid, srcText.split(",")[1]);
+					body = body.replace(src, newSrc);
+					i++;
+				}
+			}
+			mimeMessage.setSubject(subject);
+			mimeMessage.setSender(new InternetAddress("releaseice@soin.co.cr"));
+			mimeMessage.setFrom(new InternetAddress("releaseice@soin.co.cr"));
+
+			BodyPart bp = new MimeBodyPart();
+			bp.setContent(body, "text/html");
+
+			MimeMultipart mmp = new MimeMultipart();
+			mmp.addBodyPart(bp);
+
+			Iterator<Map.Entry<String, String>> it = inlineImage.entrySet().iterator();
+			while (it.hasNext()) {
+				Map.Entry<String, String> pairs = it.next();
+				PreencodedMimeBodyPart pmp = new PreencodedMimeBodyPart("base64");
+				pmp.setHeader("Content-ID", "<" + pairs.getKey() + ">");
+				pmp.setDisposition(MimeBodyPart.INLINE);
+				pmp.setContent(pairs.getValue(), "image/png");
+				mmp.addBodyPart(pmp);
+			}
+
+			mimeMessage.setContent(mmp, "UTF-8");
+
+			for (String toUser : to.split(",")) {
+				mimeMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(toUser));
+			}
+
+			if (cc != null && !cc.trim().isEmpty()) {
+				for (String ccUser : cc.split(",")) {
+					mimeMessage.addRecipient(javax.mail.Message.RecipientType.CC, new InternetAddress(ccUser));
+				}
+			}
+
+			// Enviar correo utilizando el servicio Gmail API (OAuth)
+			sendEmailUsingOAuth(mimeMessage);
+		} catch (Exception e) {
+			Sentry.capture(e, "email");
+			throw e;
+		}
+	}
+
+	private void sendEmailUsingOAuth(MimeMessage mimeMessage) throws Exception {
+		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+		mimeMessage.writeTo(buffer);
+		byte[] bytes = buffer.toByteArray();
+		String encodedEmail = Base64.getUrlEncoder().encodeToString(bytes);
+
+		com.google.api.services.gmail.model.Message message = new com.google.api.services.gmail.model.Message();
+		message.setRaw(encodedEmail);
+		GmailConfig gmailConfig = new GmailConfig();
+		gmailConfig.gmailService().users().messages().send("me", message).execute();
+	}
+
+	private String extractRefreshToken(String response) {
+		// Lógica para extraer el refresh token del cuerpo de la respuesta JSON
+		// Puedes usar una biblioteca como Jackson para convertir la respuesta JSON a un
+		// objeto
+		// y extraer el refresh token
+		return "REFRESH_TOKEN"; // Ejemplo: extraer el token del JSON
+	}
+
 }
