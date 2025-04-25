@@ -1305,7 +1305,7 @@ public class WebServiceController extends BaseController {
 
 	}
 
-	@RequestMapping(value = { "/sendEmail" }, method = RequestMethod.PUT)
+	@RequestMapping(value = { "/sendEmail" }, method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK)
 	public void sendMail(@RequestBody Map<String, String> payload) throws Exception {
 		
