@@ -1305,9 +1305,14 @@ public class WebServiceController extends BaseController {
 
 	}
 
-	@RequestMapping(value = { "/sendEmail" }, method = RequestMethod.PUT)
+	@RequestMapping(value = { "/sendEmail" }, method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK)
-	public void sendMail(String to, String cc, String subject, String html) throws Exception {
+	public void sendMail(@RequestBody Map<String, String> payload) throws Exception {
+		
+		String to = payload.get("to"); 
+		String cc = payload.get("cc");
+		String subject = payload.get("subject");
+		String html = payload.get("html"); 
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
 		mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
 		try {
