@@ -180,6 +180,8 @@ function actionButton(index) {
 			confirmButtonText: 'Aceptar',
 		}).then((result) => {
 			if (result.isConfirmed) {
+				swal("Se va procesar su accion por favor espere!",response.data,
+						"success", 6000);
 				$.ajax({
 					type : "GET",
 					url : cont + "buttonInfra/" + "action /" + index,
