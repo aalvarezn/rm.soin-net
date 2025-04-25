@@ -494,7 +494,7 @@ public class ButtonInfraController extends BaseController {
 
 		} else {
 			if (button.getTypeOci().equals("COMPUTE")) {
-				if (action.equals("STOP")) {
+				if (!action.equals("START")) {
 					// Armar el comando con argumentos
 					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--compute", "-a",
 							button.getButtonOff().getFunction(), "-i", instanceId);
@@ -503,7 +503,7 @@ public class ButtonInfraController extends BaseController {
 							button.getButtonOn().getFunction(), "-i", instanceId);
 				}
 			} else if (button.getTypeOci().equals("POOL")) {
-				if (action.equals("STOP")) {
+				if (action.equals("0")) {
 					// Armar el comando con argumentos
 					processBuilder = new ProcessBuilder("python3", scriptPath, profile, "--instance_pool",
 							"--pool-size", button.getButtonOff().getFunction(), "--pool_id", instanceId);
@@ -512,7 +512,7 @@ public class ButtonInfraController extends BaseController {
 							"--pool-size", button.getButtonOn().getFunction(), "--pool_id", instanceId);
 				}
 			} else if (button.getTypeOci().equals("NODE")) {
-				if (action.equals("STOP")) {
+				if (!action.equals("START")) {
 					processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
 							"--db_node_action", button.getButtonOff().getFunction(), "--db_node_id", instanceId);
 				} else {
