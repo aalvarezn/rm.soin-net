@@ -1355,7 +1355,7 @@ public class WebServiceController extends BaseController {
 				mmp.addBodyPart(pmp);
 			}
 
-			mimeMessage.setContent(mmp, "UTF-8");
+			mimeMessage.setContent(mmp);
 
 			for (String toUser : to.split(",")) {
 				mimeMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(toUser));
