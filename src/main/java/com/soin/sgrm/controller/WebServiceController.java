@@ -227,6 +227,7 @@ public class WebServiceController extends BaseController {
 		return "";
 	}
 
+	@SuppressWarnings("deprecation")
 	@RequestMapping(value = "/release-generate", method = RequestMethod.POST)
 	public @ResponseBody String createRelease(@RequestParam("file") MultipartFile file)
 			throws SQLException, IOException {
@@ -1305,7 +1306,7 @@ public class WebServiceController extends BaseController {
 
 	}
 
-	@RequestMapping(value = { "/sendEmail" }, method = RequestMethod.GET)
+	@RequestMapping(value = { "/sendEmailNew" }, method = RequestMethod.POST)
 	@ResponseStatus(HttpStatus.OK)
 	public void sendMail(@RequestBody Map<String, String> payload) throws Exception {
 		
@@ -1323,17 +1324,26 @@ public class WebServiceController extends BaseController {
 			int i = 0;
 			while (matcher.find()) {
 				String src = matcher.group();
-				if (body.indexOf(src) != -1) {
-					String srcToken = "src=\"";
-					int x = src.indexOf(srcToken);
-					int y = src.indexOf("\"", x + srcToken.length());
-					String srcText = src.substring(x + srcToken.length(), y);
-					String cid = "image" + i;
-					String newSrc = src.replace(srcText, "cid:" + cid);
-					inlineImage.put(cid, srcText.split(",")[1]);
-					body = body.replace(src, newSrc);
-					i++;
+				String srcToken = "src=\"";
+				int x = src.indexOf(srcToken);
+				if (x != -1) {
+				    int y = src.indexOf("\"", x + srcToken.length());
+				    if (y != -1) {
+				        String srcText = src.substring(x + srcToken.length(), y);
+				        // Ya aquí puedes seguir como antes
+				        if (srcText.startsWith("data:image/")) {
+				            String[] parts = srcText.split(",", 2);
+				            if (parts.length == 2) {
+				                String cid = "image" + i;
+				                String newSrc = src.replace(srcText, "cid:" + cid);
+				                inlineImage.put(cid, parts[1]);
+				                body = body.replace(src, newSrc);
+				                i++;
+				            }
+				        }
+				    }
 				}
+
 			}
 			mimeMessage.setSubject(subject);
 			mimeMessage.setSender(new InternetAddress("releaseice@soin.co.cr"));
