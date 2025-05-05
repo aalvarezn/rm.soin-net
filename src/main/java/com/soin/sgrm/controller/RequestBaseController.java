@@ -54,6 +54,7 @@ import com.soin.sgrm.model.pos.PPriority;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRequestBase;
 import com.soin.sgrm.model.pos.PRequestBaseR1;
+import com.soin.sgrm.model.pos.PRequestBaseR1Fast;
 import com.soin.sgrm.model.pos.PRequestBaseTracking;
 import com.soin.sgrm.model.pos.PRequestBaseTrackingShow;
 import com.soin.sgrm.model.pos.PRequestRM_P1_R1;
@@ -2034,6 +2035,37 @@ public class RequestBaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;
+	}
+	@RequestMapping(value = "/getDescription/{id}", method = RequestMethod.GET)
+	public @ResponseBody String getDescription(@PathVariable Long id, Model model) {
+		JsonResponse res = new JsonResponse();
+		try {
+			
+			PRequestBaseR1 request= prequestBaseR1Service.findById(id);
+			
+			if (request.getTypePetition().getCode().equals("RM-P1-R2")) {
+				PRequestRM_P1_R2 r2=prequestServiceRm2.requestRm2(id);
+				return r2.getRequeriments();
+			}
+			if (request.getTypePetition().getCode().equals("RM-P1-R4")) {
+			List<PRequestRM_P1_R4> listR4=	prequestServiceRm4.listRequestRm4(id);
+			String answer="";
+			for(PRequestRM_P1_R4 r4: listR4) {
+				answer+=r4.getEspec()+"\n";
+			}
+			return answer;
+			}
+			if (request.getTypePetition().getCode().equals("RM-P1-R5")) {
+				PRequestRM_P1_R5 r5= prequestServiceRm5.requestRm5(id);
+				return r5.getChangeService();
+			}
+		} catch (Exception e) {
+			Sentry.capture(e, "rm4");
+			res.setStatus("exception");
+			res.setMessage("Error al eliminar el usuario!");
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return "";
 	}
 	
 	/*
