@@ -212,14 +212,10 @@
 
 					</div>
 					<!-- #tableFilters# -->
-					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
-						<div id="tableSection" class="row clearfix">
-							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-								<div class="body ">
-									<div class="body table-responsive">
-										<table id="dtRFCs"
-											class="table table-bordered table-striped table-hover dataTable">
-											<thead>
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+						<div class="table-responsive m-b-20" style="overflow-x: auto;">
+							<table class="table table-bordered table-striped table-hover"
+								id="dtRFCs" style="width: 100%;"><thead>
 												<tr>
 													<th></th>
 													<th>N&uacute;mero RFC</th>
@@ -239,10 +235,8 @@
 						</div>
 
 					</div>
-				</div>
+				
 				<!-- #tableSection# -->
-			</div>
-		</div>
 		<a id="buttonAddRFC" type="button"
 			class="btn btn-primary btn-fab waves-effect fixedDown"
 			<%-- href="<c:url value='/release/release-generate'/>"> --%>

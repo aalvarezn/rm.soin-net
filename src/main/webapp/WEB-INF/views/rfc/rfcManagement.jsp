@@ -202,13 +202,10 @@
 				</div>
 			</div>
 			<!-- #tableFilters# -->
-			<div class="row clearfix">
-				<div id="tableSection"
-					class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-					<div class="body">
-						<div class="body table-responsive">
-							<table id="dtRFCs"
-								class="table table-bordered table-striped table-hover dataTable">
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+						<div class="table-responsive m-b-20" style="overflow-x: auto;">
+							<table class="table table-bordered table-striped table-hover"
+								id="dtRFCs" style="width: 100%;">
 								<thead>
 									<tr>
 										<th>ID</th>
@@ -227,8 +224,7 @@
 						</div>
 					</div>
 				</div>
-			</div>
-		</div>
+		
 	</section>
 
 	<%@include file="../plantilla/footer.jsp"%>
