@@ -2049,11 +2049,7 @@ public class RequestBaseController extends BaseController {
 			}
 			if (request.getTypePetition().getCode().equals("RM-P1-R4")) {
 			List<PRequestRM_P1_R4> listR4=	prequestServiceRm4.listRequestRm4(id);
-			String answer="";
-			for(PRequestRM_P1_R4 r4: listR4) {
-				answer+=r4.getEspec()+"\n";
-			}
-			return answer;
+			return listR4.get(0).getEspec();
 			}
 			if (request.getTypePetition().getCode().equals("RM-P1-R5")) {
 				PRequestRM_P1_R5 r5= prequestServiceRm5.requestRm5(id);

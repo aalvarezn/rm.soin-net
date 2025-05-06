@@ -259,7 +259,7 @@ function getDescriptionRequest(id) {
 	    success: function(response) {
 	      
 	      let description = response.description || response || "Sin descripción";
-	      $('#desc-' + id).text(description);
+	      $('#desc-' + id).text(description).css('font-size', '12px');
 	    },
 	    error: function(x, t, m) {
 	      $('#desc-' + id).text('Error');
