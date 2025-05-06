@@ -220,7 +220,7 @@
 													<th></th>
 													<th>N&uacute;mero RFC</th>
 													<th>Sistema</th>
-													<th>Raz&oacute;n de cambio</th>
+													<th style="max-width: 1000px;">Raz&oacute;n de cambio</th>
 													<th>Solicitante</th>
 													<th>Modificado</th>
 													<th>Estado</th>

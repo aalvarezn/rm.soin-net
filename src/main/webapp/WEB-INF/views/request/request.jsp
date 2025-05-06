@@ -221,7 +221,7 @@
 										<th></th>
 										<th>Número Solicitud</th>
 										<th>Sistema</th>
-										<th>Descripcion</th>
+										<th style="max-width: 1000px;">Descripcion</th>
 										<th>Tipo Solicitud</th>
 										<th>Solicitante</th>
 										<th>Modificado</th>

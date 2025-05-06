@@ -135,6 +135,7 @@ function refreshTable(){
 							"mDataProp" : "systemInfo.name"
 						},
 						{
+							"sClass" : "block-with-text",
 							  "mRender": function(data, type, row, meta) {
 							    const id = row.id;
 							    setTimeout(() => {

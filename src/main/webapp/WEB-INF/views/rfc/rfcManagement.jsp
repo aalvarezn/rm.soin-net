@@ -211,7 +211,7 @@
 										<th>ID</th>
 										<th>N&uacute;mero RFC</th>
 										<th>Sistema</th>
-										<th>Raz&oacute;n de cambio</th>
+										<th style="max-width: 1000px;">Raz&oacute;n de cambio</th>
 										<th>Fecha de inicio</th>
 										<th>Fecha de finalizaci&oacute;n</th>
 										<th>Solicitante</th>
