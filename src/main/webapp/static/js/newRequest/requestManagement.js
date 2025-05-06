@@ -99,90 +99,118 @@ function refreshTable(){
 	$dtRequests.ajax.reload();
 }
 
-function initRFCTable() {
-	$dtRequests = $('#dtRequests').DataTable(
-			{
-				
-				'columnDefs' : [ {
-					'visible' : false,
-					'targets' : [ 0]
-				} ],
-				lengthMenu : [ [ 10, 25, 50, -1 ],
-					[ '10', '25', '50', 'Mostrar todo' ] ],
-					"iDisplayLength" : 10,
-					"language" : optionLanguaje,
-					"iDisplayStart" : 0,
-					"processing" : true,
-					"serverSide" : true,
-					"sAjaxSource" : getCont() + "management/request/list",
-					"fnServerParams" : function(aoData) {
-						aoData.push({"name": "dateRange", "value": $('#tableFilters input[name="daterange"]').val()},
-								{"name": "typePetitionId", "value": $('#tableFilters #typePetitionId').children("option:selected").val()},
-								{"name": "statusId", "value": $('#tableFilters #statusId').children("option:selected").val()},
-								{"name": "systemId", "value": $('#tableFilters #systemId').children("option:selected").val()}
-						);
-					},
-					"aoColumns" : [
-						{
-							"mDataProp" : "id",
-						},
-						{
-						
-						"mDataProp" : "numRequest"
-					},
-					{
-						
-						"mDataProp" : "systemInfo.name"
-					}
-					, {
-						"mRender" : function(data, type, row, meta) {
-							if(row.typePetition)
-								return row.typePetition.code;
-							else
-								return '';
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							return row.user.fullName;
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							return moment(row.requestDate).format('DD/MM/YYYY h:mm:ss a');
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							if(row.status)
-								return row.status.name;
-							else
-								return '';
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							var options = '<div class="iconLine">';
-							if(row.status.name != 'Anulado') {
-								options = options
-								+ '<a onclick="confirmDeleteRequest('+row.id+')" title="Anular"><i class="material-icons gris" style="font-size: 25px;">highlight_off</i></a>';
-							}
-						
-							options = options
-							+ '<a onclick="changeStatusRequest('+row.id+')" title="Cambiar Estado"><i class="material-icons gris" style="font-size: 25px;">offline_pin</i></a>';
-							options = options
-							+ '<a onclick="openRequestTrackingModal('
-							+ row.id
-							+ ')" title="Rastreo"><i class="material-icons gris" style="font-size: 25px;">location_on</i> </a>';
-
-							options = options
-							+ '<a href="'
-							+ getCont()
-							+ 'request/summaryRequest-'
-							+ row.id
-							+ '" title="Resumen"><i class="material-icons gris">info</i></a> </div>';
-							return options;
-						},
+	function initRFCTable() {
+		$dtRequests = $('#dtRequests').DataTable(
+				{
+					
+					'columnDefs' : [ {
+						'visible' : false,
+						'targets' : [ 0]
 					} ],
-					ordering : false,
-			});
-}
+					lengthMenu : [ [ 10, 25, 50, -1 ],
+						[ '10', '25', '50', 'Mostrar todo' ] ],
+						"iDisplayLength" : 10,
+						"language" : optionLanguaje,
+						"iDisplayStart" : 0,
+						"processing" : true,
+						"serverSide" : true,
+						"sAjaxSource" : getCont() + "management/request/list",
+						"fnServerParams" : function(aoData) {
+							aoData.push({"name": "dateRange", "value": $('#tableFilters input[name="daterange"]').val()},
+									{"name": "typePetitionId", "value": $('#tableFilters #typePetitionId').children("option:selected").val()},
+									{"name": "statusId", "value": $('#tableFilters #statusId').children("option:selected").val()},
+									{"name": "systemId", "value": $('#tableFilters #systemId').children("option:selected").val()}
+							);
+						},
+						"aoColumns" : [
+							{
+								"mDataProp" : "id",
+							},
+							{
+							
+							"mDataProp" : "numRequest"
+						},
+						{
+							
+							"mDataProp" : "systemInfo.name"
+						},
+						{
+							  "mRender": function(data, type, row, meta) {
+							    const id = row.id;
+							    setTimeout(() => {
+							      getDescriptionRequest(id);
+							    }, 0);
+							    return `<span id="desc-${id}">Cargando...</span>`;
+							  }
+							}
+						,
+						{
+							"mRender" : function(data, type, row, meta) {
+								if(row.typePetition)
+									return row.typePetition.code;
+								else
+									return '';
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								return row.user.fullName;
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								return moment(row.requestDate).format('DD/MM/YYYY h:mm:ss a');
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								if(row.status)
+									return row.status.name;
+								else
+									return '';
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								var options = '<div class="iconLine">';
+								if(row.status.name != 'Anulado') {
+									options = options
+									+ '<a onclick="confirmDeleteRequest('+row.id+')" title="Anular"><i class="material-icons gris" style="font-size: 25px;">highlight_off</i></a>';
+								}
+							
+								options = options
+								+ '<a onclick="changeStatusRequest('+row.id+')" title="Cambiar Estado"><i class="material-icons gris" style="font-size: 25px;">offline_pin</i></a>';
+								options = options
+								+ '<a onclick="openRequestTrackingModal('
+								+ row.id
+								+ ')" title="Rastreo"><i class="material-icons gris" style="font-size: 25px;">location_on</i> </a>';
+	
+								options = options
+								+ '<a href="'
+								+ getCont()
+								+ 'request/summaryRequest-'
+								+ row.id
+								+ '" title="Resumen"><i class="material-icons gris">info</i></a> </div>';
+								return options;
+							},
+						} ],
+						ordering : false,
+				});
+	}
+
+
+	function getDescriptionRequest(id) {
+		  $.ajax({
+		    type: "GET",
+		    url: getCont() + "/request/getDescription/" + id,
+		    timeout: 60000,
+		    success: function(response) {
+		      
+		      let description = response.description || response || "Sin descripción";
+		      $('#desc-' + id).text(description).css('font-size', '12px');
+		    },
+		    error: function(x, t, m) {
+		      $('#desc-' + id).text('Error');
+		      notifyAjaxError(x, t, m);
+		    }
+		  });
+		}
 
 function openRequestTrackingModal(idRequest) {
 	var dtRequests = $('#dtRequests').dataTable();
@@ -508,4 +536,4 @@ function validStatusRequest() {
 		}});
 	return valid;
 }
-
+	

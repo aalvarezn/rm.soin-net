@@ -238,6 +238,7 @@
 											<th></th>
 											<th>Número Solicitud</th>
 											<th>Sistema</th>
+											<th>Descripcion</th>
 											<th>Tipo Solicitud</th>
 											<th>Solicitante</th>
 											<th>Modificado</th>
