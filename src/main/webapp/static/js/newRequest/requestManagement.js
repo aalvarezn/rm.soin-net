@@ -415,7 +415,7 @@ function saveChangeStatusModal(){
 			
 			updateStatus();
 		}else{
-			swal("Error!","Se necesita haber estado en proceso la solicitud para poder completarla.", "error");
+			swal("Error!","Se necesita estar en proceso para poder completarla.", "error");
 		}
 	}else if(statusName==="En proceso"){
 	 let dateRequest=$formChangeStatus.find('#requestDateEstimate').val();
