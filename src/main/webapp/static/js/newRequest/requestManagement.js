@@ -335,6 +335,7 @@ function changeStatusRequest(idRequest) {
 	let resultado=fusionarCorreos(rowData.typePetition.emailTemplate.cc ? rowData.typePetition.emailTemplate.cc:"",rowData.senders?rowData.senders:"");
 	$('.tagInitMail#senders').importTags(resultado ? resultado : "" );
 	$formChangeStatus.find('#idRequest').val(idRequest);
+	$formChangeStatus.find('#statusRequest').val(rowData.status.name);
 	$formChangeStatus.find('#note').val("");
 	$formChangeStatus.find('#requestNumRequest').val(rowData.numRequest);
 	$formChangeStatus.find('#dateChange').val(moment().format('DD/MM/YYYY hh:mm a'));
@@ -393,20 +394,67 @@ function showSendEmail(){
 		if (this.checked) {
 			
 			 switchStatus= $(this).is(':checked');
-			 console.log(switchStatus);
+			 
 			 $('#divEmailNot').attr( "hidden",true);
 			$('#divEmail').attr( "hidden",false);
 		} else {
 			$('#divEmail').attr( "hidden",true);
 			$('#divEmailNot').attr( "hidden",false);
 			switchStatus= $(this).is(':checked');
-			 console.log(switchStatus);
+			 
 		}
 		});
 }
 
 function saveChangeStatusModal(){
+	
+	let statusName = $formChangeStatus.find('#statusId option:selected').text();
+	let statusNow =$formChangeStatus.find('#statusRequest').val();
+	if(statusName==="Completado"){
+		if(statusNow==='En proceso'){
+			
+			updateStatus();
+		}else{
+			swal("Error!","Se necesita haber estado en proceso la solicitud para poder completarla.", "error");
+		}
+	}else if(statusName==="En proceso"){
+	 let dateRequest=$formChangeStatus.find('#requestDateEstimate').val();
+	 let dateChanges=$formChangeStatus.find('#dateChange').val();
+	 
 
+	 let dateChangesFormated = moment(dateChanges, 'DD/MM/YYYY hh:mm a');
+	 let dateRequestFormated = moment(dateRequest, 'DD/MM/YYYY hh:mm a');
+	 // Comparar que fecha2 sea al menos una hora mayor que fecha1
+	 if (!dateChangesFormated.isValid() || !dateRequestFormated.isValid()) {
+	     alert('Una de las fechas no es válida.');
+	 } else if (dateRequestFormated.diff(dateChangesFormated, 'minutes') < 60) {
+		 swal("Error!","Se necesita que la hora de finalizacion sea mayor al menos una hora de la hora de inicio de proceso de la solicitud.", "error")
+	 }else {
+		 updateStatus();
+	 }
+	}else{
+		updateStatus();
+	}
+	
+}
+
+function responseStatusRequest(response) {
+	switch (response.status) {
+	case 'success':
+		swal("Correcto!", "La solicitud ha sido modificado exitosamente.",
+				"success", 2000);
+		$dtRequests.ajax.reload();
+		closeChangeStatusModal();
+		break;
+	case 'fail':
+		swal("Error!", response.exception, "error")
+		break;
+	case 'exception':
+		swal("Error!", response.exception, "error")
+		break;
+	}
+}
+function updateStatus(){
 	if (!validStatusRequest())
 		return false;
 	blockUI();
@@ -433,24 +481,6 @@ function saveChangeStatusModal(){
 		}
 	});
 }
-
-function responseStatusRequest(response) {
-	switch (response.status) {
-	case 'success':
-		swal("Correcto!", "La solicitud ha sido modificado exitosamente.",
-				"success", 2000);
-		$dtRequests.ajax.reload();
-		closeChangeStatusModal();
-		break;
-	case 'fail':
-		swal("Error!", response.exception, "error")
-		break;
-	case 'exception':
-		swal("Error!", response.exception, "error")
-		break;
-	}
-}
-
 function closeChangeStatusModal(){
 	$formChangeStatus[0].reset();
 	$formChangeStatus.validate().resetForm();
@@ -477,12 +507,12 @@ function validStatusRequest() {
 				$formChangeStatus.find('#'+select.id+"_error").addClass('activeError');
 				valid = false;
 			}
-			console.log("estoy entrando aca"+select.id+valid);
+			
 		}
 	});
 
 	$.each($formChangeStatus.find('textarea[required]'), function( index, textarea ) {
-		console.log(textarea.id);
+		
 		if(switchStatus){
 			if(textarea.id==="emailNot"){
 		
@@ -509,7 +539,7 @@ function validStatusRequest() {
 	});
 	$.each($formChangeStatus.find('input[required]'), function( index, input ) {
 		if($.trim(input.value) === ""){
-			console.log(input.id);
+			
 			if(input.id==="senders"){
 				if(switchStatus){
 					$formChangeStatus.find('#'+input.id+"_error").css("visibility","visible");
