@@ -344,6 +344,12 @@ public class CronHuawei {
 				button.setTryAuth(button.getTryAuth() + 1);
 
 			}
+			if (button.getTryAuth() > 5) {
+				button.setStatus("-1");
+				logButtonAction.setMessage("Ocurrio un error");
+			}
+
+			pbuttonInfraService.update(button);
 		} else {
 			throw new RuntimeException(
 					"Error: El código de estado es diferente de 200. Código recibido: " + statusCode);

@@ -1,20 +1,38 @@
 package com.soin.sgrm.controller;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URLConnection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
+
+import javax.activation.DataHandler;
+import javax.activation.DataSource;
+import javax.mail.BodyPart;
+import javax.mail.Message;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMessage;
+import javax.mail.internet.MimeMultipart;
+import javax.mail.internet.MimeUtility;
+import javax.mail.internet.PreencodedMimeBodyPart;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
@@ -26,20 +44,22 @@ import org.apache.http.util.EntityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.soin.sgrm.configuration.GmailConfig;
 import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.ConfigurationItem;
 import com.soin.sgrm.model.Dependency;
@@ -63,11 +83,12 @@ import com.soin.sgrm.model.StatusRFC;
 import com.soin.sgrm.model.TypeObject;
 import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
+import com.soin.sgrm.model.pos.PAttachment;
 import com.soin.sgrm.model.pos.PButtonInfra;
-import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PConfigurationItem;
 import com.soin.sgrm.model.pos.PDependency;
+import com.soin.sgrm.model.pos.PEmailRequest;
 import com.soin.sgrm.model.pos.PImpact;
 import com.soin.sgrm.model.pos.PModule;
 import com.soin.sgrm.model.pos.PPriority;
@@ -98,7 +119,6 @@ import com.soin.sgrm.service.StatusRFCService;
 import com.soin.sgrm.service.StatusService;
 import com.soin.sgrm.service.TypeObjectService;
 import com.soin.sgrm.service.UserInfoService;
-import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
@@ -114,13 +134,16 @@ import com.soin.sgrm.service.pos.PTypeObjectService;
 import com.soin.sgrm.service.pos.PUserInfoService;
 import com.soin.sgrm.utils.BulkLoad;
 import com.soin.sgrm.utils.CommonUtils;
+import com.soin.sgrm.utils.Constant;
 import com.soin.sgrm.utils.EnviromentConfig;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyError;
+import javax.mail.util.ByteArrayDataSource;
 
 @RestController
 @RequestMapping("/ws")
 public class WebServiceController extends BaseController {
+	private static final Pattern imgRegExp = Pattern.compile("<img[^>]+src\\s*=\\s*['\"]([^'\"]+)['\"][^>]*>");
 
 	@Autowired
 	RFCService rfcService;
@@ -166,9 +189,9 @@ public class WebServiceController extends BaseController {
 	private Environment env;
 	@Autowired
 	private ProjectService projectService;
-
 	@Autowired
-	private PButtonInfraFunctionService pButtonInfraFunctionService;
+	private JavaMailSender mailSender;
+
 	@Autowired
 	private PButtonInfraService pButtonInfraService;
 	@Autowired
@@ -194,6 +217,7 @@ public class WebServiceController extends BaseController {
 	PRequestService prequestService;
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
+
 	@Autowired
 	public WebServiceController(Environment environment) {
 		this.environment = environment;
@@ -207,6 +231,7 @@ public class WebServiceController extends BaseController {
 		return "";
 	}
 
+	@SuppressWarnings("deprecation")
 	@RequestMapping(value = "/release-generate", method = RequestMethod.POST)
 	public @ResponseBody String createRelease(@RequestParam("file") MultipartFile file)
 			throws SQLException, IOException {
@@ -1096,7 +1121,6 @@ public class WebServiceController extends BaseController {
 	@ResponseStatus(HttpStatus.OK)
 	public void updateJira() {
 		String jiraUrl = "https://soinlabs.atlassian.net";
-		String username = "releaseice@soin.co.cr";
 		String apiToken = "ATATT3xFfGF0n6uMxvmFJF1x_RI4ZiQVIrkPMnJ3eIIk1ykAzKsbPMymn2XroLX7HmgqWzvEIN-BLj1KShYhr3NHpxvhljAyOqUHGp5jO9v5tpzl3JrtTHN4jgl4yHdph1dmqX3GzmjwfNji61hz6hiZTIFoIXHo7CSZ5GjRBMO4drT6HLObhGI=098DCD93";
 		String issueKey = "NSPCCNS-541"; // Cambia esto al identificador de tu tarea
 		String newStatus = "21"; // Cambia esto al nuevo estado que deseas establecer
@@ -1110,13 +1134,11 @@ public class WebServiceController extends BaseController {
 		request.setHeader("Content-Type", "application/json");
 
 		try {
-			// Construye el JSON con el nuevo estado
-			ObjectMapper mapper = new ObjectMapper();
+			new ObjectMapper();
 			String jsonBody = "{ \"transition\": { \"id\": \"" + newStatus + "\" } }";
 			request.setEntity(new StringEntity(jsonBody));
 
-			HttpResponse response = httpClient.execute(request);
-			// Procesa la respuesta aquí
+			httpClient.execute(request);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -1127,7 +1149,6 @@ public class WebServiceController extends BaseController {
 	@ResponseStatus(HttpStatus.OK)
 	public String getStatusJira() {
 		String jiraUrl = "https://soinlabs.atlassian.net";
-		String username = "releaseice@soin.co.cr";
 		String apiToken = "ATATT3xFfGF0n6uMxvmFJF1x_RI4ZiQVIrkPMnJ3eIIk1ykAzKsbPMymn2XroLX7HmgqWzvEIN-BLj1KShYhr3NHpxvhljAyOqUHGp5jO9v5tpzl3JrtTHN4jgl4yHdph1dmqX3GzmjwfNji61hz6hiZTIFoIXHo7CSZ5GjRBMO4drT6HLObhGI=098DCD93";
 		String issueKey = "NSPCCNS-541"; // Cambia esto al identificador de tu tarea
 
@@ -1172,10 +1193,9 @@ public class WebServiceController extends BaseController {
 		String function = payload.get("function");
 		String error = payload.get("error");
 		String message = "";
-		String action="";
 		PButtonInfra buttonAction = pButtonInfraService.findByFunction(function);
 		PButtonInfraLog logButtonAction = new PButtonInfraLog();
-		
+
 		if (error.equals("si")) {
 			buttonAction.setStatus("-1");
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
@@ -1183,25 +1203,26 @@ public class WebServiceController extends BaseController {
 				logButtonAction.setButtonAction(buttonAction.getButtonOn());
 				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
 			} else {
-				message = "Se presento un error en la funcion del boton " + buttonAction.getButtonOff().getDescription();
+				message = "Se presento un error en la funcion del boton "
+						+ buttonAction.getButtonOff().getDescription();
 				logButtonAction.setButtonAction(buttonAction.getButtonOff());
 				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
 			}
 		} else {
 			if (buttonAction.getButtonOn().getFunction().equals(function)) {
 
-				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOn().getDescription();
+				message = "Se actualizo el estado del boton " + buttonAction.getButtonOn().getDescription();
 				buttonAction.setStatus("2");
 				logButtonAction.setButtonAction(buttonAction.getButtonOn());
 				logButtonAction.setName(buttonAction.getButtonOn().getDescription());
 			} else {
 				buttonAction.setStatus("1");
-				message = "Se actualizo el estado del boton " +  buttonAction.getButtonOff().getDescription();
+				message = "Se actualizo el estado del boton " + buttonAction.getButtonOff().getDescription();
 				logButtonAction.setButtonAction(buttonAction.getButtonOff());
 				logButtonAction.setName(buttonAction.getButtonOff().getDescription());
 			}
 		}
-		
+
 		logButtonAction.setUserName("CONSOLA AWS");
 		logButtonAction.setPbutton(buttonAction);
 		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
@@ -1210,6 +1231,7 @@ public class WebServiceController extends BaseController {
 		System.out.println("Received button status: " + function);
 		return message;
 	}
+
 	@RequestMapping(value = { "/findReleases" }, method = RequestMethod.PUT)
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
 	public ResponseEntity<String> findReleases(@RequestBody Map<String, String> payload) {
@@ -1218,84 +1240,405 @@ public class WebServiceController extends BaseController {
 		String codeSOIN = payload.get("tpo");
 		String codeICE = payload.get("req");
 		Integer level = Integer.valueOf(payload.get("level"));
-		String tree=preleaseService.getReleaseTree(codeSOIN,codeICE,level);
-		
-		//TPO3594.RQ25-0077
-		 return ResponseEntity.ok()
-                 .contentType(MediaType.APPLICATION_JSON)
-                 .body(tree);
-		//return ;
-		
+		String tree = preleaseService.getReleaseTree(codeSOIN, codeICE, level);
+
+		// TPO3594.RQ25-0077
+		return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(tree);
+		// return ;
+
 	}
 
-	
 	@RequestMapping(value = { "/testPython" }, method = RequestMethod.PUT)
 	@ResponseStatus(HttpStatus.OK)
 	public String testPython(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
-	    String action = payload.get("accion"); // "encender" o "apagar"
-	    String profile = payload.getOrDefault("perfil", "DEFAULT"); // perfil opcional
-	    String instanceId = payload.get("instancia"); // OCID de la instancia
+		String action = payload.get("accion"); // "encender" o "apagar"
+		String profile = payload.getOrDefault("perfil", "DEFAULT"); // perfil opcional
+		String instanceId = payload.get("instancia"); // OCID de la instancia
 
-	    if (instanceId == null || action == null) {
-	        return "Faltan parámetros obligatorios: 'accion' e 'instancia'";
-	    }
+		if (instanceId == null || action == null) {
+			return "Faltan parámetros obligatorios: 'accion' e 'instancia'";
+		}
 
-	    String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
-	    String scriptName = action.equalsIgnoreCase("encender") ? "encender_infra_oci.py" : "apagar_infra_oci.py";
-	    String scriptPath = pythonScriptsPath + scriptName;
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+		String scriptName = action.equalsIgnoreCase("encender") ? "encender_infra_oci.py" : "apagar_infra_oci.py";
+		String scriptPath = pythonScriptsPath + scriptName;
 
-	    // Armar el comando con argumentos
-	    ProcessBuilder processBuilder = new ProcessBuilder(
-	        "python3",
-	        scriptPath,
-	        "-s",
-	        "-p", profile,
-	        "-i", instanceId
-	    );
-	    // Configurar la variable de entorno PYTHONWARNINGS
-	    Map<String, String> env = processBuilder.environment();
-	    env.put("PYTHONWARNINGS", "ignore");
-	    	
-	    processBuilder.redirectErrorStream(true);
+		// Armar el comando con argumentos
+		ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-s", "-p", profile, "-i",
+				instanceId);
+		// Configurar la variable de entorno PYTHONWARNINGS
+		Map<String, String> env = processBuilder.environment();
+		env.put("PYTHONWARNINGS", "ignore");
 
-	    Process process = processBuilder.start();
+		processBuilder.redirectErrorStream(true);
 
-	    // Leer la salida del script
-	    StringBuilder output = new StringBuilder();
-	    try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-	        String line;
-	        while ((line = reader.readLine()) != null) {
-	            output.append(line).append("\n");
-	        }
-	    }
+		Process process = processBuilder.start();
 
-	    int exitCode = process.waitFor();
-	    System.out.println("Salida Python:\n" + output);
-	    System.out.println("Código de salida: " + exitCode);
+		// Leer la salida del script
+		StringBuilder output = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				output.append(line).append("\n");
+			}
+		}
 
-	    return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
+		int exitCode = process.waitFor();
+		System.out.println("Salida Python:\n" + output);
+		System.out.println("Código de salida: " + exitCode);
+
+		return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
 	}
 
-	 private final EnviromentConfig envConfig = new EnviromentConfig();
-	    
-	  // Obtención de las credenciales desde las variables de entorno
-    private final String clientId = envConfig.getEntry("gmailClientId"); // Debe estar en el contexto del Tomcat
-    private final String clientSecret = envConfig.getEntry("gmailClientSecret"); // Debe estar en el contexto del Tomcat
-    private final String redirectUri = envConfig.getEntry("redirectUri"); // Debe estar en el contexto del Tomcat
+	private final EnviromentConfig envConfig = new EnviromentConfig();
+
+	// Obtención de las credenciales desde las variables de entorno
+	private final String clientId = envConfig.getEntry("gmailClientId"); // Debe estar en el contexto del Tomcat
+	private final String clientSecret = envConfig.getEntry("gmailClientSecret"); // Debe estar en el contexto del Tomcat
+	private final String redirectUri = envConfig.getEntry("redirectUri"); // Debe estar en el contexto del Tomcat
 
 	@RequestMapping(value = { "/getToken" }, method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK) // Indica el estado HTTP de la respuesta
 	public String getToken(@RequestParam("code") String authorizationCode) throws IOException, InterruptedException {
-		
-        return "Refresh Token: ";
+
+		return "Refresh Token: ";
 
 	}
-	
-	   private String extractRefreshToken(String response) {
-	        // Lógica para extraer el refresh token del cuerpo de la respuesta JSON
-	        // Puedes usar una biblioteca como Jackson para convertir la respuesta JSON a un objeto
-	        // y extraer el refresh token
-	        return "REFRESH_TOKEN";  // Ejemplo: extraer el token del JSON
+
+	@RequestMapping(value = { "/sendEmailOption2" }, method = RequestMethod.POST)
+	@ResponseStatus(HttpStatus.OK)
+	public void sendEmailOption2(
+	    @RequestParam("to") String to,
+	    @RequestParam(value = "cc", required = false) String cc,
+	    @RequestParam("subject") String subject,
+	    @RequestParam("from") String sender,
+	    @RequestParam("html") String html,
+	    @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments
+	) throws Exception {
+
+	    MimeMessage mimeMessage = mailSender.createMimeMessage();
+	    mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
+
+	    try {
+	        Map<String, String> inlineImage = new HashMap<>();
+	        String body = Constant.getCharacterEmail(html); // limpia caracteres especiales
+
+	        final Matcher matcher = imgRegExp.matcher(body);
+	        int i = 0;
+
+	        while (matcher.find()) {
+	            String src = matcher.group();
+	            String srcToken = "src=\"";
+	            int x = src.indexOf(srcToken);
+	            if (x != -1) {
+	                int y = src.indexOf("\"", x + srcToken.length());
+	                if (y != -1) {
+	                    String srcText = src.substring(x + srcToken.length(), y);
+	                    if (srcText.startsWith("data:image/")) {
+	                        String[] parts = srcText.split(",", 2);
+	                        if (parts.length == 2) {
+	                            String cid = "image" + i;
+	                            String newSrc = src.replace(srcText, "cid:" + cid);
+	                            inlineImage.put(cid, parts[1]);
+	                            body = body.replace(src, newSrc);
+	                            i++;
+	                        }
+	                    }
+	                }
+	            }
+	        }
+
+	        mimeMessage.setSubject(subject);
+	        mimeMessage.setSender(new InternetAddress(sender));
+	        mimeMessage.setFrom(new InternetAddress(sender));
+
+	        MimeMultipart mixedMultipart = new MimeMultipart("mixed");
+	        MimeMultipart relatedMultipart = new MimeMultipart("related");
+
+	        MimeBodyPart htmlPart = new MimeBodyPart();
+	        htmlPart.setContent(body, "text/html; charset=utf-8");
+	        relatedMultipart.addBodyPart(htmlPart);
+
+	        for (Map.Entry<String, String> entry : inlineImage.entrySet()) {
+	            PreencodedMimeBodyPart imagePart = new PreencodedMimeBodyPart("base64");
+	            imagePart.setHeader("Content-ID", "<" + entry.getKey() + ">");
+	            imagePart.setDisposition(MimeBodyPart.INLINE);
+	            imagePart.setContent(entry.getValue(), "image/png");
+	            relatedMultipart.addBodyPart(imagePart);
+	        }
+
+	        MimeBodyPart relatedBodyPart = new MimeBodyPart();
+	        relatedBodyPart.setContent(relatedMultipart);
+	        mixedMultipart.addBodyPart(relatedBodyPart);
+
+	        // Adjuntos externos (ahora como MultipartFile)
+	        if (attachments != null && !attachments.isEmpty()) {
+	            for (MultipartFile file : attachments) {
+	                String filename = file.getOriginalFilename();
+	                String contentType = file.getContentType();
+	                if (contentType == null) {
+	                    contentType = URLConnection.getFileNameMap().getContentTypeFor(filename);
+	                    if (contentType == null) {
+	                        contentType = "application/octet-stream";
+	                    }
+	                }
+	                MimeBodyPart attachmentPart = new MimeBodyPart();
+	                DataSource ds = new ByteArrayDataSource(file.getBytes(), contentType);
+	                attachmentPart.setDataHandler(new DataHandler(ds));
+	                attachmentPart.setFileName(MimeUtility.encodeText(filename, "UTF-8", null));
+	                mixedMultipart.addBodyPart(attachmentPart);
+	            }
+	        }
+
+	        mimeMessage.setContent(mixedMultipart);
+
+	        for (String toUser : to.split(",")) {
+	            mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.trim()));
+	        }
+
+	        if (cc != null && !cc.trim().isEmpty()) {
+	            for (String ccUser : cc.split(",")) {
+	                mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser.trim()));
+	            }
+	        }
+
+	        sendEmailUsingOAuth(mimeMessage);
+
+	    } catch (Exception e) {
+	        Sentry.capture(e, "email");
+	        throw e;
 	    }
+	}
+	@RequestMapping(value = { "/sendEmailNew" }, method = RequestMethod.POST)
+	@ResponseStatus(HttpStatus.OK)
+	public void sendMail(@RequestBody Map<String, String> payload) throws Exception {
+		
+		String to = payload.get("to"); 
+		String cc = payload.get("cc");
+		String subject = payload.get("subject");
+		String html = payload.get("html"); 
+		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
+		try {
+			Map<String, String> inlineImage = new HashMap<>();
+			String body = html;
+			body = Constant.getCharacterEmail(body);
+			final Matcher matcher = imgRegExp.matcher(body);
+			int i = 0;
+			while (matcher.find()) {
+				String src = matcher.group();
+				String srcToken = "src=\"";
+				int x = src.indexOf(srcToken);
+				if (x != -1) {
+				    int y = src.indexOf("\"", x + srcToken.length());
+				    if (y != -1) {
+				        String srcText = src.substring(x + srcToken.length(), y);
+				        // Ya aquí puedes seguir como antes
+				        if (srcText.startsWith("data:image/")) {
+				            String[] parts = srcText.split(",", 2);
+				            if (parts.length == 2) {
+				                String cid = "image" + i;
+				                String newSrc = src.replace(srcText, "cid:" + cid);
+				                inlineImage.put(cid, parts[1]);
+				                body = body.replace(src, newSrc);
+				                i++;
+				            }
+				        }
+				    }
+				}
+
+			}
+			mimeMessage.setSubject(subject);
+			mimeMessage.setSender(new InternetAddress("releaseice@soin.co.cr"));
+			mimeMessage.setFrom(new InternetAddress("releaseice@soin.co.cr"));
+
+			BodyPart bp = new MimeBodyPart();
+			bp.setContent(body, "text/html");
+
+			MimeMultipart mmp = new MimeMultipart();
+			mmp.addBodyPart(bp);
+
+			Iterator<Map.Entry<String, String>> it = inlineImage.entrySet().iterator();
+			while (it.hasNext()) {
+				Map.Entry<String, String> pairs = it.next();
+				PreencodedMimeBodyPart pmp = new PreencodedMimeBodyPart("base64");
+				pmp.setHeader("Content-ID", "<" + pairs.getKey() + ">");
+				pmp.setDisposition(MimeBodyPart.INLINE);
+				pmp.setContent(pairs.getValue(), "image/png");
+				mmp.addBodyPart(pmp);
+			}
+
+			mimeMessage.setContent(mmp);
+
+			for (String toUser : to.split(",")) {
+				mimeMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(toUser));
+			}
+
+			if (cc != null && !cc.trim().isEmpty()) {
+				for (String ccUser : cc.split(",")) {
+					mimeMessage.addRecipient(javax.mail.Message.RecipientType.CC, new InternetAddress(ccUser));
+				}
+			}
+
+			// Enviar correo utilizando el servicio Gmail API (OAuth)
+			sendEmailUsingOAuth(mimeMessage);
+		} catch (Exception e) {
+			Sentry.capture(e, "email");
+			throw e;
+		}
+	}
 	
+	@RequestMapping(value = { "/sendEmailOption1" }, method = RequestMethod.POST)
+	@ResponseStatus(HttpStatus.OK)
+	public void sendEmailOption1(@RequestBody PEmailRequest payload) throws Exception {
+
+	    String to = payload.to;
+	    String cc = payload.cc;
+	    String subject = payload.subject;
+	    String sender = payload.from;
+	    String html = payload.html;
+	    List<PAttachment> attachments = payload.attachments;
+
+	    MimeMessage mimeMessage = mailSender.createMimeMessage();
+	    mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
+
+	    try {
+	        Map<String, String> inlineImage = new HashMap<>();
+	        String body = Constant.getCharacterEmail(html); // limpia caracteres especiales
+
+	        final Matcher matcher = imgRegExp.matcher(body);
+	        int i = 0;
+
+	        while (matcher.find()) {
+	            String src = matcher.group();
+	            String srcToken = "src=\"";
+	            int x = src.indexOf(srcToken);
+	            if (x != -1) {
+	                int y = src.indexOf("\"", x + srcToken.length());
+	                if (y != -1) {
+	                    String srcText = src.substring(x + srcToken.length(), y);
+	                    if (srcText.startsWith("data:image/")) {
+	                        String[] parts = srcText.split(",", 2);
+	                        if (parts.length == 2) {
+	                            String cid = "image" + i;
+	                            String newSrc = src.replace(srcText, "cid:" + cid);
+	                            inlineImage.put(cid, parts[1]);
+	                            body = body.replace(src, newSrc);
+	                            i++;
+	                        }
+	                    }
+	                }
+	            }
+	        }
+
+	        mimeMessage.setSubject(subject);
+	        mimeMessage.setSender(new InternetAddress(sender));
+	        mimeMessage.setFrom(new InternetAddress(sender));
+
+	        // MIME: "mixed" (para adjuntos) y "related" (para HTML con imágenes inline)
+	        MimeMultipart mixedMultipart = new MimeMultipart("mixed");
+	        MimeMultipart relatedMultipart = new MimeMultipart("related");
+
+	        MimeBodyPart htmlPart = new MimeBodyPart();
+	        htmlPart.setContent(body, "text/html; charset=utf-8");
+	        relatedMultipart.addBodyPart(htmlPart);
+
+	        for (Map.Entry<String, String> entry : inlineImage.entrySet()) {
+	            PreencodedMimeBodyPart imagePart = new PreencodedMimeBodyPart("base64");
+	            imagePart.setHeader("Content-ID", "<" + entry.getKey() + ">");
+	            imagePart.setDisposition(MimeBodyPart.INLINE);
+	            imagePart.setContent(entry.getValue(), "image/png");
+	            relatedMultipart.addBodyPart(imagePart);
+	        }
+
+	        MimeBodyPart relatedBodyPart = new MimeBodyPart();
+	        relatedBodyPart.setContent(relatedMultipart);
+	        mixedMultipart.addBodyPart(relatedBodyPart);
+
+	        if (attachments != null && !attachments.isEmpty()) {
+	        	  for (PAttachment attachment : attachments) {
+	        	    String filename = attachment.filename;
+	        	    String base64Content = attachment.content;
+	        	    // 1) si viene con prefijo "data:…;base64,", lo quitamos
+	        	    if (base64Content != null && base64Content.contains(",")) {
+	        	      base64Content = base64Content.split(",", 2)[1];
+	        	    }
+	        	    // 2) limpiamos solo espacios y saltos de línea (no el padding)
+	        	    base64Content = base64Content.replaceAll("\\s+", "");
+	        	    // 3) decodificamos
+	        	    byte[] fileBytes;
+	        	    try {
+	        	      fileBytes = Base64.getDecoder().decode(base64Content);
+	        	    } catch (IllegalArgumentException iae) {
+	        	      throw new IllegalArgumentException(
+	        	        "Error decodificando attachment " + filename
+	        	        + " (longitud=" + base64Content.length() + ")", iae
+	        	      );
+	        	    }
+	        	    // 4) averiguamos el contentType igual que antes
+	        	    String contentType = URLConnection
+	        	      .getFileNameMap()
+	        	      .getContentTypeFor(filename);
+	        	    if (contentType == null) {
+	        	      try (InputStream is = new ByteArrayInputStream(fileBytes)) {
+	        	        contentType = URLConnection.guessContentTypeFromStream(is);
+	        	      } catch (IOException e) { /* ignore */ }
+	        	    }
+	        	    if (contentType == null) {
+	        	      contentType = "application/octet-stream";
+	        	    }
+	        	    // 5) creamos la parte MIME
+	        	    MimeBodyPart attachmentPart = new MimeBodyPart();
+	        	    DataSource ds = new ByteArrayDataSource(fileBytes, contentType);
+	        	    attachmentPart.setDataHandler(new DataHandler(ds));
+	        	    attachmentPart.setFileName(
+	        	      MimeUtility.encodeText(filename, "UTF-8", null)
+	        	    );
+	        	    mixedMultipart.addBodyPart(attachmentPart);
+	        	  }
+	        	}
+
+
+	        mimeMessage.setContent(mixedMultipart);
+
+	        for (String toUser : to.split(",")) {
+	            mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser.trim()));
+	        }
+
+	        if (cc != null && !cc.trim().isEmpty()) {
+	            for (String ccUser : cc.split(",")) {
+	                mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser.trim()));
+	            }
+	        }
+
+	        // Método personalizado para envío (con OAuth, como indicaste)
+	        sendEmailUsingOAuth(mimeMessage);
+
+	    } catch (Exception e) {
+	        Sentry.capture(e, "email");
+	        throw e;
+	    }
+	}
+
+
+	private void sendEmailUsingOAuth(MimeMessage mimeMessage) throws Exception {
+		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+		mimeMessage.writeTo(buffer);
+		byte[] bytes = buffer.toByteArray();
+		String encodedEmail = Base64.getUrlEncoder().encodeToString(bytes);
+
+		com.google.api.services.gmail.model.Message message = new com.google.api.services.gmail.model.Message();
+		message.setRaw(encodedEmail);
+		GmailConfig gmailConfig = new GmailConfig();
+		gmailConfig.gmailService().users().messages().send("me", message).execute();
+	}
+
+	private String extractRefreshToken(String response) {
+		// Lógica para extraer el refresh token del cuerpo de la respuesta JSON
+		// Puedes usar una biblioteca como Jackson para convertir la respuesta JSON a un
+		// objeto
+		// y extraer el refresh token
+		return "REFRESH_TOKEN"; // Ejemplo: extraer el token del JSON
+	}
+
 }

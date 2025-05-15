@@ -125,6 +125,15 @@ function initRFCTable() {
 						"mDataProp" : "systemInfo.name"
 					},
 					{
+						"sClass" : "block-with-text",
+						"mRender" : function(data, type, row, meta) {
+							if(row.reasonChange)
+								return row.reasonChange;
+							else
+								return 'Sin razon de cambio seleccionada';
+						},
+					},
+					{
 						
 						"mDataProp" : "requestDateBegin"
 					},
@@ -178,9 +187,19 @@ function initRFCTable() {
 				            var fechaInicio = moment(data.requestDateBegin, 'DD/MM/YYYY hh:mm A');
 				            var ahora = moment();
 				            if (fechaInicio.isBefore(ahora)&& data.status.name === 'Solicitado') {
-				            	$(row).css('background-color', '#e81e61ff'); // O puedes usar 'red' si prefieres.
+				            	$(row).css('background-color', '#e81e61ff'); // O
+																				// puedes
+																				// usar
+																				// 'red'
+																				// si
+																				// prefieres.
 				            }else if (data.status.name === 'Solicitado'){
-				            	$(row).css('background-color', '#ff9900ff'); // O puedes usar 'red' si prefieres.
+				            	$(row).css('background-color', '#ff9900ff'); // O
+																				// puedes
+																				// usar
+																				// 'red'
+																				// si
+																				// prefieres.
 				            }
 				        }
 			});

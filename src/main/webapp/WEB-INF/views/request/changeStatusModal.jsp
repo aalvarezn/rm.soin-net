@@ -14,8 +14,7 @@
 					<form id="changeStatusForm" action="">
 						<input type="hidden" name="${_csrf.parameterName}"
 							value="${_csrf.token}" /> <input type="hidden" id="idRequest"
-							value="" />
-
+							value="" /> <input type="hidden" id="statusRequest" value="" />
 						<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 m-b-10">
 							<label>N&uacute;mero Solicitud</label>
 							<div class="form-group">
@@ -111,8 +110,8 @@
 									envio de correo</label>
 								<div class="form-group m-b-0i">
 									<div class="form-line">
-										<textarea required="required" rows="2" cols="" id="emailNot" name="emailNot"
-											class="form-control"
+										<textarea required="required" rows="2" cols="" id="emailNot"
+											name="emailNot" class="form-control"
 											placeholder="Ingrese una nota del por que no se envia correo..."
 											style="height: 67px;" maxlength="200"></textarea>
 									</div>

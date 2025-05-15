@@ -165,6 +165,7 @@ function actionButton(index) {
 	var cont = getCont();
 	const button = document.getElementById(`${index}`);
 	console.log(button);
+	button.disabled = true;
 	var status = button.getAttribute('data-status');
 	if(status==1 || status==2){
 		Swal.fire({
@@ -178,36 +179,46 @@ function actionButton(index) {
 			confirmButtonColor: '#3085d6',
 			confirmButtonText: 'Aceptar',
 		}).then((result) => {
-			$.ajax({
-				type : "GET",
-				url : cont + "buttonInfra/" + "action /" + index,
-				data : {},
-				success : function(response) {
-					let firsTime=false;
-					switch (response.status) {
-					case 'success':
-						swal("Respuesta del servidor!",response.data,
-								"success", 4000);
-						verifyOneButton(index);
-						break;
-					case 'fail':
-						swal("Error!", response.exception, "error")
-						break;
-					case 'exception':
+			if (result.isConfirmed) {
+				swal("Se va procesar su accion por favor espere!",response.data,
+						"success", 6000);
+				$.ajax({
+					type : "GET",
+					url : cont + "buttonInfra/" + "action /" + index,
+					data : {},
+					success : function(response) {
+						let firsTime=false;
+						switch (response.status) {
+						case 'success':
+							swal("Respuesta del servidor!",response.data,
+									"success", 4000);
+							verifyOneButton(index);
+							break;
+						case 'fail':
+							swal("Error!", response.exception, "error")
+							break;
+						case 'exception':
+							
+							verifyOneButton(index);
+							swal("Error!", response.data, "warning");
+							
+							break;
+						default:
+							location.reload();
 						
-						verifyOneButton(index);
-						swal("Error!", response.data, "warning");
-						
-						break;
-					default:
-						location.reload();
-					
+						}
+						button.disabled = false;
+					},
+					error : function(x, t, m) {
+						notifyAjaxError(x, t, m);
+						button.disabled = false;
 					}
-				},
-				error : function(x, t, m) {
-					notifyAjaxError(x, t, m);
-				}
-			});
+				});
+			} else {
+				// Rehabilitar botón si cancela
+				button.disabled = false;
+			}
+			
 		});
 	}else{
 		$.ajax({
@@ -235,9 +246,11 @@ function actionButton(index) {
 					location.reload();
 				
 				}
+				button.disabled = false;
 			},
 			error : function(x, t, m) {
 				notifyAjaxError(x, t, m);
+				button.disabled = false;
 			}
 		});
 	}
