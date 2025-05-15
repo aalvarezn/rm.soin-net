@@ -392,6 +392,7 @@ public class ButtonInfraController extends BaseController {
 		} catch (Exception e) {
 			Sentry.capture(e, "buttonAction");
 			res.setStatus("exception");
+			res.setData(e.getMessage());
 			res.setException("Error al procesar consulta: " + e.toString());
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
