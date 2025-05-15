@@ -180,7 +180,7 @@ function actionButton(index) {
 			confirmButtonText: 'Aceptar',
 		}).then((result) => {
 			if (result.isConfirmed) {
-				swal("Se va procesar su accion por favor espere!",response.data,
+				swal("Se va procesar su accion !","Espere por favor",
 						"success", 6000);
 				$.ajax({
 					type : "GET",
@@ -200,7 +200,7 @@ function actionButton(index) {
 						case 'exception':
 							
 							verifyOneButton(index);
-							swal("Error!", response.data, "warning");
+							swal("Error!", response.data, "error");
 							
 							break;
 						default:
