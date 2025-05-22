@@ -12,10 +12,12 @@
 	    options = jQuery.extend({
 	        focus: false,
 	        callback: true
+	        
 	    }, options);
 
 	    this.each(function() {
 	        var id = $(this).attr('id');
+	        console.log(" ID del campo actual:", id);
 	        var tagslist = $(this).val().split(_getDelimiter(delimiter[id]));
 	        if (tagslist[0] === '') tagslist = [];
 
@@ -26,7 +28,6 @@
 
 	       
 	        if (errorMessage.length === 0) {
-	            console.log("⚠ Creando <label> de error...");
 	            $('#' + id + '_tagsinput').after(
 	                '<label id="' + errorMessageId + '" class="error fieldError activeError" ' +
 	                'style="color: #d32f2f; background: #ffefef; font-size: 12px; padding: 6px 10px; ' +
@@ -37,35 +38,56 @@
 	            errorMessage = $('#' + errorMessageId);
 	        }
 
-	       
-	        var isValidEmail = _validateTag(value, inputSettings, tagslist, delimiter);
-
-	        if (!isValidEmail) {  
-	            errorMessage.stop(true, true).fadeIn(300).css('display', 'inline-block'); // Evita superposiciones
-	            inputField.addClass('error'); 
-	        } else {
-	            setTimeout(function() {
-	                errorMessage.stop(true, true).fadeOut(500); // Desaparece en 500ms
-	            }, 200); // Pequeño delay para una transición más natural
-	            inputField.removeClass('error'); 
+	      //Christopher Ávila Castillo 19/05/2025
+	     //Se valida si el campo es de correo o es un input con ID distinto
+	        var isValidEmail = true; // Asumir válido por defecto
+	        if (['senders', 'cc', 'to'].includes(id)) {
+	            isValidEmail = _validateTag(value, inputSettings[id], tagslist, delimiter[id], id);
 	        }
 
+	   
+	     if ((inputSettings[id].unique && $(this).tagExist(value))) {
+	         inputField.addClass('error');
 
-	    
+	         // Solo mostrar mensaje si este campo es el de correos
+	         if (['senders', 'cc', 'to'].includes(id)) {
+	        	    // Mostrar mensaje de error
+	        	    errorMessage.text('*El correo ingresado no es v\u00e1lido o ya fue ingresado. Asegúrate de escribirlo correctamente (ej: nombre@dominio.com).');
+	        	    errorMessage.css({ visibility: 'visible', display: 'block' });
+
+	        	    
+	        	    setTimeout(function() {
+	        	        // Ocultar el mensaje de error después de el tiempo indicado
+	        	        errorMessage.hide();
+	        	        inputField.removeClass('error');
+	        	    },10000); 
+	        	} else {
+	        	    // En campos que no validan email, ocultar error
+	        	    errorMessage.hide();
+	        	    //inputField.val('');  
+	        	}
+	 	}
+
 	        if (value === '') {
-	            inputField.removeClass('error');
+	            //inputField.removeClass('error');
 	            errorMessage.hide(); 
 	            return false;
 	        }
-	        if ((inputSettings[id].unique && $(this).tagExist(value)) || !_validateTag(value, inputSettings[id], tagslist, delimiter[id])) {
-	            inputField.addClass('error'); 
+	        
+	         //Christopher Ávila Castillo 19/05/2025
+	        //Se cambia la validacion de los inputs, para que ahora se obtenga el ID del input
+	        if ((inputSettings[id].unique && $(this).tagExist(value)) ||
+	        	    !_validateTag(value, inputSettings[id], tagslist, delimiter[id], id)) {
+	        	 if (['senders', 'cc', 'to'].includes(id)){
+	        	inputField.addClass('error'); 
 	            errorMessage.text('*El correo ingresado no es v\u00E1lido o ya se a ingresado.Por favor, aseg\u00FArate de escribirlo correctamente, con el formato adecuado (ejemplo: nombre@dominio.com).');
 	            errorMessage.css('visibility', 'visible'); 
 	            errorMessage.css('display', 'block'); 
-	            //console.log("Mostrando mensaje de error:", errorMessage.text());
+	            console.log("Mostrando mensaje de error:", inputSettings[id]);
 	            console.log("Mensaje de error visible:", errorMessage.is(':visible'));
 	            inputField.val(''); 
 	            return false;
+	        	 }
 	        }
 
 	        
@@ -113,7 +135,7 @@
 			var id = $(this).attr('id');
 
 			var old = $(this).val().split(_getDelimiter(delimiter[id]));
-
+            console.log("estoy borrando el id:",id)
 			$('#' + id + '_tagsinput .tag').remove();
 			
 			var str = '';
@@ -362,51 +384,39 @@
 		}
 	};
 	
-	var _validateTag = function(value, inputSettings, tagslist, delimiter) {
+	//Christopher Ávila Castillo 19/05/2025
+	//Se validan los campos de correo, se agregan todas las estadarizaciones de correo
+	var _validateTag = function(value, inputSettings, tagslist, delimiter, id) {
+	    var validateInputEmail = ['senders', 'cc', 'to'].includes(id);
+
+	    if (!value || value.trim() === '') {
+	        return false;
+	    }
+
 	    var result = true;
 
-	    // Verificar si el valor está vacío
 	    if (value === '') result = false;
-	    if (value.length < inputSettings.minChars) result = false; // Longitud mínima de caracteres
+	    if (value.length < inputSettings.minChars) result = false;
 	    if (inputSettings.maxChars !== null && value.length > inputSettings.maxChars) result = false;
 	    if (inputSettings.limit !== null && tagslist.length >= inputSettings.limit) result = false;
 
-	    // Verificar que el valor contiene el símbolo '@'
-	    if (!value.includes('@')) {
-	        result = false;
-	        return result;
+	    // Validar como email solo si es un campo tipo 'senders', 'cc', 'to'
+	    if (validateInputEmail) {
+	        if (!value.includes('@')) return false;
+
+	        var emailParts = value.split('@');
+	        if (emailParts.length > 1 && emailParts[0].length < 3) result = false;
+	        if (value.startsWith('.') || /^[\.\-\/_]/.test(value)) result = false;
+
+	        var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+	        if (!emailPattern.test(value) || /[áéíóúÁÉÍÓÚ]/.test(value)) result = false;
+
+	        var validDomains = ['gmail.com', 'yahoo.com', 'hotmail.com'];
+	        var domain = emailParts[1] ? emailParts[1].toLowerCase() : '';
+	        if (!validDomains.includes(domain)) result = false;
 	    }
 
-	    // Separar el correo en partes antes y después del '@'
-	    var emailParts = value.split('@');
-	    if (emailParts.length > 1 && emailParts[0].length < 3) {
-	        result = false; // Nombre de usuario antes del '@' debe tener al menos 3 caracteres
-	    }
-	    
-	    if (value.startsWith('.')) {
-	        //console.log("El correo no puede empezar con un punto (.)");
-	        result = false;
-	    }
-	    if (/^[\.\-\/_]/.test(value)) {
-	        //console.log("El correo no puede empezar con '.', '-' o '/'.");
-	        result = false;
-	    }
-	   
-	    var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-	    // Verificar si contiene tildes o no es un email válido
-	    if (!emailPattern.test(value) || /[áéíóúÁÉÍÓÚ]/.test(value)) {
-	        console.log("⚠ El correo contiene caracteres no válidos (tildes).");
-	        result = false;
-	    }
-
-	    var validDomains = ['gmail.com', 'yahoo.com', 'hotmail.com']; // Lista de dominios válidos
-	    var domain = emailParts[1].toLowerCase();
-
-	   
-	    if (!validDomains.includes(domain)) {
-	        result = false;
-	    }
-
+	    // Validación de delimitadores (se aplica siempre)
 	    if (typeof delimiter === 'string') {
 	        if (value.indexOf(delimiter) > -1) result = false;
 	    } else {
@@ -420,6 +430,7 @@
 
 	    return result;
 	};
+
 
 
 	var _checkDelimiter = function(event) {
@@ -461,4 +472,5 @@
 		 
 		 return [];
 	 };
+	
 })(jQuery);
