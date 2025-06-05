@@ -87,7 +87,7 @@
 									<textarea required="required" rows="2" cols="" id="motive"
 										name="motive" class="form-control"
 										placeholder="Ingrese un motivo..." style="height: 67px;"
-										maxlength="250"></textarea>
+										maxlength="4000"></textarea>
 								</div>
 								<label id="motive_error" class="error fieldError" for="name"
 									style="visibility: hidden;">Campo Requerido.</label>
@@ -143,7 +143,7 @@
 										<textarea rows="2" cols="" id="note" name="note"
 											class="form-control"
 											placeholder="Ingrese una nota adicional al correo..."
-											style="height: 67px;" maxlength="200"></textarea>
+											style="height: 67px;" maxlength="4000"></textarea>
 									</div>
 
 								</div>
