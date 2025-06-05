@@ -411,9 +411,6 @@
 	        var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 	        if (!emailPattern.test(value) || /[áéíóúÁÉÍÓÚ]/.test(value)) result = false;
 
-	        var validDomains = ['gmail.com', 'yahoo.com', 'hotmail.com'];
-	        var domain = emailParts[1] ? emailParts[1].toLowerCase() : '';
-	        if (!validDomains.includes(domain)) result = false;
 	    }
 
 	    // Validación de delimitadores (se aplica siempre)
