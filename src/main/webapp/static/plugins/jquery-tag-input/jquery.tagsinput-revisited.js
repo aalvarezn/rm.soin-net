@@ -316,25 +316,49 @@
 		}
 	};
 	
-	var _validateTag = function(value, inputSettings, tagslist, delimiter) {
-		var result = true;
-		
-		if (value === '') result = false;
-		if (value.length < inputSettings.minChars) result = false;
-		if (inputSettings.maxChars !== null && value.length > inputSettings.maxChars) result = false;
-		if (inputSettings.limit !== null && tagslist.length >= inputSettings.limit) result = false;
-		if (inputSettings.validationPattern !== null && !inputSettings.validationPattern.test(value)) result = false;
-		
-		if (typeof delimiter === 'string') {
-			if (value.indexOf(delimiter) > -1) result = false;
-		} else {
-			$.each(delimiter, function(index, _delimiter) {
-				if (value.indexOf(_delimiter) > -1) result = false;
-				return false;
-			});
-		}
-		
-		return result;
+	//Christopher Ávila Castillo 19/05/2025
+	//Se validan los campos de correo, se agregan todas las estadarizaciones de correo
+	var _validateTag = function(value, inputSettings, tagslist, delimiter, id) {
+	    var validateInputEmail = ['senders', 'cc', 'to'].includes(id);
+
+	    if (!value || value.trim() === '') {
+	        return false;
+	    }
+
+	    var result = true;
+
+	    if (value === '') result = false;
+	    if (value.length < inputSettings.minChars) result = false;
+	    if (inputSettings.maxChars !== null && value.length > inputSettings.maxChars) result = false;
+	    if (inputSettings.limit !== null && tagslist.length >= inputSettings.limit) result = false;
+
+	    // Validar como email solo si es un campo tipo 'senders', 'cc', 'to'
+	    if (validateInputEmail) {
+	        if (!value.includes('@')) return false;
+
+	        var emailParts = value.split('@');
+	        if (emailParts.length > 1 && emailParts[0].length < 3) result = false;
+	        if (value.startsWith('.') || /^[\.\-\/_]/.test(value)) result = false;
+
+	        var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+	        if (!emailPattern.test(value) || /[áéíóúÁÉÍÓÚ]/.test(value)) result = false;
+
+	    }
+
+	    // Validación de delimitadores (se aplica siempre)
+	    if (typeof delimiter === 'string') {
+	        if (value.indexOf(delimiter) > -1) result = false;
+	    } else {
+	        $.each(delimiter, function(index, _delimiter) {
+	            if (value.indexOf(_delimiter) > -1) {
+	                result = false;
+	                return false;
+	            }
+	        });
+	    }
+
+	    return result;
+
 	};
  
 	var _checkDelimiter = function(event) {
