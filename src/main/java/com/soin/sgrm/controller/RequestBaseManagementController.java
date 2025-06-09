@@ -81,7 +81,6 @@ import com.soin.sgrm.utils.CommonUtils;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
 
-
 @Controller
 @RequestMapping("/management/request")
 public class RequestBaseManagementController extends BaseController {
@@ -143,7 +142,7 @@ public class RequestBaseManagementController extends BaseController {
 
 	@Autowired
 	PRequestBaseR1Service prequestBaseR1Service;
-	
+
 	@Autowired
 	PRequestBaseR1FastService prequestBaseR1FastService;
 
@@ -198,7 +197,7 @@ public class RequestBaseManagementController extends BaseController {
 			if (profileActive().equals("oracle")) {
 				List<System> systems = systemService.list();
 				List<StatusRequest> statuses = statusService.findAll();
-				List<TypePetition> typePetitions = typePetitionService.findAll();
+				List<TypePetition> typePetitions = typePetitionService.listTypePetition();
 				List<Errors_Requests> errors = errorService.findAll();
 				model.addAttribute("statuses", statuses);
 				model.addAttribute("typePetitions", typePetitions);
@@ -207,7 +206,7 @@ public class RequestBaseManagementController extends BaseController {
 			} else if (profileActive().equals("postgres")) {
 				List<PSystem> systems = psystemService.list();
 				List<PStatusRequest> statuses = pstatusService.findAll();
-				List<PTypePetition> typePetitions = ptypePetitionService.findAll();
+				List<PTypePetition> typePetitions = ptypePetitionService.listTypePetition();
 				List<PErrors_Requests> errors = perrorService.findAll();
 				model.addAttribute("statuses", statuses);
 				model.addAttribute("typePetitions", typePetitions);
@@ -262,10 +261,10 @@ public class RequestBaseManagementController extends BaseController {
 						dateRange, systemId, typePetitionId);
 				return requests;
 			} else if (profileActive().equals("postgres")) {
-				
+
 				JsonSheet<?> requests = new JsonSheet<>();
-				requests = prequestBaseR1FastService.findAllRequest(sEcho, iDisplayStart, iDisplayLength, sSearch, statusId,
-						dateRange, systemId, typePetitionId);
+				requests = prequestBaseR1FastService.findAllRequest(sEcho, iDisplayStart, iDisplayLength, sSearch,
+						statusId, dateRange, systemId, typePetitionId);
 				return requests;
 			}
 
@@ -408,7 +407,8 @@ public class RequestBaseManagementController extends BaseController {
 										" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
 										requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
 										senders, emailNotify, subject, requestBaseNew.getMotive(), note,
-										"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+										"RM-P2-R5|Registro evidencia de instalación",
+										requestBaseNew.getUser().getEmail());
 							} catch (Exception e) {
 								Sentry.capture(e, "request");
 							}
@@ -435,7 +435,8 @@ public class RequestBaseManagementController extends BaseController {
 										" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
 										requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
 										senders, emailNotify, subject, requestBaseNew.getMotive(), note,
-										"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+										"RM-P2-R5|Registro evidencia de instalación",
+										requestBaseNew.getUser().getEmail());
 							} catch (Exception e) {
 								Sentry.capture(e, "release");
 							}
@@ -456,6 +457,7 @@ public class RequestBaseManagementController extends BaseController {
 				requestBase.setRequestDate(dateFormatNow);
 
 				requestBase.setMotive(motive);
+				String motiveNote = requestBase.getMotive();
 				PRequestBase requestBaseNew = new PRequestBase();
 				requestBaseNew.setCodeProyect(requestBase.getCodeProyect());
 				requestBaseNew.setFiles(requestBase.getFiles());
@@ -483,6 +485,7 @@ public class RequestBaseManagementController extends BaseController {
 					requestError.setError(error);
 					requestError.setRequest(requestBaseNew);
 					requestError.setObservations(motive);
+					errorVer = true;
 					Timestamp dateFormat = CommonUtils.convertStringToTimestamp(dateChange, "dd/MM/yyyy hh:mm a");
 					requestError.setErrorDate(dateFormat);
 					prequestErrorService.save(requestError);
@@ -545,7 +548,7 @@ public class RequestBaseManagementController extends BaseController {
 				if (sendEmail) {
 
 					if (!errorVer) {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(30).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(30).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						String statusName = status.getName();
 						PEmailTemplate email = new PEmailTemplate();
@@ -563,7 +566,8 @@ public class RequestBaseManagementController extends BaseController {
 										" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
 										requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
 										senders, emailNotify, subject, requestBaseNew.getMotive(), note,
-										"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+										"RM-P2-R5|Registro evidencia de instalación",
+										requestBaseNew.getUser().getEmail());
 							} catch (Exception e) {
 								Sentry.capture(e, "request");
 							}
@@ -571,7 +575,7 @@ public class RequestBaseManagementController extends BaseController {
 						});
 						newThread.start();
 					} else {
-						Integer idTemplate = Integer.parseInt(parameterService.findByCode(31).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparameterService.findByCode(31).getParamValue());
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate);
 						String statusName = status.getName();
 						String typeError = error.getName();
@@ -586,11 +590,24 @@ public class RequestBaseManagementController extends BaseController {
 						String subject = getSubject(email, requestBaseNew);
 						Thread newThread = new Thread(() -> {
 							try {
-								pemailService.sendMailNotifyChangeStatusError(typeError, requestBaseNew.getNumRequest(),
-										" de la Solicitud " + requestBaseNew.getTypePetition().getCode(), statusName,
-										requestBaseNew.getOperator(), requestBaseNew.getRequestDate(), userLogin,
-										senders, emailNotify, subject, requestBaseNew.getMotive(), note,
-										"RM-P2-R5|Registro evidencia de instalación",requestBaseNew.getUser().getEmail());
+								if (note.trim().equals("")) {
+									pemailService.sendMailNotifyChangeStatusError(typeError,
+											requestBaseNew.getNumRequest(),
+											" de la Solicitud " + requestBaseNew.getTypePetition().getCode(),
+											statusName, requestBaseNew.getOperator(), requestBaseNew.getRequestDate(),
+											userLogin, senders, emailNotify, subject, requestBaseNew.getMotive(),
+											motiveNote, "RM-P2-R5|Registro evidencia de instalación",
+											requestBaseNew.getUser().getEmail());
+								} else {
+									pemailService.sendMailNotifyChangeStatusError(typeError,
+											requestBaseNew.getNumRequest(),
+											" de la Solicitud " + requestBaseNew.getTypePetition().getCode(),
+											statusName, requestBaseNew.getOperator(), requestBaseNew.getRequestDate(),
+											userLogin, senders, emailNotify, subject, requestBaseNew.getMotive(), note,
+											"RM-P2-R5|Registro evidencia de instalación",
+											requestBaseNew.getUser().getEmail());
+								}
+
 							} catch (Exception e) {
 								Sentry.capture(e, "release");
 							}
@@ -617,31 +634,20 @@ public class RequestBaseManagementController extends BaseController {
 			res.setStatus("success");
 			if (profileActive().equals("oracle")) {
 				RequestBase requestBase = requestBaseService.findById(id);
-				if (requestBase.getStatus().getName().equals("Borrador")) {
+				StatusRequest status = statusService.findByKey("name", "Anulado");
+				requestBase.setStatus(status);
+				requestBase.setMotive(status.getReason());
+				requestBase.setOperator(getUserLogin().getFullName());
+				requestBaseService.update(requestBase);
 
-					StatusRequest status = statusService.findByKey("name", "Anulado");
-					requestBase.setStatus(status);
-					requestBase.setMotive(status.getReason());
-					requestBase.setOperator(getUserLogin().getFullName());
-					requestBaseService.update(requestBase);
-
-				} else {
-					res.setStatus("fail");
-					res.setException("La acción no se pudo completar, la solicitud no esta en estado de Borrador.");
-				}
 			} else if (profileActive().equals("postgres")) {
 				PRequestBase requestBase = prequestBaseService.findById(id);
-				if (requestBase.getStatus().getName().equals("Borrador")) {
-					PStatusRequest status = pstatusService.findByKey("name", "Anulado");
-					requestBase.setStatus(status);
-					requestBase.setMotive(status.getReason());
-					requestBase.setOperator(getUserLogin().getFullName());
-					prequestBaseService.update(requestBase);
+				PStatusRequest status = pstatusService.findByKey("name", "Anulado");
+				requestBase.setStatus(status);
+				requestBase.setMotive(status.getReason());
+				requestBase.setOperator(getUserLogin().getFullName());
+				prequestBaseService.update(requestBase);
 
-				} else {
-					res.setStatus("fail");
-					res.setException("La acción no se pudo completar, la solicitud no esta en estado de Borrador.");
-				}
 			}
 
 		} catch (Exception e) {
@@ -923,7 +929,5 @@ public class RequestBaseManagementController extends BaseController {
 
 		return email.getSubject();
 	}
-
-
 
 }

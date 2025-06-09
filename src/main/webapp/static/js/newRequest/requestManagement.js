@@ -3,7 +3,7 @@ var $dtRequests;
 var $formChangeStatus = $('#changeStatusForm');
 var $formChangeUser = $('#changeUserForm');
 var $trackingRequestForm = $('#trackingRequestForm');
-var switchStatus=false;
+var switchStatus=true;
 $(document).ready(function() {
 	$('input[name="daterange"]').daterangepicker({
 		"autoUpdateInput": false,
@@ -99,90 +99,119 @@ function refreshTable(){
 	$dtRequests.ajax.reload();
 }
 
-function initRFCTable() {
-	$dtRequests = $('#dtRequests').DataTable(
-			{
-				
-				'columnDefs' : [ {
-					'visible' : false,
-					'targets' : [ 0]
-				} ],
-				lengthMenu : [ [ 10, 25, 50, -1 ],
-					[ '10', '25', '50', 'Mostrar todo' ] ],
-					"iDisplayLength" : 10,
-					"language" : optionLanguaje,
-					"iDisplayStart" : 0,
-					"processing" : true,
-					"serverSide" : true,
-					"sAjaxSource" : getCont() + "management/request/list",
-					"fnServerParams" : function(aoData) {
-						aoData.push({"name": "dateRange", "value": $('#tableFilters input[name="daterange"]').val()},
-								{"name": "typePetitionId", "value": $('#tableFilters #typePetitionId').children("option:selected").val()},
-								{"name": "statusId", "value": $('#tableFilters #statusId').children("option:selected").val()},
-								{"name": "systemId", "value": $('#tableFilters #systemId').children("option:selected").val()}
-						);
-					},
-					"aoColumns" : [
-						{
-							"mDataProp" : "id",
-						},
-						{
-						
-						"mDataProp" : "numRequest"
-					},
-					{
-						
-						"mDataProp" : "systemInfo.name"
-					}
-					, {
-						"mRender" : function(data, type, row, meta) {
-							if(row.typePetition)
-								return row.typePetition.code;
-							else
-								return '';
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							return row.user.fullName;
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							return moment(row.requestDate).format('DD/MM/YYYY h:mm:ss a');
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							if(row.status)
-								return row.status.name;
-							else
-								return '';
-						},
-					}, {
-						"mRender" : function(data, type, row, meta) {
-							var options = '<div class="iconLine">';
-							if(row.status.name != 'Anulado') {
-								options = options
-								+ '<a onclick="confirmDeleteRequest('+row.id+')" title="Anular"><i class="material-icons gris" style="font-size: 25px;">highlight_off</i></a>';
-							}
-						
-							options = options
-							+ '<a onclick="changeStatusRequest('+row.id+')" title="Cambiar Estado"><i class="material-icons gris" style="font-size: 25px;">offline_pin</i></a>';
-							options = options
-							+ '<a onclick="openRequestTrackingModal('
-							+ row.id
-							+ ')" title="Rastreo"><i class="material-icons gris" style="font-size: 25px;">location_on</i> </a>';
-
-							options = options
-							+ '<a href="'
-							+ getCont()
-							+ 'request/summaryRequest-'
-							+ row.id
-							+ '" title="Resumen"><i class="material-icons gris">info</i></a> </div>';
-							return options;
-						},
+	function initRFCTable() {
+		$dtRequests = $('#dtRequests').DataTable(
+				{
+					
+					'columnDefs' : [ {
+						'visible' : false,
+						'targets' : [ 0]
 					} ],
-					ordering : false,
-			});
-}
+					lengthMenu : [ [ 10, 25, 50, -1 ],
+						[ '10', '25', '50', 'Mostrar todo' ] ],
+						"iDisplayLength" : 10,
+						"language" : optionLanguaje,
+						"iDisplayStart" : 0,
+						"processing" : true,
+						"serverSide" : true,
+						"sAjaxSource" : getCont() + "management/request/list",
+						"fnServerParams" : function(aoData) {
+							aoData.push({"name": "dateRange", "value": $('#tableFilters input[name="daterange"]').val()},
+									{"name": "typePetitionId", "value": $('#tableFilters #typePetitionId').children("option:selected").val()},
+									{"name": "statusId", "value": $('#tableFilters #statusId').children("option:selected").val()},
+									{"name": "systemId", "value": $('#tableFilters #systemId').children("option:selected").val()}
+							);
+						},
+						"aoColumns" : [
+							{
+								"mDataProp" : "id",
+							},
+							{
+							
+							"mDataProp" : "numRequest"
+						},
+						{
+							
+							"mDataProp" : "systemInfo.name"
+						},
+						{
+							"sClass" : "block-with-text",
+							  "mRender": function(data, type, row, meta) {
+							    const id = row.id;
+							    setTimeout(() => {
+							      getDescriptionRequest(id);
+							    }, 0);
+							    return `<span id="desc-${id}">Cargando...</span>`;
+							  }
+							}
+						,
+						{
+							"mRender" : function(data, type, row, meta) {
+								if(row.typePetition)
+									return row.typePetition.code;
+								else
+									return '';
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								return row.user.fullName;
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								return moment(row.requestDate).format('DD/MM/YYYY h:mm:ss a');
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								if(row.status)
+									return row.status.name;
+								else
+									return '';
+							},
+						}, {
+							"mRender" : function(data, type, row, meta) {
+								var options = '<div class="iconLine">';
+								if(row.status.name != 'Anulado') {
+									options = options
+									+ '<a onclick="confirmDeleteRequest('+row.id+')" title="Anular"><i class="material-icons gris" style="font-size: 25px;">highlight_off</i></a>';
+								}
+							
+								options = options
+								+ '<a onclick="changeStatusRequest('+row.id+')" title="Cambiar Estado"><i class="material-icons gris" style="font-size: 25px;">offline_pin</i></a>';
+								options = options
+								+ '<a onclick="openRequestTrackingModal('
+								+ row.id
+								+ ')" title="Rastreo"><i class="material-icons gris" style="font-size: 25px;">location_on</i> </a>';
+	
+								options = options
+								+ '<a href="'
+								+ getCont()
+								+ 'request/summaryRequest-'
+								+ row.id
+								+ '" title="Resumen"><i class="material-icons gris">info</i></a> </div>';
+								return options;
+							},
+						} ],
+						ordering : false,
+				});
+	}
+
+
+	function getDescriptionRequest(id) {
+		  $.ajax({
+		    type: "GET",
+		    url: getCont() + "/request/getDescription/" + id,
+		    timeout: 60000,
+		    success: function(response) {
+		      
+		      let description = response.description || response || "Sin descripción";
+		      $('#desc-' + id).text(description).css('font-size', '12px');
+		    },
+		    error: function(x, t, m) {
+		      $('#desc-' + id).text('Error');
+		      notifyAjaxError(x, t, m);
+		    }
+		  });
+		}
 
 function openRequestTrackingModal(idRequest) {
 	var dtRequests = $('#dtRequests').dataTable();
@@ -306,6 +335,7 @@ function changeStatusRequest(idRequest) {
 	let resultado=fusionarCorreos(rowData.typePetition.emailTemplate.cc ? rowData.typePetition.emailTemplate.cc:"",rowData.senders?rowData.senders:"");
 	$('.tagInitMail#senders').importTags(resultado ? resultado : "" );
 	$formChangeStatus.find('#idRequest').val(idRequest);
+	$formChangeStatus.find('#statusRequest').val(rowData.status.name);
 	$formChangeStatus.find('#note').val("");
 	$formChangeStatus.find('#requestNumRequest').val(rowData.numRequest);
 	$formChangeStatus.find('#dateChange').val(moment().format('DD/MM/YYYY hh:mm a'));
@@ -317,7 +347,8 @@ function changeStatusRequest(idRequest) {
 	$formChangeStatus.find('.form-line').removeClass('error');
 	$formChangeStatus.find('.form-line').removeClass('focused');
 	$('#divError').attr( "hidden",true);
-	$('#divEmail').attr( "hidden",true);
+	$('#divEmail').attr( "hidden",false);
+	$('#divEmailNot').attr( "hidden",true);
 	$('#divDateEstimate').attr( "hidden",true);
 	$('#changeStatusModal').modal('show');
 	
@@ -363,43 +394,48 @@ function showSendEmail(){
 		if (this.checked) {
 			
 			 switchStatus= $(this).is(':checked');
-			 console.log(switchStatus);
+			 
+			 $('#divEmailNot').attr( "hidden",true);
 			$('#divEmail').attr( "hidden",false);
 		} else {
 			$('#divEmail').attr( "hidden",true);
+			$('#divEmailNot').attr( "hidden",false);
 			switchStatus= $(this).is(':checked');
-			 console.log(switchStatus);
+			 
 		}
 		});
 }
 
 function saveChangeStatusModal(){
-
-	if (!validStatusRequest())
-		return false;
-	blockUI();
-	$.ajax({
-		type : "GET",
-		url : getCont() + "management/request/statusRequest",
-		timeout : 60000,
-		data : {
-			idRequest : $formChangeStatus.find('#idRequest').val(),
-			idStatus: $formChangeStatus.find('#statusId').children("option:selected").val(),
-			idError: $formChangeStatus.find('#errorId').children("option:selected").val(),
-			dateChange: $formChangeStatus.find('#dateChange').val(),
-			requestDateEstimate: $formChangeStatus.find('#requestDateEstimate').val(),
-			motive: $formChangeStatus.find('#motive').val(),
-			sendEmail:switchStatus,
-			senders:$formChangeStatus.find('#senders').val(),
-			note:$formChangeStatus.find('#note').val()
-		},
-		success : function(response) {
-			responseStatusRequest(response);
-		},
-		error : function(x, t, m) {
-			notifyAjaxError(x, t, m);
+	
+	let statusName = $formChangeStatus.find('#statusId option:selected').text();
+	let statusNow =$formChangeStatus.find('#statusRequest').val();
+	if(statusName==="Completado"){
+		if(statusNow==='En proceso'){
+			
+			updateStatus();
+		}else{
+			swal("Error!","Se necesita estar en proceso para poder completarla.", "error");
 		}
-	});
+	}else if(statusName==="En proceso"){
+	 let dateRequest=$formChangeStatus.find('#requestDateEstimate').val();
+	 let dateChanges=$formChangeStatus.find('#dateChange').val();
+	 
+
+	 let dateChangesFormated = moment(dateChanges, 'DD/MM/YYYY hh:mm a');
+	 let dateRequestFormated = moment(dateRequest, 'DD/MM/YYYY hh:mm a');
+	 // Comparar que fecha2 sea al menos una hora mayor que fecha1
+	 if (!dateChangesFormated.isValid() || !dateRequestFormated.isValid()) {
+	     alert('Una de las fechas no es válida.');
+	 } else if (dateRequestFormated.diff(dateChangesFormated, 'minutes') < 60) {
+		 swal("Error!","Se necesita que la hora de finalizacion sea mayor al menos una hora de la hora de inicio de proceso de la solicitud.", "error")
+	 }else {
+		 updateStatus();
+	 }
+	}else{
+		updateStatus();
+	}
+	
 }
 
 function responseStatusRequest(response) {
@@ -418,7 +454,33 @@ function responseStatusRequest(response) {
 		break;
 	}
 }
-
+function updateStatus(){
+	if (!validStatusRequest())
+		return false;
+	blockUI();
+	$.ajax({
+		type : "GET",
+		url : getCont() + "management/request/statusRequest",
+		timeout : 60000,
+		data : {
+			idRequest : $formChangeStatus.find('#idRequest').val(),
+			idStatus: $formChangeStatus.find('#statusId').children("option:selected").val(),
+			idError: $formChangeStatus.find('#errorId').children("option:selected").val(),
+			dateChange: $formChangeStatus.find('#dateChange').val(),
+			requestDateEstimate: $formChangeStatus.find('#requestDateEstimate').val(),
+			motive: switchStatus?$formChangeStatus.find('#motive').val():$formChangeStatus.find('#motive').val()+" no se envia correo porque: "+$formChangeStatus.find('#emailNot').val(),
+			sendEmail:switchStatus,
+			senders:$formChangeStatus.find('#senders').val(),
+			note:$formChangeStatus.find('#note').val()
+		},
+		success : function(response) {
+			responseStatusRequest(response);
+		},
+		error : function(x, t, m) {
+			notifyAjaxError(x, t, m);
+		}
+	});
+}
 function closeChangeStatusModal(){
 	$formChangeStatus[0].reset();
 	$formChangeStatus.validate().resetForm();
@@ -439,29 +501,45 @@ function validStatusRequest() {
 			
 			var statusSelected =$("#statusId").find("option:selected").text();
 			if(select.id==="errorId"&&statusSelected!=="Error"){
-				valid = true;
+			
 			}else{
 				$formChangeStatus.find('#'+select.id+"_error").css("visibility","visible");
 				$formChangeStatus.find('#'+select.id+"_error").addClass('activeError');
 				valid = false;
 			}
-		
+			
 		}
 	});
 
 	$.each($formChangeStatus.find('textarea[required]'), function( index, textarea ) {
-		if($.trim(textarea.value).length == 0 || textarea.value == ""){
-			$formChangeStatus.find('#'+textarea.id+"_error").css("visibility","visible");
-			$formChangeStatus.find('#'+textarea.id+"_error").addClass('activeError');
-			$formChangeStatus.find('#'+textarea.id+"").parent().attr("class",
-			"form-line error focused");
-			valid = false;
+		
+		if(switchStatus){
+			if(textarea.id==="emailNot"){
+		
+			}else{
+				if($.trim(textarea.value).length == 0 || textarea.value == ""){
+				$formChangeStatus.find('#'+textarea.id+"_error").css("visibility","visible");
+				$formChangeStatus.find('#'+textarea.id+"_error").addClass('activeError');
+				$formChangeStatus.find('#'+textarea.id+"").parent().attr("class",
+				"form-line error focused");
+				valid = false;
+				}
+			}
+			
+		}else{
+			if($.trim(textarea.value).length == 0 || textarea.value == ""){
+				$formChangeStatus.find('#'+textarea.id+"_error").css("visibility","visible");
+				$formChangeStatus.find('#'+textarea.id+"_error").addClass('activeError');
+				$formChangeStatus.find('#'+textarea.id+"").parent().attr("class",
+				"form-line error focused");
+				valid = false;
+			}
 		}
+		
 	});
-	
 	$.each($formChangeStatus.find('input[required]'), function( index, input ) {
 		if($.trim(input.value) === ""){
-			console.log(input.id);
+			
 			if(input.id==="senders"){
 				if(switchStatus){
 					$formChangeStatus.find('#'+input.id+"_error").css("visibility","visible");
@@ -486,9 +564,7 @@ function validStatusRequest() {
 			"form-line error focused");
 			valid = false;
 			}
-		}
-	});
-
+		}});
 	return valid;
 }
-
+	

@@ -185,7 +185,17 @@ function initRequestTable() {
 					{
 						
 						"mDataProp" : "systemInfo.name"
-					}
+					},
+					{
+						"sClass" : "block-with-text",
+						  "mRender": function(data, type, row, meta) {
+						    const id = row.id;
+						    setTimeout(() => {
+						      getDescriptionRequest(id);
+						    }, 0);
+						    return `<span id="desc-${id}">Cargando...</span>`;
+						  }
+						}
 					, {
 						"mRender" : function(data, type, row, meta) {
 							if(row.typePetition)
@@ -242,6 +252,22 @@ function initRequestTable() {
 					ordering : false,
 			});
 }
+function getDescriptionRequest(id) {
+	  $.ajax({
+	    type: "GET",
+	    url: getCont() + "/request/getDescription/" + id,
+	    timeout: 60000,
+	    success: function(response) {
+	      
+	      let description = response.description || response || "Sin descripción";
+	      $('#desc-' + id).text(description).css('font-size', '12px');
+	    },
+	    error: function(x, t, m) {
+	      $('#desc-' + id).text('Error');
+	      notifyAjaxError(x, t, m);
+	    }
+	  });
+	}
 
 function changeSlide() {
 	$fmRequest.validate().resetForm();

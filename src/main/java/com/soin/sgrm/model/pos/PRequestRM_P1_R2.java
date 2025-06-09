@@ -14,8 +14,6 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import org.hibernate.annotations.GenericGenerator;
-
 @Entity
 @Table(name = "SOLICITUD_RM_P1_R2")
 public class PRequestRM_P1_R2 implements Serializable {
@@ -40,6 +38,11 @@ public class PRequestRM_P1_R2 implements Serializable {
 	@Column(name = "REQUERIMIENTOS")
 	private String requeriments;
 	
+	@Column(name = "JUSTIFICACION_CAMBIO")
+	private String justify;
+
+	@Column(name = "RIESGOS_SEGURIDAD")
+	private String securityRisks;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"ID_SOLICITUD\"", nullable = false)
@@ -124,6 +127,22 @@ public class PRequestRM_P1_R2 implements Serializable {
 
 	public void setSenders(String senders) {
 		this.senders = senders;
+	}
+
+	public String getJustify() {
+		return justify;
+	}
+
+	public void setJustify(String justify) {
+		this.justify = justify;
+	}
+
+	public String getSecurityRisks() {
+		return securityRisks;
+	}
+
+	public void setSecurityRisks(String securityRisks) {
+		this.securityRisks = securityRisks;
 	}
 	
 }

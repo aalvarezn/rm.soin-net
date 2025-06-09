@@ -45,8 +45,11 @@
 				<div class="row clearfix">
 					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 blueBgc">
 						<p class="p-t-10">
-							Debe contener más de 8 caractéres. <br /> La contraseña no puede
-							ser completamente numérica.<br />
+							Debe contener m&aacute;s de 8 caract&eacute;res. <br />No puede
+							ser completamente num&eacute;rica.
+							 <br /> Debe contener un car&aacute;cter alfab&eacute;tico en may&uacute;scula y uno en min&uacute;scula.
+							 <br /> Debe contener al menos un c&aacute;racter especial.
+							 
 						</p>
 					</div>
 				</div>

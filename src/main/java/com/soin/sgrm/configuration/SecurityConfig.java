@@ -27,6 +27,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	protected void configure(HttpSecurity http) throws Exception {
 		http.authorizeRequests().antMatchers("/static/**").permitAll().antMatchers("/admin/**", "/info/")
 				.hasRole("Admin").antMatchers("/management/**", "/info/").hasRole("Release Manager")
+				.antMatchers("/managementInfra/**").hasRole("Admin infra")
 				.antMatchers("/general/**").hasRole("General")
 				.antMatchers("/forgetPassword","/createUser","/createUserNew","/getSystem/**", "/recoverPassword", "/admin/request/syncExcel", "/ws/**").permitAll()
 				.anyRequest().hasAnyRole("Gestores","Tramites").antMatchers("/manager/**").permitAll().anyRequest().authenticated()

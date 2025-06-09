@@ -224,7 +224,7 @@ public class WorkFlowManagerController extends BaseController {
 				model.addAttribute("errors", errorReleaseService.findAll());
 				loadCountsRelease(request, systemIds, getUserLogin().getId());
 			} else if (profileActive().equals("postgres")) {
-				Object[] systemIds = systemService.myTeams(name);
+				Object[] systemIds = psystemService.myTeams(name);
 				model.addAttribute("system", new PSystemUser());
 				model.addAttribute("systems", psystemService.listSystemUserByIds(systemIds));
 				model.addAttribute("status", new PStatus());
@@ -286,7 +286,7 @@ public class WorkFlowManagerController extends BaseController {
 				}
 				model.addAttribute("projects", projects);
 				model.addAttribute("project", new Project());
-				model.addAttribute("typeRequests", typeRequestService.list());
+				model.addAttribute("typeRequests", ptypeRequestService.list());
 				model.addAttribute("typeRequest", new TypeRequest());
 			}
 
@@ -531,7 +531,7 @@ public class WorkFlowManagerController extends BaseController {
 						dateRange, systemId, statusId, systemService.myTeams(name));
 			} else if (profileActive().equals("postgres")) {
 				return pwfrfcService.listWorkFlowManager(name, sEcho, iDisplayStart, iDisplayLength, sSearch, null,
-						dateRange, systemId, statusId, systemService.myTeams(name));
+						dateRange, systemId, statusId, psystemService.myTeams(name));
 			}
 
 		} catch (Exception e) {
@@ -739,7 +739,7 @@ public class WorkFlowManagerController extends BaseController {
 
 					// Si esta marcado para enviar correo
 					if (node.getSendEmail()) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(21).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(21).getParamValue());
 						PEmailTemplate email = pemailService.findById(idTemplate);
 						PWFRelease releaseEmail = release;
 						Thread newThread = new Thread(() -> {
@@ -754,7 +754,7 @@ public class WorkFlowManagerController extends BaseController {
 					}
 					// Si esta marcado para enviar correo
 					if (node.getUsers().size() > 0) {
-						Integer idTemplate2 = Integer.parseInt(paramService.findByCode(23).getParamValue());
+						Integer idTemplate2 = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate2);
 
@@ -772,7 +772,7 @@ public class WorkFlowManagerController extends BaseController {
 
 					// si tiene un nodo y ademas tiene actor se notifica por correo
 					if (node != null && node.getActors().size() > 0) {
-						Integer idTemplate3 = Integer.parseInt(paramService.findByCode(22).getParamValue());
+						Integer idTemplate3 = Integer.parseInt(pparamService.findByCode(22).getParamValue());
 						PEmailTemplate emailActor = pemailService.findById(idTemplate3);
 						PWFRelease releaseEmail = release;
 						Thread newThread = new Thread(() -> {
@@ -800,7 +800,7 @@ public class WorkFlowManagerController extends BaseController {
 					release.setStatus(node.getStatus());
 					// Si esta marcado para enviar correo
 					if (node.getSendEmail()) {
-						Integer idTemplate = Integer.parseInt(paramService.findByCode(21).getParamValue());
+						Integer idTemplate = Integer.parseInt(pparamService.findByCode(21).getParamValue());
 						PEmailTemplate email = pemailService.findById(idTemplate);
 						PWFRelease releaseEmail = release;
 						Thread newThread = new Thread(() -> {
@@ -815,7 +815,7 @@ public class WorkFlowManagerController extends BaseController {
 					}
 					// Si esta marcado para enviar correo
 					if (node.getUsers().size() > 0) {
-						Integer idTemplate2 = Integer.parseInt(paramService.findByCode(23).getParamValue());
+						Integer idTemplate2 = Integer.parseInt(pparamService.findByCode(23).getParamValue());
 
 						PEmailTemplate emailNotify = pemailService.findById(idTemplate2);
 
@@ -833,7 +833,7 @@ public class WorkFlowManagerController extends BaseController {
 
 					// si tiene un nodo y ademas tiene actor se notifica por correo
 					if (node != null && node.getActors().size() > 0) {
-						Integer idTemplate3 = Integer.parseInt(paramService.findByCode(22).getParamValue());
+						Integer idTemplate3 = Integer.parseInt(pparamService.findByCode(22).getParamValue());
 						PEmailTemplate emailActor = pemailService.findById(idTemplate3);
 						PWFRelease releaseEmail = release;
 						Thread newThread = new Thread(() -> {
@@ -1334,7 +1334,7 @@ public class WorkFlowManagerController extends BaseController {
 
 				// si tiene un nodo y ademas tiene actor se notifica por correo
 				if (node != null && node.getActors().size() > 0) {
-					Integer idTemplate = Integer.parseInt(paramService.findByCode(27).getParamValue());
+					Integer idTemplate = Integer.parseInt(pparamService.findByCode(27).getParamValue());
 					PEmailTemplate emailActor = pemailService.findById(idTemplate);
 					PWFRFC rfcEmail = rfc;
 					Thread newThread = new Thread(() -> {

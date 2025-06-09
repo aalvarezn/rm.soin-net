@@ -64,7 +64,6 @@
 <style>
 @media ( max-width : 1864px) {
 	#requestDateEstimate+.bootstrap-datetimepicker-widget {
-		
 		position: relative;
 		/* Estilos personalizados para el calendario */
 		bottom: calc(100% + 2px) !important;
@@ -229,30 +228,30 @@
 			<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
 				<div id="tableSection" class="row clearfix">
 					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-						<div class="body ">
-							<div class="body table-responsive">
-								<table id="dtRequests"
-									class="table table-bordered table-striped table-hover dataTable">
-									<thead>
-										<tr>
-											<th></th>
-											<th>Número Solicitud</th>
-											<th>Sistema</th>
-											<th>Tipo Solicitud</th>
-											<th>Solicitante</th>
-											<th>Modificado</th>
-											<th>Estado</th>
-											<th>Acciones</th>
-										</tr>
-									</thead>
+						<div class="table-responsive m-b-20" style="overflow-x: auto;">
+							<table class="table table-bordered table-striped table-hover"
+								id="dtRequests" style="width: 100%;">
+								<thead>
+									<tr>
+										<th></th>
+										<th>Número Solicitud</th>
+										<th>Sistema</th>
+										<th style="max-width: 1000px;">Descripcion</th>
+										<th>Tipo Solicitud</th>
+										<th>Solicitante</th>
+										<th>Modificado</th>
+										<th>Estado</th>
+										<th>Acciones</th>
+									</tr>
+								</thead>
 
-								</table>
-							</div>
+							</table>
 						</div>
 					</div>
 				</div>
-
 			</div>
+
+		</div>
 		</div>
 	</section>
 

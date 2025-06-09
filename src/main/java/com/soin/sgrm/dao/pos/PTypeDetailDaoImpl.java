@@ -22,7 +22,7 @@ public class PTypeDetailDaoImpl implements PTypeDetailDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<PTypeDetail> list() {
-		Criteria crit = sessionFactory.getCurrentSession().createCriteria(TypeDetail.class);
+		Criteria crit = sessionFactory.getCurrentSession().createCriteria(PTypeDetail.class);
 		return crit.list();
 	}
 

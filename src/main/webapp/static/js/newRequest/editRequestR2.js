@@ -217,6 +217,7 @@ function sendPartialRequest() {
 			id : $requestEditForm.find('#requestR2Id').val(),
 			senders:$requestEditForm.find('#senders').val(),
 			message:$requestEditForm.find('#messagePer').val(),
+			justify:$requestEditForm.find('#justify').val(),
 			ambient:ambients,
 			typeService:$("input[type='radio'][name='type']:checked").val(),
 			hierarchy:$requestEditForm.find('#hierarchy').val(),
@@ -385,10 +386,12 @@ function sendRequest() {
 			id : $requestEditForm.find('#requestR2Id').val(),
 			senders:$requestEditForm.find('#senders').val(),
 			message:$requestEditForm.find('#messagePer').val(),
+			justify:$requestEditForm.find('#justify').val(),
 			ambient:ambients,
 			typeService:$("input[type='radio'][name='type']:checked").val(),
 			hierarchy:$requestEditForm.find('#hierarchy').val(),
 			requeriments:$requestEditForm.find('#requeriments').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 		}),
 		success : function(response) {
 			responseAjaxSendRequest(response);
@@ -459,10 +462,12 @@ function requestRequest() {
 			id : $requestEditForm.find('#requestR2Id').val(),
 			senders:$requestEditForm.find('#senders').val(),
 			message:$requestEditForm.find('#messagePer').val(),
+			justify:$requestEditForm.find('#justify').val(),
 			ambient:ambients,
 			typeService:$("input[type='radio'][name='type']:checked").val(),
 			hierarchy:$requestEditForm.find('#hierarchy').val(),
 			requeriments:$requestEditForm.find('#requeriments').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 			
 		}),
 		success : function(response) {

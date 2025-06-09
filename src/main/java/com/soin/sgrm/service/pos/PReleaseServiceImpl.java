@@ -563,6 +563,12 @@ public class PReleaseServiceImpl implements PReleaseService {
 		
 		return dao.findByIdManager(idUser);
 	}
+
+	@Override
+	public String getReleaseTree(String codeSOIN,String CodeICE,Integer level) {
+		// TODO Auto-generated method stub
+		return dao.getReleaseTree(codeSOIN,CodeICE,level);
+	}
 	
 	
 

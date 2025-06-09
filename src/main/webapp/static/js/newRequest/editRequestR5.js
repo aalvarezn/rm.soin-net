@@ -358,6 +358,7 @@ function sendRequest() {
 			typeChange:$("input[type='radio'][name='type']:checked").val(),
 			changeService:$requestEditForm.find('#change').val(),
 			justify:$requestEditForm.find('#justify').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 		}),
 		success : function(response) {
 			responseAjaxSendRequest(response);
@@ -373,6 +374,22 @@ function sendRequest() {
 }
 
 function requestRequest() {
+	const typeRequest=($("input[type='radio'][name='type']:checked").val());
+	var attachedFilesTable = $('#attachedFilesTable').DataTable();
+	if(typeRequest=="Aplicacion"){
+		var files = $('#files')[0].files;	
+		   if (attachedFilesTable.rows().count() === 0) {
+			   swal("Error!", "Recuerda adjuntar las aprobaciones y diagrama de arquitectura ", "error");
+		    }else{
+		    	callRequest();
+		    }
+	}else{
+		callRequest();
+	}
+	
+	
+}
+function callRequest(){
 	var ambients="";
 	if ($('#ambient1').is(":checked"))
 	{
@@ -432,12 +449,13 @@ function requestRequest() {
 			typeChange:$("input[type='radio'][name='type']:checked").val(),
 			changeService:$requestEditForm.find('#change').val(),
 			justify:$requestEditForm.find('#justify').val(),
+			securityRisks:$requestEditForm.find('#securityRisks').val(),
 			
 		}),
 		success : function(response) {
 			responseAjaxRequestRequest(response);
 			changeSaveButton(false);
-			origForm = $rfcEditForm.serialize();
+			origForm = $requestEditForm.serialize();
 			reloadPreview();
 		},
 		error: function(x, t, m) {
@@ -446,7 +464,6 @@ function requestRequest() {
 		}
 	});
 }
-
 function responseAjaxRequestRequest(response) {
 	if (response != null) {
 		switch (response.status) {

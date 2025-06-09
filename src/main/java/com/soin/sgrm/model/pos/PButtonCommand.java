@@ -17,6 +17,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
+import javax.persistence.OrderBy;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
@@ -120,6 +121,7 @@ public class PButtonCommand implements Serializable {
 	@Fetch(value = FetchMode.SUBSELECT)
 	@Cascade({ CascadeType.SAVE_UPDATE, CascadeType.MERGE, CascadeType.DETACH, CascadeType.EVICT })
 	@OneToMany(mappedBy = "button", orphanRemoval = true, fetch = FetchType.EAGER)
+	@OrderBy("id ASC")
 	private List<PDetailButtonCommand> detailsButtonCommands = new ArrayList<PDetailButtonCommand>();
 
 

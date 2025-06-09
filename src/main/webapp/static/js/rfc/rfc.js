@@ -127,6 +127,7 @@ function initRFCTable() {
 						"mDataProp" : "systemInfo.name"
 					}
 					, {
+						"sClass" : "block-with-text",
 						"mRender" : function(data, type, row, meta) {
 							if(row.reasonChange)
 								return row.reasonChange;

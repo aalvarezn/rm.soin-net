@@ -54,6 +54,7 @@ import com.soin.sgrm.model.pos.PPriority;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRequestBase;
 import com.soin.sgrm.model.pos.PRequestBaseR1;
+import com.soin.sgrm.model.pos.PRequestBaseR1Fast;
 import com.soin.sgrm.model.pos.PRequestBaseTracking;
 import com.soin.sgrm.model.pos.PRequestBaseTrackingShow;
 import com.soin.sgrm.model.pos.PRequestRM_P1_R1;
@@ -65,6 +66,7 @@ import com.soin.sgrm.model.pos.PSiges;
 import com.soin.sgrm.model.pos.PStatusRFC;
 import com.soin.sgrm.model.pos.PStatusRequest;
 import com.soin.sgrm.model.pos.PSystem;
+import com.soin.sgrm.model.pos.PTypeChangeR5;
 import com.soin.sgrm.model.pos.PTypePetition;
 import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.model.pos.PUserInfo;
@@ -103,6 +105,7 @@ import com.soin.sgrm.service.pos.PRequestRM_P1_R5Service;
 import com.soin.sgrm.service.pos.PSigesService;
 import com.soin.sgrm.service.pos.PStatusRequestService;
 import com.soin.sgrm.service.pos.PSystemService;
+import com.soin.sgrm.service.pos.PTypeChangeR5Service;
 import com.soin.sgrm.service.pos.PTypePetitionR4Service;
 import com.soin.sgrm.service.pos.PTypePetitionService;
 import com.soin.sgrm.service.pos.PUserInfoService;
@@ -233,6 +236,8 @@ public class RequestBaseController extends BaseController {
 	@Autowired
 	PUserInfoService puserInfoService;
 
+	@Autowired
+	PTypeChangeR5Service pTypeChangeR5Service;
 
 	private final Environment environment;
 
@@ -261,7 +266,7 @@ public class RequestBaseController extends BaseController {
 				List<System> systems = systemService.listProjects(getUserLogin().getId());
 				List<StatusRequest> statuses = statusService.findAll();
 				List<TypePetition> typePetitionsFilter = typePetitionService.listTypePetition();
-				List<TypePetition> typePetitions = typePetitionService.findAll();
+				List<TypePetition> typePetitions = typePetitionService.listTypePetition();
 				List<Project> proyects = projectService.listAll();
 				model.addAttribute("users", userInfoService.list());
 				model.addAttribute("user", new UserInfo());
@@ -274,7 +279,7 @@ public class RequestBaseController extends BaseController {
 				List<PSystem> systems = psystemService.listProjects(getUserLogin().getId());
 				List<PStatusRequest> statuses = pstatusService.findAll();
 				List<PTypePetition> typePetitionsFilter = ptypePetitionService.listTypePetition();
-				List<PTypePetition> typePetitions = ptypePetitionService.findAll();
+				List<PTypePetition> typePetitions = ptypePetitionService.listTypePetition();
 				List<PProject> proyects = pprojectService.listAll();
 				model.addAttribute("users", puserInfoService.list());
 				model.addAttribute("user", new PUserInfo());
@@ -756,7 +761,9 @@ public class RequestBaseController extends BaseController {
 
 				if (requestEdit.getTypePetition().getCode().equals("RM-P1-R5")) {
 					PRequestRM_P1_R5 requestR5 = prequestServiceRm5.requestRm5(requestEdit.getId());
-					model.addAttribute("requestR5", requestR5);
+					List<PTypeChangeR5> listChangeR5=pTypeChangeR5Service.findAll();
+					model.addAttribute("listChangeR5", listChangeR5);
+ 					model.addAttribute("requestR5", requestR5);
 					model.addAttribute("ambients", pambientService.list("", requestEdit.getSystemInfo().getCode()));
 					return "/request/editRequestR5";
 				}
@@ -1136,6 +1143,7 @@ public class RequestBaseController extends BaseController {
 					paddRequest.setMessage(requestMod.getMessage());
 				}
 				paddRequest.setSystemInfo(requestMod.getSystemInfo());
+				
 				prequestBaseService.update(paddRequest);
 				res.setStatus("success");
 				if (errors.size() > 0) {
@@ -1197,6 +1205,7 @@ public class RequestBaseController extends BaseController {
 				
 				paddRequest.setChangeService(addRequest.getChangeService());
 				paddRequest.setJustify(addRequest.getJustify());
+				paddRequest.setSecurityRisks(addRequest.getSecurityRisks());
 				paddRequest.setAmbient(addRequest.getAmbient());
 				paddRequest.setTypeChange(addRequest.getTypeChange());
 				prequestBaseService.update(requestBase);
@@ -1374,6 +1383,8 @@ public class RequestBaseController extends BaseController {
 				paddRequest.setRequeriments(addRequest.getRequeriments());
 				paddRequest.setAmbient(addRequest.getAmbient());
 				paddRequest.setTypeService(addRequest.getTypeService());
+				paddRequest.setJustify(addRequest.getJustify());
+				paddRequest.setSecurityRisks(addRequest.getSecurityRisks());
 				prequestBaseService.update(requestBase);
 				prequestServiceRm2.update(paddRequest);
 				res.setStatus("success");
@@ -1578,7 +1589,7 @@ public class RequestBaseController extends BaseController {
 
 				requestBase.setOperator(getUserLogin().getFullName());
 				PTypePetition typePettion = requestBase.getTypePetition();
-				if (Boolean.valueOf(parameterService.getParameterByCode(1).getParamValue())) {
+				if (Boolean.valueOf(pparameterService.getParameterByCode(1).getParamValue())) {
 					if (typePettion.getEmailTemplate() != null) {
 						PEmailTemplate email = typePettion.getEmailTemplate();
 						PRequestBaseR1 requestEmail = requestBase;
@@ -1881,6 +1892,13 @@ public class RequestBaseController extends BaseController {
 		if (request.getRequeriments() == "" || request.getRequeriments() == null) {
 			errors.add(new MyError("requeriments", "Valor requerido."));
 		}
+		if (request.getJustify() == "" || request.getJustify() == null) {
+			errors.add(new MyError("justify", "Valor requerido."));
+		}
+		
+		if (request.getSecurityRisks() == "" || request.getSecurityRisks() == null) {
+			errors.add(new MyError("securityRisks", "Valor requerido."));
+		}
 
 		if (request.getSenders() != null) {
 			if (request.getSenders().length() > 256) {
@@ -1922,6 +1940,10 @@ public class RequestBaseController extends BaseController {
 			errors.add(new MyError("type", "Se requiere seleccionar un tipo de cambio de la solicitud."));
 		}
 
+
+		if (request.getSecurityRisks() == "" || request.getSecurityRisks() == null) {
+			errors.add(new MyError("securityRisks", "Valor requerido."));
+		}
 		if (request.getSenders() != null) {
 			if (request.getSenders().length() > 256) {
 				errors.add(new MyError("senders", "La cantidad de caracteres no puede ser mayor a 256"));
@@ -2013,6 +2035,33 @@ public class RequestBaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;
+	}
+	@RequestMapping(value = "/getDescription/{id}", method = RequestMethod.GET)
+	public @ResponseBody String getDescription(@PathVariable Long id, Model model) {
+		JsonResponse res = new JsonResponse();
+		try {
+			
+			PRequestBaseR1 request= prequestBaseR1Service.findById(id);
+			
+			if (request.getTypePetition().getCode().equals("RM-P1-R2")) {
+				PRequestRM_P1_R2 r2=prequestServiceRm2.requestRm2(id);
+				return r2.getRequeriments();
+			}
+			if (request.getTypePetition().getCode().equals("RM-P1-R4")) {
+			List<PRequestRM_P1_R4> listR4=	prequestServiceRm4.listRequestRm4(id);
+			return listR4.get(0).getEspec();
+			}
+			if (request.getTypePetition().getCode().equals("RM-P1-R5")) {
+				PRequestRM_P1_R5 r5= prequestServiceRm5.requestRm5(id);
+				return r5.getChangeService();
+			}
+		} catch (Exception e) {
+			Sentry.capture(e, "rm4");
+			res.setStatus("exception");
+			res.setMessage("Error al eliminar el usuario!");
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return "";
 	}
 	
 	/*
