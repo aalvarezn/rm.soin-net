@@ -9,124 +9,56 @@
 	var callbacks = [];
 
 	$.fn.addTag = function(value, options) {
-	    options = jQuery.extend({
-	        focus: false,
-	        callback: true
-	        
-	    }, options);
+		options = jQuery.extend({
+			focus: false,
+			callback: true
+		}, options);
+		
+		this.each(function() {
+			var id = $(this).attr('id');
 
-	    this.each(function() {
-	        var id = $(this).attr('id');
-	        console.log(" ID del campo actual:", id);
-	        var tagslist = $(this).val().split(_getDelimiter(delimiter[id]));
-	        if (tagslist[0] === '') tagslist = [];
+			var tagslist = $(this).val().split(_getDelimiter(delimiter[id]));
+			if (tagslist[0] === '') tagslist = [];
 
-	        value = jQuery.trim(value);
-	        var inputField = $('#' + id + '_tag');
-	        var errorMessageId = id + '_error';
-	        var errorMessage = $('#' + errorMessageId);
+			value = jQuery.trim(value);
+			
+			if ((inputSettings[id].unique && $(this).tagExist(value)) || !_validateTag(value, inputSettings[id], tagslist, delimiter[id])) {
+				$('#' + id + '_tag').addClass('error');
+				return false;
+			}
+			
+			$('<span>', {class: 'tag'}).append(
+				$('<span>', {class: 'tag-text'}).text(value),
+				$('<button>', {class: 'tag-remove'}).click(function() {
+					return $('#' + id).removeTag(encodeURI(value));
+				})
+			).insertBefore('#' + id + '_addTag');
 
-	       
-	        if (errorMessage.length === 0) {
-	            $('#' + id + '_tagsinput').after(
-	                '<label id="' + errorMessageId + '" class="error fieldError activeError" ' +
-	                'style="color: #d32f2f; background: #ffefef; font-size: 12px; padding: 6px 10px; ' +
-	                'border-radius: 5px; display: none; border: 1px solid #d32f2f; margin-top: 5px; ' +
-	                'max-width: 300px; font-weight: bold; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);">' +
-	                '❌ Ingrese un correo válido sin tildes.</label>'
-	            );
-	            errorMessage = $('#' + errorMessageId);
-	        }
+			tagslist.push(value);
 
-	      //Christopher Ávila Castillo 19/05/2025
-	     //Se valida si el campo es de correo o es un input con ID distinto
-	        var isValidEmail = true; // Asumir válido por defecto
-	        if (['senders', 'cc', 'to'].includes(id)) {
-	            isValidEmail = _validateTag(value, inputSettings[id], tagslist, delimiter[id], id);
-	        }
+			$('#' + id + '_tag').val('');
+			if (options.focus) {
+				$('#' + id + '_tag').focus();
+			} else {
+				$('#' + id + '_tag').blur();
+			}
 
-	   
-	     if ((inputSettings[id].unique && $(this).tagExist(value))) {
-	         inputField.addClass('error');
+			$.fn.tagsInput.updateTagsField(this, tagslist);
 
-	         // Solo mostrar mensaje si este campo es el de correos
-	         if (['senders', 'cc', 'to'].includes(id)) {
-	        	    // Mostrar mensaje de error
-	        	    errorMessage.text('*El correo ingresado no es v\u00e1lido o ya fue ingresado. Asegúrate de escribirlo correctamente (ej: nombre@dominio.com).');
-	        	    errorMessage.css({ visibility: 'visible', display: 'block' });
+			if (options.callback && callbacks[id] && callbacks[id]['onAddTag']) {
+				var f = callbacks[id]['onAddTag'];
+				f.call(this, this, value);
+			}
+			
+			if (callbacks[id] && callbacks[id]['onChange']) {
+				var i = tagslist.length;
+				var f = callbacks[id]['onChange'];
+				f.call(this, this, value);
+			}
+		});
 
-	        	    
-	        	    setTimeout(function() {
-	        	        // Ocultar el mensaje de error después de el tiempo indicado
-	        	        errorMessage.hide();
-	        	        inputField.removeClass('error');
-	        	    },10000); 
-	        	} else {
-	        	    // En campos que no validan email, ocultar error
-	        	    errorMessage.hide();
-	        	    //inputField.val('');  
-	        	}
-	 	}
-
-	        if (value === '') {
-	            //inputField.removeClass('error');
-	            errorMessage.hide(); 
-	            return false;
-	        }
-	        
-	         //Christopher Ávila Castillo 19/05/2025
-	        //Se cambia la validacion de los inputs, para que ahora se obtenga el ID del input
-	        if ((inputSettings[id].unique && $(this).tagExist(value)) ||
-	        	    !_validateTag(value, inputSettings[id], tagslist, delimiter[id], id)) {
-	        	 if (['senders', 'cc', 'to'].includes(id)){
-	        	inputField.addClass('error'); 
-	            errorMessage.text('*El correo ingresado no es v\u00E1lido o ya se a ingresado.Por favor, aseg\u00FArate de escribirlo correctamente, con el formato adecuado (ejemplo: nombre@dominio.com).');
-	            errorMessage.css('visibility', 'visible'); 
-	            errorMessage.css('display', 'block'); 
-	            console.log("Mostrando mensaje de error:", inputSettings[id]);
-	            console.log("Mensaje de error visible:", errorMessage.is(':visible'));
-	            inputField.val(''); 
-	            return false;
-	        	 }
-	        }
-
-	        
-	        errorMessage.hide();
-	        inputField.removeClass('error');
-	        $('<span>', { class: 'tag' }).append(
-	            $('<span>', { class: 'tag-text' }).text(value),
-	            $('<button>', { class: 'tag-remove' }).click(function() {
-	                return $('#' + id).removeTag(encodeURI(value));
-	            })
-	        ).insertBefore('#' + id + '_addTag');
-
-	        tagslist.push(value);
-	        inputField.val(''); 
-
-	        if (options.focus) {
-	            inputField.focus();
-	        } else {
-	            inputField.blur();
-	        }
-
-	        $.fn.tagsInput.updateTagsField(this, tagslist);
-
-	        if (options.callback && callbacks[id] && callbacks[id]['onAddTag']) {
-	            var f = callbacks[id]['onAddTag'];
-	            f.call(this, this, value);
-	        }
-
-	        if (callbacks[id] && callbacks[id]['onChange']) {
-	            var i = tagslist.length;
-	            var f = callbacks[id]['onChange'];
-	            f.call(this, this, value);
-	        }
-	    });
-
-	    return false;
+		return false;
 	};
-
-
 
 	$.fn.removeTag = function(value) {
 		value = decodeURI(value);
@@ -135,7 +67,7 @@
 			var id = $(this).attr('id');
 
 			var old = $(this).val().split(_getDelimiter(delimiter[id]));
-            console.log("estoy borrando el id:",id)
+
 			$('#' + id + '_tagsinput .tag').remove();
 			
 			var str = '';
@@ -239,7 +171,7 @@
 				$.fn.tagsInput.importTags($(data.real_input), $(data.real_input).val());
 			}
 			
-			
+			// Stop here if interactive option is not chosen
 			if (!settings.interactive) return;
 			
 			$(data.fake_input).val('');
@@ -426,10 +358,9 @@
 	    }
 
 	    return result;
+
 	};
-
-
-
+ 
 	var _checkDelimiter = function(event) {
 		var found = false;
 		if (event.which === 13 || event.which === 32) {
@@ -469,5 +400,4 @@
 		 
 		 return [];
 	 };
-	
 })(jQuery);
