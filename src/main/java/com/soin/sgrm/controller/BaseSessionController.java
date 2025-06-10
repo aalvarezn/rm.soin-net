@@ -53,7 +53,7 @@ public class BaseSessionController extends BaseController {
 		model.addAttribute("systems", pSystemService.list());
 		model.addAttribute("system", new PSystem());
 		model.addAttribute("users", pUserInfoService.list());
-		model.addAttribute("users", new PUserInfo());
+		model.addAttribute("user", new PUserInfo());
 		
 		return "/baseSession/baseSession";
 	}

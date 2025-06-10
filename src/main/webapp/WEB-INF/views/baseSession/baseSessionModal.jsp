@@ -10,13 +10,12 @@
 				<h4 class="modal-title" id="largeModalLabel">Agregar Bases de
 					Sesiones</h4>
 			</div>
-			<div class="modal-body"
-				style="margin-left: 20px; margin-right: 20px;">
+			<div class="modal-body">
 				<form id="baseSessionModalForm" action="">
-					<div class="row clearfix">
+	
 						<input type="hidden" name="${_csrf.parameterName}"
-							value="${_csrf.token}" /> <input type="hidden" id="sId" value="" />
-					</div>
+							value="${_csrf.token}" /> <input type="hidden"W id="sId" value="" />
+					
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
 							<!-- Nav tabs -->
@@ -32,8 +31,6 @@
 					<div class="tab-content">
 						<div role="tabpanel" class="tab-pane active" id="tabHome">
 							<div class="row m-t-20">
-								<div class="row clearfix">
-									<div class="row m-t-20">
 										<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 											<label for="description">Sistema</label>
 											<div class="form-group m-t-12">
@@ -114,8 +111,8 @@
 												</div>
 											</div>
 										</div>
-									</div>
-								</div>
+									
+								
 							</div>
 						</div>
 						<div role="tabpanel" class="tab-pane" id="tabUsers">
