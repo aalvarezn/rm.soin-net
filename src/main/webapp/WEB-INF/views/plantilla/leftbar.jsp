@@ -37,6 +37,10 @@
 						href="<c:url value='/management/request/'/> "> <span>Gesti&oacute;n
 								Solicitudes</span>
 					</a></li>
+					<li><a id="managerBaseSessionItem"
+						href="<c:url value='/management/baseSession/'/> "> <span>Gesti&oacute;n
+								de Sesiones</span>
+					</a></li>
 					<li class=""><a id="managerButtonItem"
 						href="javascript:void(0);" class="menu-toggle"> <span>Gesti&oacute;n
 								Botones</span>
@@ -101,6 +105,10 @@
 				<c:if test="${authority.name == 'Admin infra'}">
 					<c:set var="managerInfraAdminAccess" value="true"></c:set>
 				</c:if>
+
+				<c:if test="${authority.name == 'Conexiones ssh'}">
+					<c:set var="connectionSSH" value="true"></c:set>
+				</c:if>
 			</c:forEach>
 			<c:if test="${managerKnowledgeAccess}">
 				<!---- 	#Seccion de incidencias ---->
@@ -140,7 +148,8 @@
 									periodos</a></li>
 							<li><a href="<c:url value='/managementInfra/typeLicense/'/>">Catalogo
 									Tipo Licencia</a></li>
-							<li><a href="<c:url value='/managementInfra/statusLicense/'/>">Catalogo
+							<li><a
+								href="<c:url value='/managementInfra/statusLicense/'/>">Catalogo
 									estado licencia</a></li>
 						</c:if>
 						<li><a href="<c:url value='/baseKnowledge/'/>">Inventario
@@ -191,6 +200,8 @@
 					</ul></li>
 
 			</c:if>
+
+
 			<c:if test="${tramiteAccess}">
 				<li>
 				<li><a id="RFCItem" href="<c:url value='/rfc/'/> "> <span>
@@ -225,7 +236,12 @@
 							botones</span>
 				</a></li>
 			</c:if>
-
+			<c:if test="${connectionSSH}">
+				<li><a id="sshItem"
+					href="<c:url value='/connecionSSH/'/> "> <span>Mis
+							Sesiones</span>
+				</a></li>
+			</c:if>
 			<li><a id="profileItem" href="<c:url value='/profile/'/> ">
 					<span>Perfil de usuario</span>
 			</a></li>
