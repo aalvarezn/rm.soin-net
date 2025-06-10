@@ -14,7 +14,7 @@
 				<form id="baseSessionModalForm" action="">
 	
 						<input type="hidden" name="${_csrf.parameterName}"
-							value="${_csrf.token}" /> <input type="hidden"W id="sId" value="" />
+							value="${_csrf.token}" /> <input type="hidden" id="sId" value="" />
 					
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
