@@ -53,5 +53,11 @@ public class PBaseSessionServiceImpl implements PBaseSessionService{
 	public void update(PBaseSession model) {
 		dao.update(model);
 	}
+
+	@Override
+	public List<PBaseSession> listByUserOrderBySystem(Integer userId) {
+		
+		return dao.listByUserOrderBySystem(userId);
+	}
 	
 }
