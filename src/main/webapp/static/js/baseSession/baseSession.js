@@ -10,7 +10,7 @@ $(function() {
 	initDataTable();
 	tabsBaseSession();
 	
-	initbaseSessionFormValidation
+	initbaseSessionFormValidation();
 	
 });
 
@@ -80,14 +80,33 @@ function showbaseSession(index){
 	$fmbaseSession[0].reset();
 	var obj = $dtbaseSession.row(index).data();
 	$fmbaseSession.find('#sId').val(obj.id);
-	$fmbaseSession.find('#sStatus').val(obj.status);
-	$fmbaseSession.find('#sValue').val(obj.value);
-	$mdbaseSession.find('#largeModalLabel').text("Editar estado de boton");
+	$fmbaseSession.find('#sSystemId').selectpicker('val',obj.system.id);
+	$fmbaseSession.find('#sSystemId').selectpicker('refresh');
+	$fmbaseSession.find('#ociBastion').val(obj.ociBastion);
+	$fmbaseSession.find('#ociTargetSources').val(obj.ociTargetSources);
+	$fmbaseSession.find('#portSession').val(obj.portSession);
+	$fmbaseSession.find('#timeLife').val(obj.timeLife);
+	$fmbaseSession.find('#pemKey').val(obj.pemKey);
+	$fmbaseSession.find('#description').val(obj.description);
+	console.log(obj.system);
+	var users = [];
+	for (var i = 0, l = obj.users.length; i < l; i++){
+		$mdbaseSession.find('#users option').each(
+				function(index, element) {
+					if (element.id == obj.users[i].id) {
+						users.push((obj.users[i].id).toString());
+					}
+				});}
+	$mdbaseSession.find('#users').multiSelect('select', users);	
+	$mdbaseSession.find('#largeModalLabel').text("Editar Sesion");
 	$mdbaseSession.find('#update').show();
 	$mdbaseSession.find('#save').hide();
 	$mdbaseSession.modal('show');
 }
+
+
 function updatebaseSession() {
+	let users = getSelectIds($mdbaseSession, "#users");
 	if (!$fmbaseSession.valid())
 		return;
 	Swal.fire({
@@ -99,14 +118,20 @@ function updatebaseSession() {
 			blockUI();
 			$.ajax({
 				type : "PUT",
-				url : getCont() + "management/baseSessionStatus/" ,
+				url : getCont() + "management/baseSession/" ,
 				dataType : "json",
 				contentType: "application/json; charset=utf-8",
 				timeout : 60000,
 				data : JSON.stringify({
 					id : $fmbaseSession.find('#sId').val(),
-					status : $fmbaseSession.find('#sStatus').val(),
-					value : $fmbaseSession.find('#sValue').val(),
+					systemId : $fmbaseSession.find('#sSystemId').val(),
+					ociBastion : $fmbaseSession.find('#ociBastion').val(),
+					ociTargetSources : $fmbaseSession.find('#ociTargetSources').val(),
+					portSession : $fmbaseSession.find('#portSession').val(),
+					timeLife : $fmbaseSession.find('#timeLife').val(),
+					pemKey : $fmbaseSession.find('#pemKey').val(),
+					description : $fmbaseSession.find('#description').val(),
+					usersId : JSON.stringify(users),
 				}),
 				success : function(response) {
 					unblockUI();
@@ -125,7 +150,7 @@ function updatebaseSession() {
 
 
 function savebaseSession() {
-	
+	let users = getSelectIds($mdbaseSession, "#users");
 	if (!$fmbaseSession.valid())
 		return;
 	Swal.fire({
@@ -137,13 +162,20 @@ function savebaseSession() {
 			blockUI();
 			$.ajax({
 				type : "POST",
-				url : getCont() + "management/baseSessionStatus/" ,
+				url : getCont() + "management/baseSession/" ,
 				dataType : "json",
 				contentType: "application/json; charset=utf-8",
 				timeout : 60000,
 				data : JSON.stringify({
-					status : $fmbaseSession.find('#sStatus').val(),
-					value : $fmbaseSession.find('#sValue').val(),
+					systemId : $fmbaseSession.find('#sSystemId').val(),
+					ociBastion : $fmbaseSession.find('#ociBastion').val(),
+					ociTargetSources : $fmbaseSession.find('#ociTargetSources').val(),
+					portSession : $fmbaseSession.find('#portSession').val(),
+					timeLife : $fmbaseSession.find('#timeLife').val(),
+					pemKey : $fmbaseSession.find('#pemKey').val(),
+					description : $fmbaseSession.find('#description').val(),
+					usersId : JSON.stringify(users),
+					
 				}),
 				success : function(response) {
 					unblockUI();
@@ -160,10 +192,19 @@ function savebaseSession() {
 	});
 }
 
+function getSelectIds(form, name){
+	let list = [];
+	form.find(name).children("option:selected").each(function(j) {
+		list.push(Number($(this).attr('id')));
+	});
+	return list;
+ 
+}
+
 function deletebaseSession(index) {
 	var obj = $dtbaseSession.row(index).data();
 	Swal.fire({
-		title: '\u00BFEst\u00e1s seguro que desea eliminar el registro?',
+		title: '\u00BFEst\u00e1s seguro que desea eliminar la sesion?',
 		text: 'Esta acci\u00F3n no se puede reversar.',
 		...swalDefault
 	}).then((result) => {
@@ -171,7 +212,7 @@ function deletebaseSession(index) {
 			blockUI();
 			$.ajax({
 				type : "DELETE",
-				url : getCont() + "management/baseSessionStatus/"+obj.id ,
+				url : getCont() + "management/baseSession/"+obj.id ,
 				timeout : 60000,
 				data : {},
 				success : function(response) {
@@ -228,11 +269,12 @@ function tabsBaseSession(){
 function baseSessionAdd(){
 	$fmbaseSession.validate().resetForm();
 	$fmbaseSession[0].reset();
-	$fmbaseSession.find('#sStatus').selectpicker('val',"");
-	$fmbaseSession.find('#sValue').selectpicker('val',"");
+	$fmbaseSession.find('#sSystemId').selectpicker('val',"");
+	$mdbaseSession.find('#users option').removeAttr('selected');
+	$mdbaseSession.find('#users').multiSelect("refresh");
 	$mdbaseSession.find('#save').show();
 	$mdbaseSession.find('#update').hide();
-	$mdbaseSession.find('#largeModalLabel').text("Agregar Boton Infra");
+	$mdbaseSession.find('#largeModalLabel').text("Agregar sesion");
 	$mdbaseSession.modal('show');
 }
 
@@ -243,27 +285,78 @@ function closebaseSession(){
 
 
 function initbaseSessionFormValidation() {
-	$fmbaseSessions.validate({
+	
+	$fmbaseSession.validate({
 		rules : {
 			
-			'sStatus' : {
+			'sSystemId' : {
+				required : true,
+			},
+			'pemKey' : {
 				required : true,
 				minlength : 1,
 				maxlength : 100,
 			},
-			'sValue' : {
+			'ociBastion' : {
 				required : true,
 				minlength : 1,
 				maxlength : 100,
+			},
+			'portSession' : {
+				required : true,
+				minlength : 1,
+				maxlength : 10,
+			},
+			'ociTargetSources' : {
+				required : true,
+				minlength : 1,
+				maxlength : 255,
+			},
+			'timeLife' : {
+				required: true,
+				number: true,
+				min: 0,
+				max: 3
+				
+			},
+			'description' : {
+				required : true,
+				minlength : 1,
+				maxlength : 255,
+				
 			}
+			
 		},
 		messages : {
-			'sStatus' : {
+			'sSystemId' : {
+				required :  "Ingrese un valor",
+			
+			},
+			'ociBastion' : {
 				required :  "Ingrese un valor",
 				minlength : "Ingrese un valor",
 				maxlength : "No puede poseer mas de {0} caracteres"
 			},
-			'sValue' : {
+			'ociTargetSources' : {
+				required :  "Ingrese un valor",
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'portSession' : {
+				required :  "Ingrese un valor",
+				minlength : "Ingrese un valor",
+				maxlength : "No puede poseer mas de {0} caracteres"
+			},
+			'timeLife' : {
+				required: "Ingrese un valor",
+				number: "Ingrese un número válido",
+				min: "No se permiten números negativos",
+				max: "El valor no puede ser mayor a 3"
+			},
+			'pemKey' : {
+				required :  "Ingrese un valor",
+			},
+			'description' : {
 				required :  "Ingrese un valor",
 				minlength : "Ingrese un valor",
 				maxlength : "No puede poseer mas de {0} caracteres"

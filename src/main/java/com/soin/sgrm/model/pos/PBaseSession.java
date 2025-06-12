@@ -3,6 +3,7 @@ package com.soin.sgrm.model.pos;
 
 import java.io.Serializable;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.persistence.Column;
@@ -22,6 +23,10 @@ import javax.persistence.Transient;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.GenericGenerator;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.soin.sgrm.exception.Sentry;
 
 @Entity
 @Table(name = "BASE_DE_SESIONES")
@@ -68,6 +73,8 @@ public class PBaseSession implements Serializable{
 	
 	@Transient
 	private int systemId;
+	@Transient
+	List<Integer> usersId;
 	
 	public Long getId() {
 		return id;
@@ -155,5 +162,37 @@ public class PBaseSession implements Serializable{
 		}
 		return null;
 	}
-
+	public List<Integer> getUsersId() {
+		return usersId;
+	}
+ 
+	public void setUsersId(String usersId) {
+		ObjectMapper mapper = new ObjectMapper();
+		try {
+			List<Integer> jsonList = mapper.readValue(usersId, new TypeReference<List<Integer>>() {
+			});
+			this.usersId = jsonList;
+		} catch (Exception e) {
+			this.usersId = null;
+			Sentry.capture(e, "users");
+		}
+	}
+    public void checkUsersExists(Set<PUser> usersNews) {
+		this.users.retainAll(usersNews);
+		// Agrego los nuevos usuarios
+		for (PUser user : usersNews) {
+			if (!existUsers(user.getId())) {
+				this.users.add(user);
+			}
+		}
+	}
+   public boolean existUsers(Integer id) {
+		for (PUser user : this.users) {
+			if (user.getId() == id) {
+				return true;
+			}
+		}
+		return false;
+	}
+		
 }

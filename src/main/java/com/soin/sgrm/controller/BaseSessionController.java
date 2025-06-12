@@ -1,6 +1,9 @@
 package com.soin.sgrm.controller;
 
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import org.apache.log4j.Logger;
@@ -19,6 +22,8 @@ import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.pos.PBaseSession;
 import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PSystem;
+import com.soin.sgrm.model.pos.PSystemInfo;
+import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.model.pos.PUserInfo;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.service.pos.PBaseSessionService;
@@ -79,6 +84,16 @@ public class BaseSessionController extends BaseController {
 	public @ResponseBody JsonResponse save(HttpServletRequest request, @RequestBody PBaseSession addbaseSession) {
 		JsonResponse res = new JsonResponse();
 		try {
+			PUser temp = null;
+			Set<PUser> usersNews = new HashSet<>();
+			for (Integer index : addbaseSession.getUsersId()) {
+				temp = pUserInfoService.findUserById(index);
+				if (temp != null)
+					usersNews.add(temp);
+			}
+			addbaseSession.checkUsersExists(usersNews);
+			PSystemInfo system = pSystemService.findById(addbaseSession.getSystemId());
+			addbaseSession.setSystem(system);
 			res.setStatus("success");
 			pBaseSessionService.save(addbaseSession);
 			res.setMessage("Nueva sesion creada!");
@@ -95,6 +110,16 @@ public class BaseSessionController extends BaseController {
 	public @ResponseBody JsonResponse update(HttpServletRequest request, @RequestBody PBaseSession uptbaseSession) {
 		JsonResponse res = new JsonResponse();
 		try {
+			PUser temp = null;
+			Set<PUser> usersNews = new HashSet<>();
+			for (Integer index : uptbaseSession.getUsersId()) {
+				temp = pUserInfoService.findUserById(index);
+				if (temp != null)
+					usersNews.add(temp);
+			}
+			uptbaseSession.checkUsersExists(usersNews);
+			PSystemInfo system = pSystemService.findById(uptbaseSession.getSystemId());
+			uptbaseSession.setSystem(system);
 			res.setStatus("success");
 			pBaseSessionService.update(uptbaseSession);
 			res.setMessage("Sesion actualizada");
