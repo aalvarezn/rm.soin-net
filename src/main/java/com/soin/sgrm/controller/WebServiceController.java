@@ -1662,7 +1662,7 @@ public class WebServiceController extends BaseController {
 		String scriptPath = pythonScriptsPath + scriptName;
 
 		// Armar el comando con argumentos
-		ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-p",profile, "-b",ociBastion, "-t",ociTarget,"--tport",portSession, "tll_sec",tll);
+		ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-p",profile, "-b",ociBastion, "-t",ociTarget,"--tport",portSession, "--tll_sec",tll);
 		// Configurar la variable de entorno PYTHONWARNINGS
 		Map<String, String> env = processBuilder.environment();
 		env.put("PYTHONWARNINGS", "ignore");
