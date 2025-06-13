@@ -140,6 +140,41 @@ deg
 
 }
 }
+.swal-wide {
+  min-width: 500px; /* o el ancho que necesites */
+}
+
+/* Botón celeste para confirmar */
+.btn-celeste {
+  background-color: #00aee3ff !important;
+  color: white !important;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  margin: 0 5px;
+}
+/* Botón azul para confirmar */
+.btn-azul {
+  background-color: #2f85d6ff !important;
+  color: white !important;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  margin: 0 5px;
+}
+
+/* Botón rojo para cancelar */
+.btn-rojo {
+  background-color: #f14747 !important;
+  color: white !important;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  margin: 0 5px;
+}
+
+
+
 </style>
 </head>
 
@@ -212,7 +247,7 @@ deg
 
 				<!-- Renderiza el botón dentro del bloque del sistema -->
 
-				<button type="button" id="${boton.id}" class="btn m-1 btn-info"
+				<button type="button" id="${boton.id}" class="btn m-1 btn-celeste "
 					title="${button.description }"
 					style="margin-top: 20px; margin-bottom: 20px;"
 					onclick="actionButton('${boton.id}')" data-status="3">
