@@ -16,7 +16,7 @@ const buttonStates = {
 
 $(document).ready(function() {
 	// initImpactFormValidation
-	activeItemMenu("buttonInfraItem");
+	activeItemMenu("buttonSessionItem");
 	new ClipboardJS('.btn-copy');
 	//checkButtonStates();
 	//initButtonTable();
@@ -164,7 +164,6 @@ function actionButton(index) {
 	blockUI();
 	var cont = getCont();
 	const button = document.getElementById(`${index}`);
-	console.log(button);
 	button.disabled = true;
 	
 		Swal.fire({
