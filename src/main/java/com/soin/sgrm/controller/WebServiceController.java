@@ -84,6 +84,7 @@ import com.soin.sgrm.model.TypeObject;
 import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
 import com.soin.sgrm.model.pos.PAttachment;
+import com.soin.sgrm.model.pos.PBaseSession;
 import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PConfigurationItem;
@@ -119,6 +120,7 @@ import com.soin.sgrm.service.StatusRFCService;
 import com.soin.sgrm.service.StatusService;
 import com.soin.sgrm.service.TypeObjectService;
 import com.soin.sgrm.service.UserInfoService;
+import com.soin.sgrm.service.pos.PBaseSessionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
@@ -217,7 +219,8 @@ public class WebServiceController extends BaseController {
 	PRequestService prequestService;
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
-
+    @Autowired
+    PBaseSessionService pBaseSessionService;
 	@Autowired
 	public WebServiceController(Environment environment) {
 		this.environment = environment;
@@ -1639,6 +1642,49 @@ public class WebServiceController extends BaseController {
 		// objeto
 		// y extraer el refresh token
 		return "REFRESH_TOKEN"; // Ejemplo: extraer el token del JSON
+	}
+	
+	@RequestMapping(value = { "/testPythonSSH" }, method = RequestMethod.PUT)
+	@ResponseStatus(HttpStatus.OK)
+	public String testPythonSSH() throws IOException, InterruptedException {
+		
+		
+	    PBaseSession baseSession=pBaseSessionService.findById((long)9);
+	    
+		String ociBastion = baseSession.getOciBastion();
+		String ociTarget = baseSession.getOciTargetSources();
+		String portSession = baseSession.getPortSession();
+		String profile = "SESSIONMANAGER"; // perfil opcional
+	    String tll="1800";
+
+		String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
+		String scriptName = "session_manager.py";
+		String scriptPath = pythonScriptsPath + scriptName;
+
+		// Armar el comando con argumentos
+		ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-p",profile, "-b",ociBastion, "-t",ociTarget,"--tport",portSession, "--tll_sec",tll);
+		// Configurar la variable de entorno PYTHONWARNINGS
+		Map<String, String> env = processBuilder.environment();
+		env.put("PYTHONWARNINGS", "ignore");
+
+		processBuilder.redirectErrorStream(true);
+
+		Process process = processBuilder.start();
+
+		// Leer la salida del script
+		StringBuilder output = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				output.append(line).append("\n");
+			}
+		}
+
+		int exitCode = process.waitFor();
+		System.out.println("Salida Python:\n" + output);
+		System.out.println("Código de salida: " + exitCode);
+
+		return "Salida Python:\n" + output + "\nCódigo de salida: " + exitCode;
 	}
 
 }
