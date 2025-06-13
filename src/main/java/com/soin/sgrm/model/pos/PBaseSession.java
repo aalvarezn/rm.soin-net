@@ -53,12 +53,8 @@ public class PBaseSession implements Serializable{
 	@Column(name = "TIME_LIFE")
 	private Integer timeLife;
 	
-	@Column(name = "PEM_KEY")
-	private String pemKey;
-	
 	@Column(name = "DESC_SESION")
 	private String description;
-	
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"ID_SISTEMA\"")
@@ -130,14 +126,6 @@ public class PBaseSession implements Serializable{
 
 	public void setTimeLife(Integer timeLife) {
 		this.timeLife = timeLife;
-	}
-
-	public String getPemKey() {
-		return pemKey;
-	}
-
-	public void setPemKey(String pemKey) {
-		this.pemKey = pemKey;
 	}
 
 	public String getDescription() {

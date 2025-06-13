@@ -50,9 +50,6 @@ function initDataTable() {
 							"mDataProp" : 'timeLife'
 						},
 						{
-							"mDataProp" : 'pemKey'
-						},
-						{
 							"mDataProp" : 'description'
 						},
 						{
@@ -86,7 +83,6 @@ function showbaseSession(index){
 	$fmbaseSession.find('#ociTargetSources').val(obj.ociTargetSources);
 	$fmbaseSession.find('#portSession').val(obj.portSession);
 	$fmbaseSession.find('#timeLife').val(obj.timeLife);
-	$fmbaseSession.find('#pemKey').val(obj.pemKey);
 	$fmbaseSession.find('#description').val(obj.description);
 	console.log(obj.system);
 	var users = [];
@@ -129,7 +125,6 @@ function updatebaseSession() {
 					ociTargetSources : $fmbaseSession.find('#ociTargetSources').val(),
 					portSession : $fmbaseSession.find('#portSession').val(),
 					timeLife : $fmbaseSession.find('#timeLife').val(),
-					pemKey : $fmbaseSession.find('#pemKey').val(),
 					description : $fmbaseSession.find('#description').val(),
 					usersId : JSON.stringify(users),
 				}),
@@ -172,7 +167,6 @@ function savebaseSession() {
 					ociTargetSources : $fmbaseSession.find('#ociTargetSources').val(),
 					portSession : $fmbaseSession.find('#portSession').val(),
 					timeLife : $fmbaseSession.find('#timeLife').val(),
-					pemKey : $fmbaseSession.find('#pemKey').val(),
 					description : $fmbaseSession.find('#description').val(),
 					usersId : JSON.stringify(users),
 					
@@ -270,6 +264,7 @@ function baseSessionAdd(){
 	$fmbaseSession.validate().resetForm();
 	$fmbaseSession[0].reset();
 	$fmbaseSession.find('#sSystemId').selectpicker('val',"");
+	$fmbaseSession.find('#sSystemId').selectpicker("refresh");
 	$mdbaseSession.find('#users option').removeAttr('selected');
 	$mdbaseSession.find('#users').multiSelect("refresh");
 	$mdbaseSession.find('#save').show();
@@ -287,15 +282,11 @@ function closebaseSession(){
 function initbaseSessionFormValidation() {
 	
 	$fmbaseSession.validate({
+		ignore: [],
 		rules : {
 			
 			'sSystemId' : {
 				required : true,
-			},
-			'pemKey' : {
-				required : true,
-				minlength : 1,
-				maxlength : 100,
 			},
 			'ociBastion' : {
 				required : true,
@@ -315,9 +306,7 @@ function initbaseSessionFormValidation() {
 			'timeLife' : {
 				required: true,
 				number: true,
-				min: 0,
-				max: 3
-				
+				min: 1800,
 			},
 			'description' : {
 				required : true,
@@ -350,11 +339,7 @@ function initbaseSessionFormValidation() {
 			'timeLife' : {
 				required: "Ingrese un valor",
 				number: "Ingrese un número válido",
-				min: "No se permiten números negativos",
-				max: "El valor no puede ser mayor a 3"
-			},
-			'pemKey' : {
-				required :  "Ingrese un valor",
+				min: "No se permite un valor menor a 1800 segundos"
 			},
 			'description' : {
 				required :  "Ingrese un valor",

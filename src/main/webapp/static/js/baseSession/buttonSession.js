@@ -17,7 +17,6 @@ const buttonStates = {
 $(document).ready(function() {
 	// initImpactFormValidation
 	activeItemMenu("buttonSessionItem");
-	new ClipboardJS('.btn-copy');
 	//checkButtonStates();
 	//initButtonTable();
 	// Revisión del estado cada minuto
@@ -195,27 +194,29 @@ function actionButton(index) {
 							var mensaje = response.data;
 
 							Swal.fire({
-							  title: 'Respuesta del servidor',
-							  html: `
-							    <textarea id="mensajeTexto" readonly style="width:100%;height:100px;padding:10px;">${mensaje}</textarea>
-							  `,
-							  showCancelButton: true,
-							  confirmButtonText: 'Copiar',
-							  cancelButtonText: 'Cerrar',
-							  didOpen: () => {
-							    // Selecciona automáticamente el texto
-							    document.getElementById("mensajeTexto").select();
-							  }
-							}).then((result) => {
-							  if (result.isConfirmed) {
-							    const texto = document.getElementById("mensajeTexto").value;
-							    navigator.clipboard.writeText(texto).then(() => {
-							      Swal.fire('Copiado', 'El mensaje fue copiado al portapapeles.', 'success');
-							    }).catch(err => {
-							      Swal.fire('Error', 'No se pudo copiar el mensaje.', 'error');
+							      title: 'Respuesta del servidor',
+							      html: `
+							        <textarea id="mensajeTexto" readonly style="width:100%; height:300px; padding:10px;">${response.data}</textarea>
+							      `,
+							      width: '500px',
+							      showCancelButton: true,
+							      customClass: 'swal-wide',
+							      confirmButtonText: 'Copiar',
+							      cancelButtonText: 'Cerrar',
+							      confirmButtonColor: '#3085d6',   // Azul
+							      cancelButtonColor: '#f14747',    // Rojo
+							      
+							      didOpen: () => {
+							        document.getElementById("mensajeTexto").select();
+							      }
+							    }).then((result) => {
+							      if (result.isConfirmed) {
+							        const texto = document.getElementById("mensajeTexto").value;
+							        navigator.clipboard.writeText(texto).then(() => {
+							          Swal.fire('\u00A1Copiado!', 'Texto copiado al portapapeles', 'success');
+							        });
+							      }
 							    });
-							  }
-							});
 							break;
 						case 'fail':
 							swal("Error!", response.exception, "error")
