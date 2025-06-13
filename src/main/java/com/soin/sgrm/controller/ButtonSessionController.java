@@ -36,18 +36,24 @@ import com.huaweicloud.sdk.functiongraph.v2.FunctionGraphClient;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionRequest;
 import com.huaweicloud.sdk.functiongraph.v2.model.InvokeFunctionResponse;
 import com.huaweicloud.sdk.functiongraph.v2.region.FunctionGraphRegion;
+import com.soin.sgrm.dao.pos.PUserInfoDao;
 import com.soin.sgrm.exception.Sentry;
 import com.soin.sgrm.model.pos.PBaseSession;
 import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
 import com.soin.sgrm.model.pos.PSystemUser;
+import com.soin.sgrm.model.pos.PTrafficSession;
+import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.response.JsonSheet;
 import com.soin.sgrm.service.pos.PBaseSessionService;
 import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PButtonInfralogService;
 import com.soin.sgrm.service.pos.PSystemService;
+import com.soin.sgrm.service.pos.PTrafficSessionService;
+import com.soin.sgrm.service.pos.PUserInfoService;
+import com.soin.sgrm.utils.CommonUtils;
 import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
 
@@ -75,6 +81,10 @@ public class ButtonSessionController extends BaseController {
 	PBaseSessionService pBaseSessionService;
 	@Autowired
 	PButtonInfralogService pbuttonInfralogService;
+	@Autowired
+	PUserInfoService pUserInfoService;
+	@Autowired
+	PTrafficSessionService pTrafficService;
 	@Autowired
 	private Environment env;
 	private final Environment environment;
@@ -152,40 +162,46 @@ public class ButtonSessionController extends BaseController {
 			Model model, HttpSession session) {
 		JsonResponse res = new JsonResponse();
 		try {
-			 PBaseSession baseSession=pBaseSessionService.findById((long)9);
+			 PBaseSession baseSession=pBaseSessionService.findById(id);
+			 PUser user= pUserInfoService.findUserById(getUserLogin().getId());
+			 PTrafficSession trafficSession =new PTrafficSession();
 			 String ociBastion = baseSession.getOciBastion();
 				String ociTarget = baseSession.getOciTargetSources();
 				String portSession = baseSession.getPortSession();
 				String profile = "SESSIONMANAGER"; // perfil opcional
-			    String tll="1800";
-
+			    String tll=baseSession.getTimeLife().toString();
 				String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
 				String scriptName = "session_manager.py";
 				String scriptPath = pythonScriptsPath + scriptName;
-
-				// Armar el comando con argumentos
-				ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-p",profile, "-b",ociBastion, "-t",ociTarget,"--tport",portSession, "--tll_sec",tll);
-				// Configurar la variable de entorno PYTHONWARNINGS
-				Map<String, String> env = processBuilder.environment();
-				env.put("PYTHONWARNINGS", "ignore");
-
-				processBuilder.redirectErrorStream(true);
-
-				Process process = processBuilder.start();
-
-				// Leer la salida del script
-				StringBuilder output = new StringBuilder();
-				try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-					String line;
-					while ((line = reader.readLine()) != null) {
-						output.append(line).append("\n");
+				PTrafficSession oldTrafficSession=pTrafficService.findByIdSessionAndUser(baseSession.getId(),getUserLogin().getId());
+				Timestamp dateNow=CommonUtils.getSystemTimestamp();
+				if(oldTrafficSession!=null) {
+					Timestamp finishDate =oldTrafficSession.getDateFinish();
+					if ( dateNow.after(finishDate) ) {
+						String output=createSession( scriptPath,  profile, ociBastion, ociTarget, portSession, tll);
+						dateNow=CommonUtils.getSystemTimestamp();
+						oldTrafficSession.setDateCreate(dateNow);
+						oldTrafficSession.setDateFinish(new Timestamp(dateNow.getTime()+baseSession.getTimeLife()));
+						oldTrafficSession.setUser(user);
+						oldTrafficSession.setAnswerSSH(output);
+						res.setData(output.toString());
+						pTrafficService.update(oldTrafficSession);
+					}else {
+						res.setData(oldTrafficSession.getAnswerSSH());
 					}
+				}else {
+					String output=createSession( scriptPath,  profile, ociBastion, ociTarget, portSession, tll);
+					res.setData(output.toString());
+					dateNow=CommonUtils.getSystemTimestamp();
+					trafficSession.setDateCreate(dateNow);
+					trafficSession.setDateFinish(new Timestamp(dateNow.getTime()+baseSession.getTimeLife()));
+					trafficSession.setUser(user);
+					trafficSession.setAnswerSSH(output);
+					res.setData(output.toString());
+					pTrafficService.update(trafficSession);
 				}
-
-				int exitCode = process.waitFor();
-				System.out.println("Salida Python:\n" + output);
-				System.out.println("Código de salida: " + exitCode);
-				res.setData(output.toString());
+				
+				
 			return res;
 
 		} catch (Exception e) {
@@ -213,6 +229,32 @@ public class ButtonSessionController extends BaseController {
 
 		return null;
 	}
+	
+	public String createSession(String scriptPath, String profile,String ociBastion,String ociTarget,String portSession,String tll) throws IOException, InterruptedException {
+		// Armar el comando con argumentos
+		ProcessBuilder processBuilder = new ProcessBuilder("python3", scriptPath, "-p",profile, "-b",ociBastion, "-t",ociTarget,"--tport",portSession, "--tll_sec",tll);
+		// Configurar la variable de entorno PYTHONWARNINGS
+		Map<String, String> env = processBuilder.environment();
+		env.put("PYTHONWARNINGS", "ignore");
 
+		processBuilder.redirectErrorStream(true);
+
+		Process process = processBuilder.start();
+
+		// Leer la salida del script
+		StringBuilder output = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				output.append(line).append("\n");
+			}
+		}
+
+		int exitCode = process.waitFor();
+		System.out.println("Salida Python:\n" + output);
+		System.out.println("Código de salida: " + exitCode);
+		return output.toString();
+			
+	}
 
 }
