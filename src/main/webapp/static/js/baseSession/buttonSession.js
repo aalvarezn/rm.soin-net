@@ -16,7 +16,7 @@ const buttonStates = {
 
 $(document).ready(function() {
 	// initImpactFormValidation
-	activeItemMenu("buttonInfraItem");
+	activeItemMenu("buttonSessionItem");
 	new ClipboardJS('.btn-copy');
 	//checkButtonStates();
 	//initButtonTable();

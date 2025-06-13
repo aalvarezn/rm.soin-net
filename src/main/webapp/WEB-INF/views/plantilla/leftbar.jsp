@@ -231,7 +231,7 @@
 				</a></li>
 			</c:if>
 			<c:if test="${infraAccess}">
-				<li><a id="buttonInfraItem"
+				<li><a id="buttonSessionItem"
 					href="<c:url value='/buttonInfra/'/> "> <span>Mis
 							botones</span>
 				</a></li>

@@ -184,6 +184,7 @@ public class ButtonSessionController extends BaseController {
 						oldTrafficSession.setDateFinish(new Timestamp(dateNow.getTime()+baseSession.getTimeLife()));
 						oldTrafficSession.setUser(user);
 						oldTrafficSession.setAnswerSSH(output);
+						oldTrafficSession.setSession(baseSession);
 						res.setData(output.toString());
 						pTrafficService.update(oldTrafficSession);
 					}else {
@@ -197,6 +198,7 @@ public class ButtonSessionController extends BaseController {
 					trafficSession.setDateFinish(new Timestamp(dateNow.getTime()+baseSession.getTimeLife()));
 					trafficSession.setUser(user);
 					trafficSession.setAnswerSSH(output);
+					trafficSession.setSession(baseSession);
 					res.setData(output.toString());
 					pTrafficService.update(trafficSession);
 				}
