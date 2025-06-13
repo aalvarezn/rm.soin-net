@@ -35,11 +35,12 @@
 <script
 	src="<c:url value='/static/plugins/bootstrap-notify/bootstrap-notify.js'/>"></script>
 
-<!-- SweetAlert Plugin Js -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@9"></script>
 
 <!-- Moment Plugin Js -->
 <script src="<c:url value='/static/plugins/momentjs/moment.js'/>"></script>
+
+<!-- Moment Plugin Js -->
+<script src="<c:url value='/static/plugins/sweetalert/sweetalert.min.js'/>"></script>
 
 <!-- DateRange Plugin Js -->
 <script type="text/javascript"
