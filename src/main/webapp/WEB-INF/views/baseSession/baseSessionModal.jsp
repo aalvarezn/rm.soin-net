@@ -82,19 +82,9 @@
 									<div class="form-group">
 										<div class="form-line">
 											<input type="number" class="form-control" id="timeLife"
-												maxlength="1" name="timeLife"
+												 name="timeLife" value="1800"
 												placeholder="Ingrese un valor" style="height: 60px;">
-											<div class="help-info">Máx. 3 horas</div>
-										</div>
-									</div>
-								</div>
-								<div class="col-lg-6 col-md-6 col-sm-6 col-xs-6">
-									<label for="name">PEM</label>
-									<div class="form-group">
-										<div class="form-line">
-											<input type="text" class="form-control" id="pemKey"
-												 name="pemKey" placeholder="Ingrese un valor"
-												style="height: 60px;">
+											<div class="help-info">Min. 1800</div>
 										</div>
 									</div>
 								</div>
