@@ -181,26 +181,30 @@ public class ButtonSessionController extends BaseController {
 						String output=createSession( scriptPath,  profile, ociBastion, ociTarget, portSession, tll);
 						dateNow=CommonUtils.getSystemTimestamp();
 						oldTrafficSession.setDateCreate(dateNow);
-						oldTrafficSession.setDateFinish(new Timestamp(dateNow.getTime()+baseSession.getTimeLife()));
+						Integer secondsToAdd=baseSession.getTimeLife()*1000;
+						oldTrafficSession.setDateFinish(new Timestamp(dateNow.getTime()+secondsToAdd));
 						oldTrafficSession.setUser(user);
 						oldTrafficSession.setAnswerSSH(output);
 						oldTrafficSession.setSession(baseSession);
 						res.setData(output.toString());
 						pTrafficService.update(oldTrafficSession);
+						res.setStatus("success");
 					}else {
 						res.setData(oldTrafficSession.getAnswerSSH());
+						res.setStatus("success");
 					}
 				}else {
 					String output=createSession( scriptPath,  profile, ociBastion, ociTarget, portSession, tll);
-					res.setData(output.toString());
 					dateNow=CommonUtils.getSystemTimestamp();
 					trafficSession.setDateCreate(dateNow);
-					trafficSession.setDateFinish(new Timestamp(dateNow.getTime()+baseSession.getTimeLife()));
+					Integer secondsToAdd=baseSession.getTimeLife()*1000;
+					trafficSession.setDateFinish(new Timestamp(dateNow.getTime()+secondsToAdd));
 					trafficSession.setUser(user);
 					trafficSession.setAnswerSSH(output);
 					trafficSession.setSession(baseSession);
 					res.setData(output.toString());
-					pTrafficService.update(trafficSession);
+					pTrafficService.save(trafficSession);
+					res.setStatus("success");
 				}
 				
 				
