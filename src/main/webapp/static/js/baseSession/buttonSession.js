@@ -17,7 +17,7 @@ const buttonStates = {
 $(document).ready(function() {
 	// initImpactFormValidation
 	activeItemMenu("buttonInfraItem");
-	
+	new ClipboardJS('.btn-copy');
 	//checkButtonStates();
 	//initButtonTable();
 	// Revisión del estado cada minuto
@@ -178,9 +178,13 @@ function actionButton(index) {
 			confirmButtonColor: '#3085d6',
 			confirmButtonText: 'Aceptar',
 		}).then((result) => {
-		
+			 if (!result.isConfirmed) {
+			      // Si cancela, volvemos atrás
+			      button.disabled = false;
+			      return;
+			    }
 				swal("Se va procesar su accion !","Espere por favor",
-						"success", 6000);
+						"success", 10000);
 				$.ajax({
 					type : "GET",
 					url : cont + "buttonSession/" + "action /" + index,
@@ -189,25 +193,30 @@ function actionButton(index) {
 						let firsTime=false;
 						switch (response.status) {
 						case 'success':
-							// Cuadro con botón Copiar
-				            Swal.fire({
-				              title: 'Respuesta del servidor!',
-				              text: response.data,
-				              icon: 'success',
-				              confirmButtonText: 'Aceptar',
-				              showDenyButton: true,
-				              denyButtonText: 'Copiar'
-				            }).then(res => {
-				              if (res.isDenied) {
-				                copyToClipboard(response.data).then(() => {
-				                  Swal.fire(
-				                    'Copiado!',
-				                    'El texto se copió al portapapeles.',
-				                    'success'
-				                  );
-				                });
-				              }
-				            });
+							var mensaje = response.data;
+
+							Swal.fire({
+							  title: 'Respuesta del servidor',
+							  html: `
+							    <textarea id="mensajeTexto" readonly style="width:100%;height:100px;padding:10px;">${mensaje}</textarea>
+							  `,
+							  showCancelButton: true,
+							  confirmButtonText: 'Copiar',
+							  cancelButtonText: 'Cerrar',
+							  didOpen: () => {
+							    // Selecciona automáticamente el texto
+							    document.getElementById("mensajeTexto").select();
+							  }
+							}).then((result) => {
+							  if (result.isConfirmed) {
+							    const texto = document.getElementById("mensajeTexto").value;
+							    navigator.clipboard.writeText(texto).then(() => {
+							      Swal.fire('Copiado', 'El mensaje fue copiado al portapapeles.', 'success');
+							    }).catch(err => {
+							      Swal.fire('Error', 'No se pudo copiar el mensaje.', 'error');
+							    });
+							  }
+							});
 							break;
 						case 'fail':
 							swal("Error!", response.exception, "error")
@@ -236,22 +245,4 @@ function actionButton(index) {
 	
 	*/
 
-}
-//Helpers para copiar texto al portapapeles
-function copyToClipboard(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text);
-  } else {
-    // Fallback usando textarea
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "absolute";
-    textarea.style.left = "-9999px";
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return Promise.resolve();
-  }
 }
