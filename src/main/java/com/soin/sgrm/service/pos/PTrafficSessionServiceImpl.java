@@ -48,6 +48,12 @@ public class PTrafficSessionServiceImpl implements PTrafficSessionService{
 		dao.update(model);
 	}
 
+	@Override
+	public PTrafficSession findByIdSessionAndUser(Long idSession, Integer idUser) {
+		
+		return dao.findByIdSessionAndUser(idSession,idUser);
+	}
+
 
 
 }

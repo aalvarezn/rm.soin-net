@@ -159,8 +159,7 @@
 		src="<c:url value='/static/plugins/bootstrap-notify/bootstrap-notify.js'/>"></script>
 
 	<!-- SweetAlert Plugin Js -->
-	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@9"></script>
-
+	<script src="<c:url value='/static/plugins/sweetalert/sweetalert.min.js'/>"></script>
 	<!-- Moment Plugin Js -->
 	<script src="<c:url value='/static/plugins/momentjs/moment.js'/>"></script>
 
