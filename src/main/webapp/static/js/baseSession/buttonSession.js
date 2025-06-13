@@ -199,9 +199,10 @@ function actionButton(index) {
 
 							Swal.fire({
 							      title: 'Respuesta del servidor',
-							      html: `
-							        <textarea id="mensajeTexto" readonly style="width:100%; height:300px; padding:10px;">${response.data}</textarea>
-							      `,
+							      html:`<textarea id="mensajeTexto" readonly
+							          style="width:100%; height:300px; padding:10px;">` +
+							          response.data.trim() +
+							          `</textarea>`,
 							      width: '500px',
 							      showCancelButton: true,
 							      customClass: 'swal-wide',
