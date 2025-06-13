@@ -41,7 +41,8 @@
 
 <!-- Moment Plugin Js -->
 <script src="<c:url value='/static/plugins/sweetalert/sweetalert.min.js'/>"></script>
-
+<!-- Moment Plugin Js -->
+<script src="<c:url value='/static/plugins/sweetalert/sweetalert.min2.js'/>"></script>
 <!-- DateRange Plugin Js -->
 <script type="text/javascript"
 	src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
