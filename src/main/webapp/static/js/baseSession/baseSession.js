@@ -282,6 +282,7 @@ function closebaseSession(){
 function initbaseSessionFormValidation() {
 	
 	$fmbaseSession.validate({
+		ignore: [],
 		rules : {
 			
 			'sSystemId' : {
