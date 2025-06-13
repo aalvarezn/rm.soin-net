@@ -231,13 +231,13 @@
 				</a></li>
 			</c:if>
 			<c:if test="${infraAccess}">
-				<li><a id="buttonSessionItem"
+				<li><a id="buttonInfraItem"
 					href="<c:url value='/buttonInfra/'/> "> <span>Mis
 							botones</span>
 				</a></li>
 			</c:if>
 			<c:if test="${connectionSSH}">
-				<li><a id="sshItem"
+				<li><a id="buttonSessionItem"
 					href="<c:url value='/buttonSession/'/> "> <span>Mis
 							Sesiones</span>
 				</a></li>

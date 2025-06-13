@@ -164,7 +164,6 @@ function actionButton(index) {
 	blockUI();
 	var cont = getCont();
 	const button = document.getElementById(`${index}`);
-	console.log(button);
 	button.disabled = true;
 	
 		Swal.fire({
