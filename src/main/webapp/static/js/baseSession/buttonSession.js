@@ -169,12 +169,16 @@ function actionButton(index) {
 			title: '\u00BFEst\u00e1s seguro que desea realizar esta acci\u00F3n?',
 			text: "Esta acci\u00F3n no se puede reversar.",
 			icon: 'question',
-			showCancelButton: true,
-			customClass: 'swal-wide',
-			cancelButtonText: 'Cancelar',
-			cancelButtonColor: '#f14747',
-			confirmButtonColor: '#3085d6',
-			confirmButtonText: 'Aceptar',
+			  showCancelButton: true,
+			  confirmButtonText: 'Aceptar',
+			  cancelButtonText: 'Cancelar',
+			  customClass: {
+				  popup: 'swal-wide', 
+			    confirmButton: 'btn-azul',
+			    cancelButton: 'btn-rojo'
+			  },
+			  buttonsStyling: false
+			
 		}).then((result) => {
 			 if (!result.isConfirmed) {
 			      // Si cancela, volvemos atrás
@@ -203,9 +207,12 @@ function actionButton(index) {
 							      customClass: 'swal-wide',
 							      confirmButtonText: 'Copiar',
 							      cancelButtonText: 'Cerrar',
-							      confirmButtonColor: '#3085d6',   // Azul
-							      cancelButtonColor: '#f14747',    // Rojo
-							      
+							      customClass: {
+									  popup: 'swal-wide', 
+								    confirmButton: 'btn-azul',
+								    cancelButton: 'btn-rojo'
+								  },
+								  buttonsStyling: false,
 							      didOpen: () => {
 							        document.getElementById("mensajeTexto").select();
 							      }
