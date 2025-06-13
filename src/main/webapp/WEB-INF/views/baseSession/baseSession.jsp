@@ -109,7 +109,7 @@
 					</div>
 				</div>
 				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-					<div class="table-responsive m-b-20">
+					<div class="table-responsive m-b-20" style="overflow-x: auto;">
 						<table class="table table-bordered table-striped table-hover"
 							id="baseSessionTable" style="width: 100%;">
 							<thead>
@@ -120,7 +120,6 @@
 									<th>Target</th>
 									<th>Puerto</th>
 									<th>Tiempo de vida</th>
-									<th>PEM</th>
 									<th>Descripcion</th>
 									<th class="actCol" style="text-align: center;">Acciones</th>
 								</tr>
