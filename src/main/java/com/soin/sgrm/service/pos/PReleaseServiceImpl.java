@@ -27,6 +27,7 @@ import com.soin.sgrm.model.pos.PReleaseReport;
 import com.soin.sgrm.model.pos.PReleaseReportFast;
 import com.soin.sgrm.model.pos.PReleaseSummary;
 import com.soin.sgrm.model.pos.PReleaseSummaryFile;
+import com.soin.sgrm.model.pos.PReleaseSummaryLazy;
 import com.soin.sgrm.model.pos.PReleaseSummaryMin;
 import com.soin.sgrm.model.pos.PReleaseTinySummary;
 import com.soin.sgrm.model.pos.PReleaseTrackingShow;
@@ -568,6 +569,12 @@ public class PReleaseServiceImpl implements PReleaseService {
 	public String getReleaseTree(String codeSOIN,String CodeICE,Integer level) {
 		// TODO Auto-generated method stub
 		return dao.getReleaseTree(codeSOIN,CodeICE,level);
+	}
+
+	@Override
+	public PReleaseSummaryLazy findByIdLazy(Integer releaseId) {
+		// TODO Auto-generated method stub
+		return dao.findByIdLazy(releaseId);
 	}
 	
 	
