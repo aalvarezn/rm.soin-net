@@ -9,6 +9,8 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -48,66 +50,68 @@ public class CronHuawei {
 	PButtonInfralogService pbuttonInfralogService;
 	@Autowired
 	private Environment env;
+	private static final ObjectMapper objectMapper = new ObjectMapper();
+	private final AtomicBoolean running = new AtomicBoolean(false);
+	/** Reuso del HttpConfig */
+	private final HttpConfig httpConfig = HttpConfig.getDefaultHttpConfig().withConnectionTimeout(300000)
+			.withReadTimeout(300000);
+
+	/** Caches de clientes por credenciales+región */
+	private final Map<String, FunctionGraphClient> huaClientCache = new ConcurrentHashMap<>();
+	private final Map<String, LambdaClient> awsClientCache = new ConcurrentHashMap<>();
+
 	@Scheduled(cron = "0 * * * * *") // Cada minuto
 	public void executeTask() throws IOException {
+		// 1) No iniciar si la tarea anterior sigue viva
+		if (!running.compareAndSet(false, true)) {
+			return;
+		}
+		try {
+		
+			if (!pbuttonInfraService.validateButtonsHuawei()) {
+		        return;
+		      }else{
+				List<PButtonInfra> listButtonHuaweii = pbuttonInfraService.getButtonsHuaweii();
+				for (PButtonInfra buttonHuaweii : listButtonHuaweii) {
+					if (buttonHuaweii.getType().equalsIgnoreCase("AWS")) {
 
-		Boolean validate = pbuttonInfraService.validateButtonsHuawei();
-		/*
-		 * String id_cuenta = "b7b7717355c742b28c5ffcad2e4ceba1"; String function =
-		 * "default:ValidarInstanciasInactivas:latest"; String region = "la-north-2";
-		 * String ak = "IDT0DQN8LBYZ6RPFOPUB"; String sk =
-		 * "uSgOOeDa6jF56m85wZNEPQUWES3ISCS4iWAvgJHc"; BasicCredentials credentials =
-		 * new BasicCredentials() .withAk(ak) .withSk(sk);
-		 * 
-		 * // Crear cliente de ECS EcsClient ecsClient = EcsClient.newBuilder()
-		 * .withHttpConfig(HttpConfig.getDefaultHttpConfig())
-		 * .withCredential(credentials)
-		 * .withRegion(com.huaweicloud.sdk.ecs.v2.region.EcsRegion.valueOf(region))
-		 * .build();
-		 * 
-		 * // Crear solicitud para listar detalles del servidor
-		 * ListServersDetailsRequest request = new ListServersDetailsRequest();
-		 * ListServersDetailsResponse response = ecsClient.listServersDetails(request);
-		 * response.getServers().forEach(server -> { System.out.println("ID: " +
-		 * server.getId()); System.out.println("Name: " + server.getName());
-		 * System.out.println("Status: " + server.getStatus()); });
-		 */
-		if (validate) {
-			List<PButtonInfra> listButtonHuaweii = pbuttonInfraService.getButtonsHuaweii();
-			for (PButtonInfra buttonHuaweii : listButtonHuaweii) {
-				if (buttonHuaweii.getType().equalsIgnoreCase("AWS")) {
+						invokeFunctionAWS(buttonHuaweii);
+					} else if (buttonHuaweii.getType().equalsIgnoreCase("OCI")) {
+						System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
+						String function = "";
+						String oldStatus = buttonHuaweii.getOldStatus();
+						if (oldStatus.equals("1")) {
+							function = buttonHuaweii.getButtonOn().getFunction();
 
-					invokeFunctionAWS(buttonHuaweii);
-				}else if(buttonHuaweii.getType().equalsIgnoreCase("OCI")) {
-					System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
-					String function = "";
-					String oldStatus = buttonHuaweii.getOldStatus();
-					if (oldStatus.equals("1")) {
-						function = buttonHuaweii.getButtonOn().getFunction();
+							invokeFunctionOCI(function, buttonHuaweii);
+						}
+						if (oldStatus.equals("2")) {
+							function = buttonHuaweii.getButtonOff().getFunction();
+							invokeFunctionOCI(function, buttonHuaweii);
+						}
+					} else {
 
-						invokeFunctionOCI(function, buttonHuaweii);
-					}
-					if (oldStatus.equals("2")) {
-						function = buttonHuaweii.getButtonOff().getFunction();
-						invokeFunctionOCI(function, buttonHuaweii);
-					}
-				}else {
+						System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
+						String function = "";
+						String oldStatus = buttonHuaweii.getOldStatus();
+						if (oldStatus.equals("1")) {
+							function = buttonHuaweii.getFunctionVerificationOn();
 
-					System.out.println("Ejecutando tarea programada: " + System.currentTimeMillis());
-					String function = "";
-					String oldStatus = buttonHuaweii.getOldStatus();
-					if (oldStatus.equals("1")) {
-						function = buttonHuaweii.getFunctionVerificationOn();
-
-						invokeFunction(function, buttonHuaweii);
-					}
-					if (oldStatus.equals("2")) {
-						function = buttonHuaweii.getFunctionVerificationOff();
-						invokeFunction(function, buttonHuaweii);
+							invokeFunction(function, buttonHuaweii);
+						}
+						if (oldStatus.equals("2")) {
+							function = buttonHuaweii.getFunctionVerificationOff();
+							invokeFunction(function, buttonHuaweii);
+						}
 					}
 				}
 			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			running.set(false);
 		}
+
 	}
 
 	private void invokeFunction(String function, PButtonInfra buttonHuaweii)
@@ -120,9 +124,7 @@ public class CronHuawei {
 		String sk = buttonHuaweii.getSecretKey();
 		ICredential auth = new BasicCredentials().withAk(ak).withSk(sk);
 
-		HttpConfig httpConfig = HttpConfig.getDefaultHttpConfig().withConnectionTimeout(300000) // 5 minutos para
-																								// conexión
-				.withReadTimeout(300000);
+	
 		FunctionGraphClient client = FunctionGraphClient.newBuilder().withCredential(auth).withHttpConfig(httpConfig)
 				.withRegion(FunctionGraphRegion.valueOf(region)).build();
 		InvokeFunctionRequest request2 = new InvokeFunctionRequest();
@@ -177,13 +179,9 @@ public class CronHuawei {
 		logButtonAction.setPbutton(buttonHuaweii);
 		pbuttonInfralogService.save(logButtonAction);
 	}
-	
-	private void invokeFunctionOCI(String function, PButtonInfra button)
-			throws IOException {
 
-		
-		
-	
+	private void invokeFunctionOCI(String function, PButtonInfra button) throws IOException {
+
 		PButtonInfraFunction buttonAction = null;
 		PButtonInfraLog logButtonAction = new PButtonInfraLog();
 		String profile = "DEFAULT"; // perfil opcional
@@ -207,10 +205,10 @@ public class CronHuawei {
 		} else if (button.getTypeOci().equals("NODE")) {
 
 			// Armar el comando con argumentos
-			processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node",
-					"--db_node_action", "--db_node_state", "--db_node_id", instanceId);
+			processBuilder = new ProcessBuilder("python3", scriptPath, "-p", profile, "--db_node", "--db_node_action",
+					"--db_node_state", "--db_node_id", instanceId);
 		}
-		
+
 		// Configurar la variable de entorno PYTHONWARNINGS
 		Map<String, String> env = processBuilder.environment();
 		env.put("PYTHONWARNINGS", "ignore");
@@ -227,8 +225,8 @@ public class CronHuawei {
 				output.append(line).append("\n");
 			}
 		}
-		String outputClean=output.toString().replaceAll("[\\n]","");
-		
+		String outputClean = output.toString().replaceAll("[\\n]", "");
+
 		if (function.equals("START")) {
 			if (outputClean.equals("RUNNING")) {
 				button.setStatus("2");
@@ -264,29 +262,29 @@ public class CronHuawei {
 				pbuttonInfraService.update(button);
 			}
 		}
-		
-	   logButtonAction.setButtonAction(buttonAction);
+
+		logButtonAction.setButtonAction(buttonAction);
 		logButtonAction.setUpdateDate(Timestamp.from(Instant.now()));
 		logButtonAction.setName(buttonAction.getDescription());
 		logButtonAction.setUserName("CONSOLA OCI");
 		logButtonAction.setPbutton(button);
 		pbuttonInfralogService.save(logButtonAction);
+		process.destroy();
 	}
 
 	private void invokeFunctionAWS(PButtonInfra button) throws JsonMappingException, JsonProcessingException {
 		Map<String, String> payloadMap = new HashMap<>();
 		payloadMap.put("user_name", "Admin");
 		String region = button.getRegion();
-		String typeAction="";
+		String typeAction = "";
 		if (button.getOldStatus().equals("1")) {
 			payloadMap.put("action_id", button.getButtonOn().getFunction());
 		}
 		if (button.getOldStatus().equals("2")) {
 			payloadMap.put("action_id", button.getButtonOff().getFunction());
 		}
-		
+
 		payloadMap.put("tipo_accion", "0");
-		ObjectMapper objectMapper = new ObjectMapper();
 		String payload = objectMapper.writeValueAsString(payloadMap);
 
 		// Convertir el String a SdkBytes
