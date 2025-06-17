@@ -15,7 +15,6 @@ import com.soin.sgrm.model.pos.PReleaseReport;
 import com.soin.sgrm.model.pos.PReleaseReportFast;
 import com.soin.sgrm.model.pos.PReleaseSummary;
 import com.soin.sgrm.model.pos.PReleaseSummaryFile;
-import com.soin.sgrm.model.pos.PReleaseSummaryLazy;
 import com.soin.sgrm.model.pos.PReleaseSummaryMin;
 import com.soin.sgrm.model.pos.PReleaseTinySummary;
 import com.soin.sgrm.model.pos.PReleaseTrackingShow;
@@ -139,8 +138,6 @@ public interface PReleaseService {
 	List<Integer> findByIdManager(Integer idUser);
 
 	String getReleaseTree(String codeSOIN,String codeICE,Integer level);
-
-	PReleaseSummaryLazy findByIdLazy(Integer releaseId);
 
 
 
