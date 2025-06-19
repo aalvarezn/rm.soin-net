@@ -368,7 +368,11 @@ public class PRFCDaoImpl extends AbstractDao<Long,PRFC> implements PRFCDao {
 		}else {
 			if(projectId!=0) {
 				List<PSystem> systemList=systemService.getSystemByProject(projectId);
-				crit.add(Restrictions.in("system.id", systemList));
+				List<Integer> listSystemId=new ArrayList<Integer>();
+				for(PSystem system :systemList) {
+					listSystemId.add(system.getId());
+				}
+				crit.add(Restrictions.in("system.id", listSystemId));
 			}
 			
 		}
