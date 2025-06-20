@@ -8,6 +8,7 @@ import com.soin.sgrm.model.pos.PButtonCommand;
 import com.soin.sgrm.model.pos.PButtonFile;
 import com.soin.sgrm.model.pos.PCrontab;
 import com.soin.sgrm.model.pos.PReleaseSummary;
+import com.soin.sgrm.model.pos.PReleaseSummaryMin;
 import com.soin.sgrm.service.SystemService;
 
 public class PDocxContext {
@@ -73,22 +74,22 @@ public class PDocxContext {
 		}
 	}
 
-	public void loadButtonCommands(PReleaseSummary release, SystemService systemService) throws Exception {
+	public void loadButtonCommands(PReleaseSummaryMin release, SystemService systemService) throws Exception {
 		this.buttons.addAll(release.getButtons());
 		preloadButonCommandDetails();
 
 	}
 
-	public void loadButtonFiles(PReleaseSummary release, SystemService systemService) throws Exception {
+	public void loadButtonFiles(PReleaseSummaryMin release, SystemService systemService) throws Exception {
 		this.buttonsFiles.addAll(release.getButtonsFile());
 		preloadButonFileDetails();
 	}
 
-	public void loadCrontabs(PReleaseSummary release, SystemService systemService) {
+	public void loadCrontabs(PReleaseSummaryMin release, SystemService systemService) {
 		this.crontabs.addAll(release.getCrontabs());
 	}
 
-	public void definedReports(PReleaseSummary release) {
+	public void definedReports(PReleaseSummaryMin release) {
 		this.haveReports = false;
 		
 		if (release.getReportHaveArt() || release.getReportfixedTelephony() || release.getReportHistoryTables()

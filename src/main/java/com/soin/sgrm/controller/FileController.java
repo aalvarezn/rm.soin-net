@@ -13,6 +13,7 @@ import java.net.URLConnection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -71,8 +72,11 @@ import com.soin.sgrm.model.pos.PRFC;
 import com.soin.sgrm.model.pos.PRFCFile;
 import com.soin.sgrm.model.pos.PRFCTrackingShow;
 import com.soin.sgrm.model.pos.PReleaseFile;
+import com.soin.sgrm.model.pos.PReleaseObject;
 import com.soin.sgrm.model.pos.PReleaseSummary;
 import com.soin.sgrm.model.pos.PReleaseSummaryFile;
+import com.soin.sgrm.model.pos.PReleaseSummaryMin;
+import com.soin.sgrm.model.pos.PRelease_Objects;
 import com.soin.sgrm.model.pos.PReportFile;
 import com.soin.sgrm.model.pos.PRequest;
 import com.soin.sgrm.model.pos.PRequestBase;
@@ -105,6 +109,8 @@ import com.soin.sgrm.service.pos.PProjectService;
 import com.soin.sgrm.service.pos.PRFCFileService;
 import com.soin.sgrm.service.pos.PRFCService;
 import com.soin.sgrm.service.pos.PReleaseFileService;
+import com.soin.sgrm.service.pos.PReleaseObjectService;
+import com.soin.sgrm.service.pos.PReleaseObjectServiceImpl;
 import com.soin.sgrm.service.pos.PReleaseService;
 import com.soin.sgrm.service.pos.PReportFileService;
 import com.soin.sgrm.service.pos.PRequestBaseService;
@@ -213,6 +219,8 @@ public class FileController extends BaseController {
 	PIncidenceService pincidenceService;
 	@Autowired
 	PReportFileService preportFileService;
+	@Autowired
+	PReleaseObjectService pReleaseObjectService;
 	DocxVariables docxVariables = null;
 	
 	PDocxVariables pdocxVariables = null;
@@ -568,7 +576,7 @@ public class FileController extends BaseController {
 	 * @return: Base path del release.
 	 * @throws SQLException
 	 **/
-	public String createPathDownload(PReleaseSummary release, String basePath) throws SQLException {
+	public String createPathDownload(PReleaseSummaryMin release, String basePath) throws SQLException {
 
 			PProject project = pprojectService.findById(release.getSystem().getProyectId());
 			String path = project.getCode() + "/" + release.getSystem().getName() + "/";
@@ -683,8 +691,8 @@ public class FileController extends BaseController {
 				}
 			} else if (profileActive().equals("postgres")) {
 				PDocTemplate docFile = pdocsTemplateService.findById(docId);
-				PReleaseSummary release = preleaseService.findById(releaseId);
-
+				PReleaseSummaryMin release = preleaseService.findByIdMin(releaseId);
+				List<PRelease_Objects> objects =pReleaseObjectService.listObjects(release.getId());
 				if (docFile != null) {
 					// Se obtiene el archivo plantilla
 					File fileTemplate = new File(env.getProperty("fileStore.templates") + docFile.getTemplateName());
@@ -708,28 +716,28 @@ public class FileController extends BaseController {
 					pdocxVariables = new PDocxVariables();
 
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoAIA")) {
-						generateAIADocument(release, docFile.getTemplateName());
+						generateAIADocument(release, docFile.getTemplateName(),objects);
 					}
 
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoSBLRFT")) {
-						generateSBLRFTDocument(release, docFile.getTemplateName());
+						generateSBLRFTDocument(release, docFile.getTemplateName(),objects);
 					}
 
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoCorpCBO")) {
-						generateCorpCBO(release, docFile.getTemplateName());
+						generateCorpCBO(release, docFile.getTemplateName(),objects);
 					}
 
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoKomercialICE")) {
-						generateKMIDocument(release, docFile.getTemplateName());
+						generateKMIDocument(release, docFile.getTemplateName(),objects);
 					}
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoATV")) {
-						generateATVDocument(release, docFile.getTemplateName());
+						generateATVDocument(release, docFile.getTemplateName(),objects);
 					}
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoAGILE")) {
-						generateAGILEDocument(release, docFile.getTemplateName());
+						generateAGILEDocument(release, docFile.getTemplateName(),objects);
 					}
 					if (docFile.getComponentGenerator().equals("GenerarDocumentoBRM_IFW_BO")) {
-						generateBRM_IFW_BODocument(release, docFile.getTemplateName());
+						generateBRM_IFW_BODocument(release, docFile.getTemplateName(),objects);
 					}
 
 					docx.fillTemplate(pdocxVariables.getVariables());
@@ -810,10 +818,11 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de AIA.
 	 **/
-	public void generateAIADocument(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateAIADocument(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
+		
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseAmbientInformation(release);
 		pdocxVariables.releaseAmbients(release);
 		pdocxVariables.releaseDataBaseInstructions(release);
@@ -847,11 +856,11 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de ATV.
 	 **/
-	public void generateKMIDocument(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateKMIDocument(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
 		pdocxVariables.releaseInstalationInstructions(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseActions(release);
 		pdocxVariables.releaseAmbientInformation(release);
 		pdocxVariables.releaseAmbients(release);
@@ -883,10 +892,10 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de ATV.
 	 **/
-	public void generateATVDocument(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateATVDocument(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseAmbientInformation(release);
 		pdocxVariables.releaseAmbients(release);
 		pdocxVariables.releaseActions(release);
@@ -918,11 +927,11 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de AGILE.
 	 **/
-	public void generateAGILEDocument(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateAGILEDocument(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
 		pdocxVariables.releaseInstalationInstructions(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseActions(release);
 		pdocxVariables.addVariable("{{r pruebas_minimas_sugeridas_en_qa}}",
 				(release.getMinimal_evidence() != null ? release.getMinimal_evidence() : Constant.EMPTYVARDOC));
@@ -950,10 +959,10 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de CorpCBO.
 	 **/
-	public void generateCorpCBO(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateCorpCBO(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseAmbientInformation(release);
 		pdocxVariables.releaseAmbients(release);
 		pdocxVariables.releaseActions(release);
@@ -986,10 +995,10 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de SBLRFT
 	 **/
-	public void generateSBLRFTDocument(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateSBLRFTDocument(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseAmbientInformation(release);
 		pdocxVariables.releaseAmbients(release);
 		pdocxVariables.releaseActions(release);
@@ -1024,10 +1033,10 @@ public class FileController extends BaseController {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables para el documento de BRM_IFW_BO
 	 **/
-	public void generateBRM_IFW_BODocument(PReleaseSummary release, String fileNameDoc) throws Exception {
+	public void generateBRM_IFW_BODocument(PReleaseSummaryMin release, String fileNameDoc,List<PRelease_Objects> objects) throws Exception {
 		pdocxVariables.generalInfo(release, psystemService);
 		pdocxVariables.releaseSolutionInformation(release);
-		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")));
+		pdocxVariables.releaseObjects(release, (fileNameDoc.contains("BD") || fileNameDoc.contains("DB")),objects);
 		pdocxVariables.releaseAmbientInformation(release);
 		pdocxVariables.releaseAmbients(release);
 		pdocxVariables.releaseDataBaseInstructions(release);
@@ -1055,7 +1064,7 @@ public class FileController extends BaseController {
 	}
 	
 	@SuppressWarnings({ "unchecked", "rawtypes" })
-	public void preloadCommands(PReleaseSummary release, File fileTemplate, File outFile) throws Exception {
+	public void preloadCommands(PReleaseSummaryMin release, File fileTemplate, File outFile) throws Exception {
 		
 		pcontext = new PDocxContext();
 		pcontext.loadCrontabs(release, systemService);

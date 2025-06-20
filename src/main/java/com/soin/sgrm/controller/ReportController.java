@@ -579,7 +579,7 @@ public class ReportController extends BaseController {
 			}
 
 			if (request.getParameter("sigesId").equals("")) {
-				sigesId = null;
+				sigesId =(long) 0;
 			} else {
 				sigesId = (long) Integer.parseInt(request.getParameter("sigesId"));
 			}

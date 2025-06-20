@@ -225,7 +225,7 @@ public class PRFCDaoImpl extends AbstractDao<Long,PRFC> implements PRFCDao {
 
 		// Valores de busqueda en la tabla
 		if (sSearch != null && !((sSearch.trim()).equals("")))
-			crit.add(Restrictions.or(Restrictions.like("description", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+			crit.add(Restrictions.or(
 					Restrictions.like("requestNumber", sSearch, MatchMode.ANYWHERE).ignoreCase(),
 					Restrictions.like("user.fullName", sSearch, MatchMode.ANYWHERE).ignoreCase(),
 					Restrictions.like("system.code", sSearch, MatchMode.ANYWHERE).ignoreCase()));
@@ -368,7 +368,11 @@ public class PRFCDaoImpl extends AbstractDao<Long,PRFC> implements PRFCDao {
 		}else {
 			if(projectId!=0) {
 				List<PSystem> systemList=systemService.getSystemByProject(projectId);
-				crit.add(Restrictions.in("system.id", systemList));
+				List<Integer> listSystemId=new ArrayList<Integer>();
+				for(PSystem system :systemList) {
+					listSystemId.add(system.getId());
+				}
+				crit.add(Restrictions.in("system.id", listSystemId));
 			}
 			
 		}
