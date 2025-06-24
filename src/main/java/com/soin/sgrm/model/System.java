@@ -528,6 +528,10 @@ public class System implements Serializable {
 	public void setSigesId(Long sigesId) {
 		this.sigesId = sigesId;
 	}
+
+	public void setAttentionGroupId(List<Long> attentionGroupId) {
+		this.attentionGroupId = attentionGroupId;
+	}
 	
 
 }

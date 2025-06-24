@@ -83,6 +83,12 @@ public class PSystem implements Serializable {
 	@Cascade({ CascadeType.EVICT })
 	@JoinColumn(name = "\"PROYECTO_ID\"", nullable = true)
 	private PProject proyect;
+	
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "CHECKLIST_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"SISTEMA_ID\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
+	private Set<PCheckList> checkList = new HashSet<PCheckList>();
 
 	@ManyToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
@@ -135,6 +141,8 @@ public class PSystem implements Serializable {
 	@Transient
 	List<Long> attentionGroupId;
 
+	@Transient
+	List<Long> checkListId;
 	
 	@Transient
 	Integer leaderId;
@@ -531,6 +539,14 @@ public class PSystem implements Serializable {
 
 	public void setSigesId(Long sigesId) {
 		this.sigesId = sigesId;
+	}
+
+	public Set<PCheckList> getCheckList() {
+		return checkList;
+	}
+
+	public void setCheckList(Set<PCheckList> checkList) {
+		this.checkList = checkList;
 	}
 	
 	

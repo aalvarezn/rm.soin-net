@@ -35,6 +35,7 @@ import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
 import com.soin.sgrm.model.pos.PAttentionGroup;
 import com.soin.sgrm.model.pos.PAuthority;
+import com.soin.sgrm.model.pos.PCheckList;
 import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PSystem;
@@ -46,6 +47,7 @@ import com.soin.sgrm.service.ProjectService;
 import com.soin.sgrm.service.SystemService;
 import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.pos.PAttentionGroupService;
+import com.soin.sgrm.service.pos.PCheckListService;
 import com.soin.sgrm.service.pos.PEmailTemplateService;
 import com.soin.sgrm.service.pos.PProjectService;
 import com.soin.sgrm.service.pos.PSystemService;
@@ -88,7 +90,9 @@ public class SystemController extends BaseController {
 
 	@Autowired
 	PAttentionGroupService pattentionGroupService;
-
+	
+	@Autowired
+	PCheckListService pCheckListService;
 	private final Environment environment;
 
 	@Autowired
@@ -304,6 +308,16 @@ public class SystemController extends BaseController {
 					// psystem.setUserTeamId(system.getUserTeamId());
 					// psystem.setManagersId(system.getManagersId());
 					psystem.setEmailId(system.getEmailId());
+					
+					// se agregan las preguntas del checkList
+					PCheckList tempCheckList = null;
+					Set<PCheckList> pCheckListNews = new HashSet<>();
+					for (Integer index : system.getUserTeamId()) {
+						tempCheckList = puserService.findUserById(index);
+						if (tempCheckList != null)
+							pCheckListNews.add(tempCheckList);
+					}
+					psystem.setCheckList(pCheckListNews);
 					// se agregan los usuarios de equipo
 					PUser temp = null;
 					Set<PUser> pusersNews = new HashSet<>();
