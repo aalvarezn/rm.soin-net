@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import com.soin.sgrm.model.Ambient;
 import com.soin.sgrm.model.ModifiedComponent;
@@ -22,6 +23,8 @@ import com.soin.sgrm.model.pos.PDetailButtonFile;
 import com.soin.sgrm.model.pos.PReleaseAction;
 import com.soin.sgrm.model.pos.PReleaseObject;
 import com.soin.sgrm.model.pos.PReleaseSummary;
+import com.soin.sgrm.model.pos.PReleaseSummaryMin;
+import com.soin.sgrm.model.pos.PRelease_Objects;
 import com.soin.sgrm.model.pos.PRequest;
 import com.soin.sgrm.model.pos.PSystemModule;
 import com.soin.sgrm.service.RequestService;
@@ -64,7 +67,7 @@ public class PDocxVariables {
 	 * @return: Variables generales de un release.
 	 **/
 	@SuppressWarnings("rawtypes")
-	public void generalInfo(PReleaseSummary release, PSystemService systemService) throws Exception {
+	public void generalInfo(PReleaseSummaryMin release, PSystemService systemService) throws Exception {
 		PSystemModule module = systemService.findModuleBySystem(release.getSystem().getId());
 		String user = release.getUser().getFullName();
 		String timeStamp = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(release.getCreateDate());
@@ -162,7 +165,7 @@ public class PDocxVariables {
 		addVariable("{{dependencias}}", release.getDependenciesList());
 	}
 
-	public void releaseSolutionInformation(PReleaseSummary release) {
+	public void releaseSolutionInformation(PReleaseSummaryMin release) {
 		addVariable("{{r solucion_tecnica}}",
 				(release.getTechnicalSolution() != null) ? release.getTechnicalSolution() : "");
 		addVariable("{{r solucion_funcional}}",
@@ -171,14 +174,14 @@ public class PDocxVariables {
 		addVariable("{{r observaciones}}", (release.getObservations() != null) ? release.getObservations() : "");
 	}
 
-	public void releaseAmbientInformation(PReleaseSummary release) {
+	public void releaseAmbientInformation(PReleaseSummaryMin release) {
 		addVariable("{{r pre_condiciones}}",
 				(release.getPreConditions() != null ? release.getPreConditions() : Constant.EMPTYVARDOC));
 		addVariable("{{r post_condiciones}}",
 				(release.getPostConditions() != null ? release.getPostConditions() : Constant.EMPTYVARDOC));
 	}
 
-	public void releaseInstalationInstructions(PReleaseSummary release) {
+	public void releaseInstalationInstructions(PReleaseSummaryMin release) {
 		variables.addTextVariable(new TextVariable("{{r instrucciones_de_instalacion}}",
 				(release.getInstallation_instructions() != null ? release.getInstallation_instructions()
 						: Constant.EMPTYVARDOC)));
@@ -194,7 +197,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de instrucciones de base de datos.
 	 **/
-	public void releaseDataBaseInstructions(PReleaseSummary release) {
+	public void releaseDataBaseInstructions(PReleaseSummaryMin release) {
 		variables.addTextVariable(new TextVariable("{{r instrucciones_de_instalacion_base_datos_prd}}",
 				(release.getProdInstallationInstructions() != null ? release.getProdInstallationInstructions()
 						: Constant.EMPTYVARDOC)));
@@ -220,7 +223,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de tabla de objetos.
 	 **/
-	public void releaseObjects(PReleaseSummary release, boolean bd) {
+	public void releaseObjects(PReleaseSummaryMin release, boolean bd,List<PRelease_Objects> objectList) {
 		// Se agrega la lista de objetos y SQL
 		TableVariable tableObject = new TableVariable();
 		TableVariable tableSql = new TableVariable();
@@ -233,7 +236,8 @@ public class PDocxVariables {
 		List<Variable> sqlScheme = new ArrayList<Variable>();
 		List<Variable> sqlExecutePlan = new ArrayList<Variable>();
 		SimpleDateFormat sp = new SimpleDateFormat("dd-MM-yyyy");
-		for (PReleaseObject object : release.getObjects()) {
+		for (PRelease_Objects objectNew : objectList) {
+			PReleaseObject object=objectNew.getObjects();
 			if (!bd) {
 				objectName.add(new TextVariable("{{r object.nombre}}", object.getName()));
 				objectType.add(new TextVariable("{{r object.tipo}}", object.getTypeObject().getName()));
@@ -298,7 +302,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de tabla de acciones.
 	 **/
-	public void releaseActions(PReleaseSummary release) {
+	public void releaseActions(PReleaseSummaryMin release) {
 		if (release.getActions().size() == 0) {
 			variables.addTextVariable(new TextVariable("{{r amb.observacion}}", ""));
 			variables.addTextVariable(new TextVariable("{{r amb.tiempo}}", ""));
@@ -332,7 +336,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de tabla de entornos.
 	 **/
-	public void releaseEnvironment(PReleaseSummary release) {
+	public void releaseEnvironment(PReleaseSummaryMin release) {
 		TableVariable tableEnv = new TableVariable();
 		List<Variable> envName = new ArrayList<Variable>();
 		List<Variable> envObs = new ArrayList<Variable>();
@@ -396,7 +400,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de tabla de ambientes.
 	 **/
-	public void releaseAmbients(PReleaseSummary release) {
+	public void releaseAmbients(PReleaseSummaryMin release) {
 		if (release.getAmbients().size() == 0) {
 			variables.addTextVariable(new TextVariable("{{r fila_ambientes}}", ""));
 			variables.addTextVariable(new TextVariable("{{a fila_equis}}", ""));
@@ -420,7 +424,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: variables de componentes modificados
 	 **/
-	public void releaseModifiedComponents(PReleaseSummary release) {
+	public void releaseModifiedComponents(PReleaseSummaryMin release) {
 
 		variables.addTextVariable(
 				new TextVariable("{{comp_modif_composites}}", ((release.existComponent("COMPOSITES")) ? "X" : " ")));
@@ -447,7 +451,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de tabla de detalles de botones de comando.
 	 **/
-	public void releaseButtonCommandDetails(PReleaseSummary release) {
+	public void releaseButtonCommandDetails(PReleaseSummaryMin release) {
 		if (release.getButtons().size() > 0) {
 			// Se agrega la tabla de detalles
 			TableVariable tableDetails = null;
@@ -506,7 +510,7 @@ public class PDocxVariables {
 	 * @author: Esteban Bogantes H.
 	 * @return: Variables de tabla de detalles de botones de archivo.
 	 **/
-	public void releaseButtonFileDetails(PReleaseSummary release) {
+	public void releaseButtonFileDetails(PReleaseSummaryMin release) {
 		if (release.getButtonsFile().size() > 0) {
 			// Se agrega la tabla de detalles
 			TableVariable tableFileDetails = null;
