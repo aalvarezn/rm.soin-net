@@ -162,6 +162,8 @@ public class PSystem implements Serializable {
 	@Transient
 	Long sigesId;
 	
+	@Transient
+	Long checkId;
 	
 	public int getId() {
 		return id;
@@ -313,6 +315,16 @@ public class PSystem implements Serializable {
 	public List<Long> getAttentionGroupId() {
 		return attentionGroupId;
 	}
+	
+	
+	public List<Long> getCheckListId() {
+		return checkListId;
+	}
+
+	public void setCheckListId(List<Long> checkListId) {
+		this.checkListId = checkListId;
+	}
+
 	public void setAttentionGroupId(String attentionId) {
 		ObjectMapper mapper = new ObjectMapper();
 		try {
@@ -424,7 +436,24 @@ public class PSystem implements Serializable {
 			}
 		}
 	}
-
+	public void checkCheckListExists(Set<PCheckList> checkListNew) {
+		this.checkList.retainAll(checkListNew);
+		// Agrego los nuevos usuarios
+		for (PCheckList checkListObject : checkListNew) {
+			if (!existCheckList(checkListObject.getId())) {
+				this.checkList.add(checkListObject);
+			}
+		}
+	}
+	public boolean existCheckList(Long id) {
+		for (PCheckList checkListObject : this.checkList) {
+			if (checkListObject.getId() == id) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
 	public boolean existUserTeam(Integer id) {
 		for (PUser user : this.userTeam) {
 			if (user.getId() == id) {
@@ -547,6 +576,14 @@ public class PSystem implements Serializable {
 
 	public void setCheckList(Set<PCheckList> checkList) {
 		this.checkList = checkList;
+	}
+
+	public Long getCheckId() {
+		return checkId;
+	}
+
+	public void setCheckId(Long checkId) {
+		this.checkId = checkId;
 	}
 	
 	

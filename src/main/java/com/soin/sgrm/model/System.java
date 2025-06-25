@@ -132,7 +132,10 @@ public class System implements Serializable {
 	
 	@Transient
 	List<Long> attentionGroupId;
-
+	
+	@Transient
+	List<Long> checkListId;
+	
 	@Transient
 	Integer leaderId;
 
@@ -199,6 +202,14 @@ public class System implements Serializable {
 		this.importObjects = importObjects;
 	}
 
+	public List<Long> getCheckListId() {
+		return checkListId;
+	}
+
+	public void setCheckListId(List<Long> checkListId) {
+		this.checkListId = checkListId;
+	}
+	
 	public Boolean getCustomCommands() {
 		return customCommands;
 	}

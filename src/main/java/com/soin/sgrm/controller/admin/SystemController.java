@@ -312,8 +312,8 @@ public class SystemController extends BaseController {
 					// se agregan las preguntas del checkList
 					PCheckList tempCheckList = null;
 					Set<PCheckList> pCheckListNews = new HashSet<>();
-					for (Integer index : system.getUserTeamId()) {
-						tempCheckList = puserService.findUserById(index);
+					for (Long index : system.getCheckListId()) {
+						tempCheckList = pCheckListService.findById(index);
 						if (tempCheckList != null)
 							pCheckListNews.add(tempCheckList);
 					}
@@ -450,6 +450,16 @@ public class SystemController extends BaseController {
 						psystemOrigin.changeEmail(null);
 					}
 
+					
+					// se agregan los usuarios de equipo
+					PCheckList tempCheckList = null;
+					Set<PCheckList> pCheckListNews = new HashSet<>();
+					for (Long index : system.getCheckListId()) {
+						tempCheckList = pCheckListService.findById(index);
+						if (tempCheckList != null)
+							pCheckListNews.add(tempCheckList);
+					}
+					psystemOrigin.checkCheckListExists(pCheckListNews);
 					// se agregan los usuarios de equipo
 					PUser temp = null;
 					Set<PUser> pusersNews = new HashSet<>();
