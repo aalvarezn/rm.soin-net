@@ -11,7 +11,7 @@ import com.soin.sgrm.dao.pos.PTypeVerificationDao;
 import com.soin.sgrm.model.pos.PTypeVerification;
 
 
-@Transactional("typeVerificationManagerPos")
+@Transactional("transactionManagerPos")
 @Service("PTypeVerificationService")
 public class PTypeVerificationServiceImpl implements PTypeVerificationService{
 
