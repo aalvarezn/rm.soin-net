@@ -129,6 +129,8 @@ public class SystemController extends BaseController {
 			model.addAttribute("project", new PProject());
 			model.addAttribute("emails", pemailService.listAll());
 			model.addAttribute("email", new PEmailTemplate());
+			model.addAttribute("checkLists", pCheckListService.findAll());
+			model.addAttribute("checkList", new PCheckList());
 		}
 
 		return "/admin/system/system";
@@ -303,6 +305,7 @@ public class SystemController extends BaseController {
 					psystem.setIsAIA(system.getIsAIA());
 					psystem.setCustomCommands(system.getCustomCommands());
 					psystem.setInstallationInstructions(system.getInstallationInstructions());
+					psystem.setHaveCheckList(system.getHaveCheckList());
 					psystem.setAdditionalObservations(system.getAdditionalObservations());
 					psystem.setProyectId(system.getProyectId());
 					// psystem.setUserTeamId(system.getUserTeamId());
@@ -312,8 +315,8 @@ public class SystemController extends BaseController {
 					// se agregan las preguntas del checkList
 					PCheckList tempCheckList = null;
 					Set<PCheckList> pCheckListNews = new HashSet<>();
-					for (Long index : system.getCheckListId()) {
-						tempCheckList = pCheckListService.findById(index);
+					for (Integer index :  system.getChecksListId()) {
+						tempCheckList = pCheckListService.findById(index.longValue());
 						if (tempCheckList != null)
 							pCheckListNews.add(tempCheckList);
 					}
@@ -395,7 +398,7 @@ public class SystemController extends BaseController {
 					systemOrigin.setCustomCommands(system.getCustomCommands());
 					systemOrigin.setInstallationInstructions(system.getInstallationInstructions());
 					systemOrigin.setAdditionalObservations(system.getAdditionalObservations());
-
+					systemOrigin.setHaveCheckList(system.getHaveCheckList());
 					systemOrigin.setProyect(projectService.findById(system.getProyectId()));
 					systemOrigin.setLeader(userService.findUserById(system.getLeaderId()));
 
@@ -439,7 +442,7 @@ public class SystemController extends BaseController {
 					psystemOrigin.setCustomCommands(system.getCustomCommands());
 					psystemOrigin.setInstallationInstructions(system.getInstallationInstructions());
 					psystemOrigin.setAdditionalObservations(system.getAdditionalObservations());
-
+					psystemOrigin.setHaveCheckList(system.getHaveCheckList());
 					psystemOrigin.setProyect(pprojectService.findById(system.getProyectId()));
 					psystemOrigin.setLeader(puserService.findUserById(system.getLeaderId()));
 
@@ -454,8 +457,8 @@ public class SystemController extends BaseController {
 					// se agregan los usuarios de equipo
 					PCheckList tempCheckList = null;
 					Set<PCheckList> pCheckListNews = new HashSet<>();
-					for (Long index : system.getCheckListId()) {
-						tempCheckList = pCheckListService.findById(index);
+					for (Integer index : system.getChecksListId()) {
+						tempCheckList = pCheckListService.findById(index.longValue());
 						if (tempCheckList != null)
 							pCheckListNews.add(tempCheckList);
 					}

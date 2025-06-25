@@ -74,7 +74,10 @@ public class PSystem implements Serializable {
 
 	@Column(name = "INSTRUCCIONES_INSTALACION_665F")
 	private Boolean installationInstructions;
-
+	
+	@Column(name = "CHECK_LIST")
+	private Boolean haveCheckList;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"LIDER_TECNICO_ID\"", nullable = true)
 	private PUser leader;
@@ -87,7 +90,7 @@ public class PSystem implements Serializable {
 	@ManyToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
 	@JoinTable(name = "CHECKLIST_SISTEMA", joinColumns = {
-			@JoinColumn(name = "\"SISTEMA_ID\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
 	private Set<PCheckList> checkList = new HashSet<PCheckList>();
 
 	@ManyToMany(fetch = FetchType.EAGER)
@@ -142,7 +145,7 @@ public class PSystem implements Serializable {
 	List<Long> attentionGroupId;
 
 	@Transient
-	List<Long> checkListId;
+	List<Long> checksListId;
 	
 	@Transient
 	Integer leaderId;
@@ -317,12 +320,12 @@ public class PSystem implements Serializable {
 	}
 	
 	
-	public List<Long> getCheckListId() {
-		return checkListId;
+	public List<Long> getChecksListId() {
+		return checksListId;
 	}
 
-	public void setCheckListId(List<Long> checkListId) {
-		this.checkListId = checkListId;
+	public void setChecksListId(List<Long> checksListId) {
+		this.checksListId = checksListId;
 	}
 
 	public void setAttentionGroupId(String attentionId) {
@@ -584,6 +587,14 @@ public class PSystem implements Serializable {
 
 	public void setCheckId(Long checkId) {
 		this.checkId = checkId;
+	}
+
+	public Boolean getHaveCheckList() {
+		return haveCheckList;
+	}
+
+	public void setHaveCheckList(Boolean haveCheckList) {
+		this.haveCheckList = haveCheckList;
 	}
 	
 	

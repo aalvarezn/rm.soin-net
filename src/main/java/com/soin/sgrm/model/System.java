@@ -73,6 +73,9 @@ public class System implements Serializable {
 	@Column(name = "INSTRUCCIONES_INSTALACION_665F")
 	private Boolean installationInstructions;
 
+	@Column(name = "CHECK_LIST")
+	private Boolean haveCheckList;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "LIDER_TECNICO_ID", nullable = true)
 	private User leader;
@@ -134,7 +137,7 @@ public class System implements Serializable {
 	List<Long> attentionGroupId;
 	
 	@Transient
-	List<Long> checkListId;
+	List<Integer> checksListId;
 	
 	@Transient
 	Integer leaderId;
@@ -202,14 +205,23 @@ public class System implements Serializable {
 		this.importObjects = importObjects;
 	}
 
-	public List<Long> getCheckListId() {
-		return checkListId;
+	
+
+	public void setChecksListId(String checksListId) {
+	    ObjectMapper mapper = new ObjectMapper();
+	    try {
+	        List<Integer> jsonList = mapper.readValue(checksListId, new TypeReference<List<Integer>>() {});
+	        this.checksListId = jsonList;
+	    } catch (Exception e) {
+	        this.checksListId = null;
+	        Sentry.capture(e, "checksListId");
+	    }
 	}
 
-	public void setCheckListId(List<Long> checkListId) {
-		this.checkListId = checkListId;
+	// Y mantener el getter como está:
+	public List<Integer> getChecksListId() {
+	    return checksListId;
 	}
-	
 	public Boolean getCustomCommands() {
 		return customCommands;
 	}
@@ -543,7 +555,14 @@ public class System implements Serializable {
 	public void setAttentionGroupId(List<Long> attentionGroupId) {
 		this.attentionGroupId = attentionGroupId;
 	}
-	
+
+	public Boolean getHaveCheckList() {
+		return haveCheckList;
+	}
+
+	public void setHaveCheckList(Boolean haveCheckList) {
+		this.haveCheckList = haveCheckList;
+	}
 
 }
 
