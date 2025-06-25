@@ -142,12 +142,13 @@ function showSendEmail(){
 		}
 		});
 }
-function changeStatusRequest(requestId, requestNumRequest,ccs) {
+function changeStatusRequest(requestId, requestNumRequest,ccs,status) {
 	$formChangeStatus[0].reset();
 	$formChangeStatus.find('#idRequest').val(requestId);
 	$('.tagInitMail#senders').importTags(ccs ? ccs : "" );
 	$formChangeStatus.find('#requestNumRequest').val(requestNumRequest);
     $formChangeStatus.find('#note').val("");
+    $formChangeStatus.find('#statusRequest').val(status);
 	$formChangeStatus.find('.selectpicker').selectpicker('refresh');
 	$formChangeStatus.find('#dateChange').val(moment().format('DD/MM/YYYY hh:mm a'));
 	$formChangeStatus.find('#requestDateEstimate').val(moment().format('DD/MM/YYYY hh:mm a'));
@@ -168,6 +169,7 @@ function saveChangeStatusModal(){
 	
 	let statusName = $formChangeStatus.find('#statusId option:selected').text();
 	let statusNow =$formChangeStatus.find('#statusRequest').val();
+	console.log(statusNow);
 	if(statusName==="Completado"){
 		if(statusNow==='En proceso'){
 			
