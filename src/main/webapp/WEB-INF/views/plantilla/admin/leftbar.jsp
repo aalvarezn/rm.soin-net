@@ -69,6 +69,9 @@
 					<li><a href="<c:url value='/admin/typeChangeR5/'/>">Tipo Cambio R5</a></li>
 					<li><a href="<c:url value='/admin/typePetition/'/>">Tipo Solicitud</a></li>  
 					<li><a href="<c:url value='/admin/typePetitionR4/'/>">Tipo Solicitud R4</a></li> 
+					<li><a href="<c:url value='/admin/option/'/>">Opciones CheckList</a></li>
+					<li><a href="<c:url value='/admin/typeVerification/'/>">Tipos de Verificacion</a></li>
+					<li><a href="<c:url value='/admin/checkList/'/>">Checklist</a></li>
 				</ul></li>
 				<!---- 	#Seccion de ticket ---->
 			<li class=""><a id="ticketsItem" href="javascript:void(0);"
