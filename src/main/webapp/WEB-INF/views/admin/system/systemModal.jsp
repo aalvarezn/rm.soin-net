@@ -23,7 +23,7 @@
 									data-toggle="tab">EQUIPO DE TRABAJO</a></li>
 								<li role="presentation"><a href="#tabManagements"
 									data-toggle="tab">GESTORES</a></li>
-									<li role="presentation"><a href="#tabCheckList"
+									<li id="checkLi" role="presentation"><a href="#tabCheckList"
 									data-toggle="tab">CHECKLIST</a></li>
 							</ul>
 						</div>

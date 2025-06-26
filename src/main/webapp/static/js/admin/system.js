@@ -121,6 +121,9 @@ $(function() {
 			$(this).val(0);
 		}
 	});
+	
+	$('#haveCheckList').on('change', checkListActivation);
+    checkListActivation();
 });
 
 function getSelectIds(form, name){
@@ -244,6 +247,14 @@ function updateSystemModal(index) {
 	});
 }
 
+function checkListActivation(){
+	const visible = $('#haveCheckList').is(':checked');
+    console.log('Checkbox checked:', visible); // Para debug
+    if(!visible){
+    	$systemModal.find('#checkList').multiSelect("deselect_all");
+    }
+    $('#checkLi').toggle(visible);
+  }
 function ajaxEditSystem(obj) {
 	console.log(obj);
 	$systemModalForm.find('#systemId').val(obj.id);
@@ -270,6 +281,7 @@ function ajaxEditSystem(obj) {
 		activeInputCheckbox($systemModalForm, 'installationInstructions');
 	if (obj.haveCheckList)
 		activeInputCheckbox($systemModalForm, 'haveCheckList');
+	    checkListActivation();
 	var userTeam = [];
 	for (var i = 0, l = obj.userTeam.length; i < l; i++) {
 		$systemModalForm.find('#team option').each(

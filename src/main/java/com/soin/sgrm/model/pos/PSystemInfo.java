@@ -58,11 +58,22 @@ public class PSystemInfo implements Serializable {
 
 	@Column(name = "ES_BO")
 	private Boolean isBO;
+	
+	@Column(name = "CHECK_LIST")
+	private Boolean haveCheckList;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"LIDER_TECNICO_ID\"", nullable = true)
 	private PUser leader;
-
+	
+	
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "CHECKLIST_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
+	@OrderBy("id ASC")
+	private Set<PCheckList> checkList = new HashSet<PCheckList>();
+	
 	@ManyToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
 	@JoinTable(name = "SISTEMAS_SISTEMA_EQUIPO_TR2580", joinColumns = {
@@ -193,4 +204,18 @@ public class PSystemInfo implements Serializable {
 		return null;
 	}
 
+	public Boolean getHaveCheckList() {
+		return haveCheckList;
+	}
+
+	public void setHaveCheckList(Boolean haveCheckList) {
+		this.haveCheckList = haveCheckList;
+	}
+	public Set<PCheckList> getCheckList() {
+		return checkList;
+	}
+
+	public void setCheckList(Set<PCheckList> checkList) {
+		this.checkList = checkList;
+	}
 }

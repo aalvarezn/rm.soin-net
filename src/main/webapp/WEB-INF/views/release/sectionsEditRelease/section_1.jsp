@@ -181,7 +181,9 @@
 		</div>
 	</div>
 </c:if>
-
+<c:if test="${systemConfiguration.system.haveCheckList}">
+<%@include file="../../plantilla/checkList.jsp"%>
+</c:if>
 <c:if test="${systemConfiguration.bugs}">
 <%@include file="../../plantilla/bugs.jsp"%>
 </c:if>
