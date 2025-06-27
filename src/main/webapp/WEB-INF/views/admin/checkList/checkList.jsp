@@ -5,11 +5,17 @@
 <html>
 <head>
 <%@include file="../../plantilla/header.jsp"%>
+<!-- Style Section -->
+<%@include file="../../plantilla/styleSection.jsp"%>
+<!-- #END# Style Section -->
 
 <!-- Bootstrap Core Css -->
 <link
 	href="<c:url value='/static/plugins/bootstrap/css/bootstrap.css'/>"
 	rel="stylesheet" type="text/css">
+
+<!-- Bootstrap Select Css (AGREGADO) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/css/bootstrap-select.min.css"/>
 
 <!-- Animation Css -->
 <link href="<c:url value='/static/plugins/animate-css/animate.css'/>"
@@ -116,7 +122,6 @@
 		</a>
 	</section>
 
-
 	<!-- Jquery Core Js -->
 	<script src="<c:url value='/static/plugins/jquery/jquery.min.js'/>"></script>
 
@@ -131,6 +136,9 @@
 	<!-- Bootstrap Core Js -->
 	<script
 		src="<c:url value='/static/plugins/bootstrap/js/bootstrap.js'/>"></script>
+
+	<!-- Bootstrap Select Js (AGREGADO) -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/js/bootstrap-select.min.js"></script>
 
 	<!-- Slimscroll Plugin Js -->
 	<script
@@ -190,5 +198,4 @@
 		src="<c:url value='/static/plugins/multi-select/js/jquery.multi-select.js'/>"></script>
 
 </body>
-
 </html>

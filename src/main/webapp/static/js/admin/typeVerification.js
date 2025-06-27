@@ -4,7 +4,7 @@ var $mdtypeVerification = $('#typeVerificationModal');
 var $fmtypeVerification = $('#typeVerificationModalForm');
 
 $(function() {
-	
+	activeItemMenu("releaseItem", true);
 	initDataTable();
 	inittypeVerificationFormValidation();
 	

@@ -4,7 +4,7 @@ var $mdoption = $('#optionModal');
 var $fmOption = $('#optionModalForm');
 
 $(function() {
-	
+	activeItemMenu("releaseItem", true);
 	initDataTable();
 	initOptionFormValidation();
 	

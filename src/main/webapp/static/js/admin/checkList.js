@@ -4,7 +4,7 @@ var $mdcheckList = $('#checkListModal');
 var $fmcheckList = $('#checkListModalForm');
 
 $(function() {
-	
+	activeItemMenu("releaseItem", true);
 	initDataTable();
 	initcheckListFormValidation();
 	
