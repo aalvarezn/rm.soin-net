@@ -35,6 +35,7 @@ import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.UserInfo;
 import com.soin.sgrm.model.pos.PAttentionGroup;
 import com.soin.sgrm.model.pos.PAuthority;
+import com.soin.sgrm.model.pos.PCheckList;
 import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PSystem;
@@ -46,6 +47,7 @@ import com.soin.sgrm.service.ProjectService;
 import com.soin.sgrm.service.SystemService;
 import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.pos.PAttentionGroupService;
+import com.soin.sgrm.service.pos.PCheckListService;
 import com.soin.sgrm.service.pos.PEmailTemplateService;
 import com.soin.sgrm.service.pos.PProjectService;
 import com.soin.sgrm.service.pos.PSystemService;
@@ -88,7 +90,9 @@ public class SystemController extends BaseController {
 
 	@Autowired
 	PAttentionGroupService pattentionGroupService;
-
+	
+	@Autowired
+	PCheckListService pCheckListService;
 	private final Environment environment;
 
 	@Autowired
@@ -125,6 +129,8 @@ public class SystemController extends BaseController {
 			model.addAttribute("project", new PProject());
 			model.addAttribute("emails", pemailService.listAll());
 			model.addAttribute("email", new PEmailTemplate());
+			model.addAttribute("checkLists", pCheckListService.findAllByType("Externo"));
+			model.addAttribute("checkList", new PCheckList());
 		}
 
 		return "/admin/system/system";
@@ -299,11 +305,22 @@ public class SystemController extends BaseController {
 					psystem.setIsAIA(system.getIsAIA());
 					psystem.setCustomCommands(system.getCustomCommands());
 					psystem.setInstallationInstructions(system.getInstallationInstructions());
+					psystem.setHaveCheckList(system.getHaveCheckList());
 					psystem.setAdditionalObservations(system.getAdditionalObservations());
 					psystem.setProyectId(system.getProyectId());
 					// psystem.setUserTeamId(system.getUserTeamId());
 					// psystem.setManagersId(system.getManagersId());
 					psystem.setEmailId(system.getEmailId());
+					
+					// se agregan las preguntas del checkList
+					PCheckList tempCheckList = null;
+					Set<PCheckList> pCheckListNews = new HashSet<>();
+					for (Integer index :  system.getChecksListId()) {
+						tempCheckList = pCheckListService.findById(index.longValue());
+						if (tempCheckList != null)
+							pCheckListNews.add(tempCheckList);
+					}
+					psystem.setCheckList(pCheckListNews);
 					// se agregan los usuarios de equipo
 					PUser temp = null;
 					Set<PUser> pusersNews = new HashSet<>();
@@ -381,7 +398,7 @@ public class SystemController extends BaseController {
 					systemOrigin.setCustomCommands(system.getCustomCommands());
 					systemOrigin.setInstallationInstructions(system.getInstallationInstructions());
 					systemOrigin.setAdditionalObservations(system.getAdditionalObservations());
-
+					systemOrigin.setHaveCheckList(system.getHaveCheckList());
 					systemOrigin.setProyect(projectService.findById(system.getProyectId()));
 					systemOrigin.setLeader(userService.findUserById(system.getLeaderId()));
 
@@ -425,7 +442,7 @@ public class SystemController extends BaseController {
 					psystemOrigin.setCustomCommands(system.getCustomCommands());
 					psystemOrigin.setInstallationInstructions(system.getInstallationInstructions());
 					psystemOrigin.setAdditionalObservations(system.getAdditionalObservations());
-
+					psystemOrigin.setHaveCheckList(system.getHaveCheckList());
 					psystemOrigin.setProyect(pprojectService.findById(system.getProyectId()));
 					psystemOrigin.setLeader(puserService.findUserById(system.getLeaderId()));
 
@@ -436,6 +453,16 @@ public class SystemController extends BaseController {
 						psystemOrigin.changeEmail(null);
 					}
 
+					
+					// se agregan los usuarios de equipo
+					PCheckList tempCheckList = null;
+					Set<PCheckList> pCheckListNews = new HashSet<>();
+					for (Integer index : system.getChecksListId()) {
+						tempCheckList = pCheckListService.findById(index.longValue());
+						if (tempCheckList != null)
+							pCheckListNews.add(tempCheckList);
+					}
+					psystemOrigin.checkCheckListExists(pCheckListNews);
 					// se agregan los usuarios de equipo
 					PUser temp = null;
 					Set<PUser> pusersNews = new HashSet<>();

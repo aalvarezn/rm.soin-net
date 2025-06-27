@@ -205,19 +205,22 @@
 
 
 			</div>
+			<c:if test="${systemConfiguration.system.haveCheckList}">
+				<%@include file="../plantilla/checkListResume.jsp"%>
+			</c:if>
 			<c:if test="${systemConfiguration.bugs}">
-			<div class="row clearfix m-t-10">
-				<div class="col-sm-12">
-					<h5 class="titulares">Secci&oacute;n bugs</h5>
-				</div>
+				<div class="row clearfix m-t-10">
+					<div class="col-sm-12">
+						<h5 class="titulares">Secci&oacute;n bugs</h5>
+					</div>
 					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 						<label for="email_address">Bugs</label>
 						<div class="form-group m-b-0i">
-						<div class="form-line">
-							<textarea readonly rows="" cols="" class="form-control"
-								placeholder="No Aplica." style="">${release.bugs}</textarea>
-						</div>
-						
+							<div class="form-line">
+								<textarea readonly rows="" cols="" class="form-control"
+									placeholder="No Aplica." style="">${release.bugs}</textarea>
+							</div>
+
 						</div>
 					</div>
 				</div>

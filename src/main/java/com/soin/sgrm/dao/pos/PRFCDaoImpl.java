@@ -225,7 +225,7 @@ public class PRFCDaoImpl extends AbstractDao<Long,PRFC> implements PRFCDao {
 
 		// Valores de busqueda en la tabla
 		if (sSearch != null && !((sSearch.trim()).equals("")))
-			crit.add(Restrictions.or(Restrictions.like("description", sSearch, MatchMode.ANYWHERE).ignoreCase(),
+			crit.add(Restrictions.or(
 					Restrictions.like("requestNumber", sSearch, MatchMode.ANYWHERE).ignoreCase(),
 					Restrictions.like("user.fullName", sSearch, MatchMode.ANYWHERE).ignoreCase(),
 					Restrictions.like("system.code", sSearch, MatchMode.ANYWHERE).ignoreCase()));

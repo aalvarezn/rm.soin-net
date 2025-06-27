@@ -217,6 +217,8 @@ $(function() {
             }
         });
     });
+    
+   
 });
 
 function formHasChanges(){
@@ -1092,4 +1094,77 @@ function initTableObjectRelease() {
 						 ],
 					ordering : false,
 			});
+}
+
+
+function actualizarSeleccion(radio) {
+    const preguntaId = radio.getAttribute('data-pregunta-id');
+    const opcionId = radio.getAttribute('data-opcion-id');
+    const row = radio.closest('.tabla-row');
+    console.log($releaseEditForm.find('#release_id').val());
+    
+    // Cambiar el estado visual inmediatamente
+    row.classList.remove('pregunta-sin-respuesta');
+    row.classList.add('pregunta-respondida');
+    // Datos a enviar al servidor
+    const datos = {
+        preguntaId: preguntaId,
+        opcionId: opcionId,
+        seleccionado: true
+    };
+    $.ajax({
+		type : "GET",
+		url : getCont() + "/release/" + "statusOption",
+		timeout : 60000,
+		data : {
+			idRelease : $releaseEditForm.find('#release_id').val(),
+			idCheckList: preguntaId,
+			idOption: opcionId,
+			
+			
+		},
+		success : function(response) {
+			console.log('Selección actualizada correctamente');
+			// Asegurar que se mantenga como respondida
+            row.classList.remove('pregunta-sin-respuesta');
+            row.classList.add('pregunta-respondida');
+            // Mostrar feedback visual
+            mostrarFeedback(row, true);
+            reloadPreview();
+		},
+		error : function(x, t, m) {
+			   console.error('Error al actualizar selección:', error);
+			   reloadPreview();
+			   // Revertir el estado visual en caso de error
+	            row.classList.remove('pregunta-respondida');
+	            row.classList.add('pregunta-sin-respuesta');
+	            radio.checked = false;
+	            
+	            // Mostrar mensaje de error
+	            mostrarFeedback(row, false);
+		}
+	});
+
+}
+function mostrarFeedback(row, exito) {
+    if (exito) {
+        // Feedback de éxito con borde, SIN cambiar el fondo
+        row.style.borderLeft = '4px solid #28a745';
+        row.style.transition = 'border-left 0.3s ease';
+        
+        setTimeout(() => {
+            row.style.borderLeft = '';
+            // IMPORTANTE: Asegurar que mantenga el estado respondida
+            row.classList.remove('pregunta-sin-respuesta');
+            row.classList.add('pregunta-respondida');
+        }, 2000);
+    } else {
+        // Feedback de error
+        row.style.borderLeft = '4px solid #dc3545';
+        row.style.transition = 'border-left 0.3s ease';
+        
+        setTimeout(() => {
+            row.style.borderLeft = '';
+        }, 3000);
+    }
 }

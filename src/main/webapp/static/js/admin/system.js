@@ -81,7 +81,39 @@ $(function() {
 			$systemModal.find("#team option[id='" + values + "']").removeAttr('selected');
 		}
 	});
+	$systemModal.find('#checkList').multiSelect({
+		selectableHeader: "<div class='custom-header'>Preguntas</div> <input type='text' class='search-input filterMS' autocomplete='off' placeholder='Buscar ...'>",
+		selectionHeader: "<div class='custom-header'>Preguntas asignadas</div> <input type='text' class='search-input filterMS' autocomplete='off' placeholder='Buscar ...'>",
+		afterInit: function(ms){
+			var that = this,
+			$selectableSearch = that.$selectableUl.prev(),
+			$selectionSearch = that.$selectionUl.prev(),
+			selectableSearchString = '#'+that.$container.attr('id')+' .ms-elem-selectable:not(.ms-selected)',
+			selectionSearchString = '#'+that.$container.attr('id')+' .ms-elem-selection.ms-selected';
 
+			that.qs1 = $selectableSearch.quicksearch(selectableSearchString)
+			.on('keydown', function(e){
+				if (e.which === 40){
+					that.$selectableUl.focus();
+					return false;
+				}
+			});
+
+			that.qs2 = $selectionSearch.quicksearch(selectionSearchString)
+			.on('keydown', function(e){
+				if (e.which == 40){
+					that.$selectionUl.focus();
+					return false;
+				}
+			});
+		},
+		afterSelect : function(values) {
+			$systemModal.find("#checkList option[id='" + values + "']").attr("selected", "selected");
+		},
+		afterDeselect : function(values) {
+			$systemModal.find("#checkList option[id='" + values + "']").removeAttr('selected');
+		}
+	});
 	$systemModal.find('input[type="checkbox"]').change(function() {
 		if (this.checked) {
 			$(this).val(1);
@@ -89,6 +121,9 @@ $(function() {
 			$(this).val(0);
 		}
 	});
+	
+	$('#haveCheckList').on('change', checkListActivation);
+    checkListActivation();
 });
 
 function getSelectIds(form, name){
@@ -113,6 +148,9 @@ function openSystemModal() {
 	$systemModalForm.find('#managers option').removeAttr('selected');
 	$systemModalForm.find('#team').multiSelect("refresh");
 	$systemModalForm.find('#managers').multiSelect("refresh");
+	$systemModalForm.find('#team option').removeAttr('selected');
+	$systemModalForm.find('#checkList option').removeAttr('selected');
+	$systemModalForm.find('#checkList').multiSelect("refresh");
 	$('#btnUpdateSystem').hide();
 	$('#btnSaveSystem').show();
 	$systemModal.modal('show');
@@ -122,6 +160,8 @@ function saveSystem() {
 	blockUI();
 	let userTeamId = getSelectIds($systemModalForm, "#team");
 	let managersId = getSelectIds($systemModalForm, "#managers");
+	let checkListId = getSelectIds($systemModalForm, "#checkList");
+	console.log(idCheckList);
 	$.ajax({
 		type : "POST",
 		url : getCont() + "admin/system/" + "saveSystem",
@@ -137,10 +177,12 @@ function saveSystem() {
 			customCommands : boolean($systemModalForm.find('#customCommands').val()),
 			installationInstructions : boolean($systemModalForm.find('#installationInstructions').val()),
 			additionalObservations : boolean($systemModalForm.find('#additionalObservations').val()),
+			haveCheckList : boolean($systemModalForm.find('#haveCheckList').val()),
 			proyectId: $systemModalForm.find("#proyectId").children("option:selected").val(),
 			leaderId: $systemModalForm.find("#leaderId").children("option:selected").val(),
 			userTeamId: JSON.stringify(userTeamId),
 			managersId: JSON.stringify(managersId),
+			checksListId: JSON.stringify(checkListId),
 			emailId: $systemModalForm.find("#emailId").children("option:selected").val()
 		},
 		success : function(response) {
@@ -182,6 +224,7 @@ function updateSystemModal(index) {
 	$systemModalForm.find('input[type="checkbox"]').val('0');
 	$systemModalForm.find('#team option').removeAttr('selected');
 	$systemModalForm.find('#managers option').removeAttr('selected');
+	$systemModalForm.find('#checkList option').removeAttr('selected');
 	$('#btnUpdateSystem').show();
 	$('#btnSaveSystem').hide();
 	blockUI();
@@ -204,6 +247,14 @@ function updateSystemModal(index) {
 	});
 }
 
+function checkListActivation(){
+	const visible = $('#haveCheckList').is(':checked');
+    console.log('Checkbox checked:', visible); // Para debug
+    if(!visible){
+    	$systemModal.find('#checkList').multiSelect("deselect_all");
+    }
+    $('#checkLi').toggle(visible);
+  }
 function ajaxEditSystem(obj) {
 	console.log(obj);
 	$systemModalForm.find('#systemId').val(obj.id);
@@ -228,7 +279,9 @@ function ajaxEditSystem(obj) {
 		activeInputCheckbox($systemModalForm, 'additionalObservations');
 	if (obj.installationInstructions)
 		activeInputCheckbox($systemModalForm, 'installationInstructions');
-
+	if (obj.haveCheckList)
+		activeInputCheckbox($systemModalForm, 'haveCheckList');
+	    checkListActivation();
 	var userTeam = [];
 	for (var i = 0, l = obj.userTeam.length; i < l; i++) {
 		$systemModalForm.find('#team option').each(
@@ -247,8 +300,18 @@ function ajaxEditSystem(obj) {
 					}
 				});
 	}
+	var checkList = [];
+	for (var i = 0, l = obj.checkList.length; i < l; i++) {
+		$systemModalForm.find('#checkList option').each(
+				function(index, element) {
+					if (element.id == obj.checkList[i].id) {
+						checkList.push((obj.checkList[i].id).toString());
+					}
+				});
+	}
 	$systemModal.find('#managers').multiSelect('select',managers);
 	$systemModal.find('#team').multiSelect('select', userTeam);
+	$systemModal.find('#checkList').multiSelect('select', checkList);
 	$systemModal.modal('show');
 }
 
@@ -256,6 +319,7 @@ function closeSystemModal() {
 	$systemModalForm[0].reset();
 	$systemModal.find('#managers').multiSelect("deselect_all");
 	$systemModal.find('#team').multiSelect("deselect_all");
+	$systemModal.find('#checkList').multiSelect("deselect_all");
 	$systemModal.modal('hide');
 }
 
@@ -263,9 +327,12 @@ function updateSystem() {
 	blockUI();
 	let userTeamId = getSelectIds($systemModalForm, "#team");
 	let managersId = getSelectIds($systemModalForm, "#managers");
+	let checkListId = getSelectIds($systemModalForm, "#checkList");
+ 
 	$.ajax({
 		type : "POST",
 		url : getCont() + "admin/system/" + "updateSystem",
+		  traditional: true,
 		data : {
 			// Informacion sistema
 			id : $systemModalForm.find('#systemId').val(),
@@ -278,10 +345,13 @@ function updateSystem() {
 			customCommands : boolean($systemModalForm.find('#customCommands').val()),
 			installationInstructions : boolean($systemModalForm.find('#installationInstructions').val()),
 			additionalObservations : boolean($systemModalForm.find('#additionalObservations').val()),
+			haveCheckList : boolean($systemModalForm.find('#haveCheckList').val()),
 			proyectId: $systemModalForm.find("#proyectId").children("option:selected").val(),
 			leaderId: $systemModalForm.find("#leaderId").children("option:selected").val(),
 			userTeamId: JSON.stringify(userTeamId),
 			managersId: JSON.stringify(managersId),
+			checksListId: JSON.stringify(checkListId),
+			 //checksListId: checksListParam,
 			emailId: $systemModalForm.find("#emailId").children("option:selected").val()
 		},
 		success : function(response) {
