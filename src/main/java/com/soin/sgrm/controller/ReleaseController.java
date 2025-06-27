@@ -562,6 +562,7 @@ public class ReleaseController extends BaseController {
 				}
 				SystemConfiguration systemConfiguration = systemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				
 				List<DocTemplate> docs = docsTemplateService.findBySystem(release.getSystem().getId());
 				model.addAttribute("dependency", new Release());
 				model.addAttribute("doc", new DocTemplate());
@@ -597,6 +598,14 @@ public class ReleaseController extends BaseController {
 				
 				PSystemConfiguration systemConfiguration = psystemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(Integer.parseInt(status));
+				PSystemInfo system= systemConfiguration.getSystem();
+				List<POption> listOptions =poptionService.findAll();
+				Set<PCheckList> listCheck= system.getCheckList();
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
 				
 				model.addAttribute("dependency", new PRelease());
@@ -737,6 +746,13 @@ public class ReleaseController extends BaseController {
 				}
 				PSystemConfiguration systemConfiguration = psystemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(Integer.parseInt(status));
+				PSystemInfo system= systemConfiguration.getSystem();
+				List<POption> listOptions =poptionService.findAll();
+				Set<PCheckList> listCheck= system.getCheckList();
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
 				model.addAttribute("dependency", new PRelease());
 				model.addAttribute("object", new PReleaseObject());
@@ -2478,6 +2494,18 @@ public class ReleaseController extends BaseController {
 
 			if (systemConfiguration.getEnvironmentObservations()) {
 				errors = rc.validEnvironmentObservations(rc, errors);
+			}
+			if (systemConfiguration.getSystem().getHaveCheckList()) {
+				Set<PCheckList> listCheck= systemConfiguration.getSystem().getCheckList();
+				List<Long> listId =new ArrayList<Long>();
+				for (PCheckList checkList:listCheck) {
+					listId.add(checkList.getId());
+				}
+			 Boolean verification=pCheckListAnswerReleaseService.verificactionCheck(listId,release.getId());
+			 if(!verification) {
+				 errors.add(new MyError("haveCheckList", "*Se requiere completar el formulario."));
+			 }
+				
 			}
 		} catch (Exception e) {
 			Sentry.capture(e, "release");

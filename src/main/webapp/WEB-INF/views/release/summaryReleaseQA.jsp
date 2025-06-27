@@ -198,6 +198,9 @@
 					</div>
 				</c:if>
 			</div>
+			<c:if test="${systemConfiguration.system.haveCheckList}">
+				<%@include file="../plantilla/checkListResume.jsp"%>
+			</c:if>
 			<c:if test="${systemConfiguration.bugs}">
 				<div class="row clearfix m-t-10">
 					<div class="col-sm-12">

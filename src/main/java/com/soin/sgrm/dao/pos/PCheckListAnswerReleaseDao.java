@@ -10,4 +10,6 @@ public interface PCheckListAnswerReleaseDao extends BaseDao<Long,  PCheckListAns
 
 	List<PCheckListAnswerRelease> findByIdRelease(Integer idRelease);
 
+	Boolean verificactionCheck(List<Long> listId, int idRelease);
+
 }

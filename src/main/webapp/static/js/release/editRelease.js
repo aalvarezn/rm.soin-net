@@ -1130,10 +1130,11 @@ function actualizarSeleccion(radio) {
             row.classList.add('pregunta-respondida');
             // Mostrar feedback visual
             mostrarFeedback(row, true);
+            reloadPreview();
 		},
 		error : function(x, t, m) {
 			   console.error('Error al actualizar selección:', error);
-	            
+			   reloadPreview();
 			   // Revertir el estado visual en caso de error
 	            row.classList.remove('pregunta-respondida');
 	            row.classList.add('pregunta-sin-respuesta');

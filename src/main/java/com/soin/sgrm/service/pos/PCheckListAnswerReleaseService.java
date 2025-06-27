@@ -10,4 +10,6 @@ public interface PCheckListAnswerReleaseService extends BaseService<Long, PCheck
 
 	List<PCheckListAnswerRelease> findByIdRelease(Integer idRelease);
 
+	Boolean verificactionCheck(List<Long> listId, int idRelease);
+
 }

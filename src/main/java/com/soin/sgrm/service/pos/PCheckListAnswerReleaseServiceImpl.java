@@ -64,5 +64,11 @@ public class PCheckListAnswerReleaseServiceImpl implements PCheckListAnswerRelea
 		return dao.findByIdRelease(idRelease);
 	}
 
+	@Override
+	public Boolean verificactionCheck(List<Long> listId, int idRelease) {
+		
+		return dao.verificactionCheck(listId,idRelease);
+	}
+
 
 }

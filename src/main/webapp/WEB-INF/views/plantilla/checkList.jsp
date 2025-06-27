@@ -4,6 +4,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <%@ page import="com.soin.sgrm.model.ButtonCommand"%>
+
 <div class="row clearfix">
     <div class="col-sm-12">
         <h5 class="titulares">Cuestionario</h5>
@@ -21,10 +22,31 @@
             </div>
         </c:when>
         <c:otherwise>
-            <!-- Formulario tipo tabla -->
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <form id="formularioDinamico">
-                    <div class="tabla-formulario">
+            <!-- Contar opciones manualmente -->
+            <c:set var="numOpciones" value="0" />
+            <c:forEach var="option" items="${options}">
+                <c:set var="numOpciones" value="${numOpciones + 1}" />
+            </c:forEach>
+            
+            <!-- Formulario tipo tabla con tamaño adaptativo -->
+            <c:choose>
+                <c:when test="${numOpciones <= 2}">
+                    <div class="col-lg-6 col-md-8 col-sm-12 col-xs-12">
+                        <form id="formularioDinamico">
+                            <div class="tabla-formulario tabla-compacta">
+                </c:when>
+                <c:when test="${numOpciones <= 4}">
+                    <div class="col-lg-8 col-md-10 col-sm-12 col-xs-12">
+                        <form id="formularioDinamico">
+                            <div class="tabla-formulario tabla-mediana">
+                </c:when>
+                <c:otherwise>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <form id="formularioDinamico">
+                            <div class="tabla-formulario tabla-completa">
+                </c:otherwise>
+            </c:choose>
+            
                         <!-- Encabezados de las opciones -->
                         <div class="tabla-header">
                             <div class="pregunta-header">Preguntas</div>
@@ -75,19 +97,49 @@
                         </c:forEach>
                     </div>
                 </form>
+                <label id="haveCheckList_error" class="error fieldError" for="name"
+					style="visibility: hidden;">Campo Requerido.</label>
             </div>
         </c:otherwise>
     </c:choose>
 </div>
 
-<!-- CSS con colores de estado -->
+<!-- CSS con tamaños adaptativos -->
 <style>
+/* Estilos para labels de error */
+.error {
+    color: #dc3545 !important;
+    font-size: 12px;
+    font-weight: normal;
+    margin-top: 5px;
+    display: block;
+}
+
+.fieldError {
+    color: #dc3545 !important;
+    font-size: 12px;
+    font-weight: normal;
+    margin-top: 5px;
+    display: block;
+}
+
+.error.fieldError {
+    color: #dc3545 !important;
+    font-size: 12px;
+    font-weight: normal;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Estilos base de la tabla */
 .tabla-formulario {
     border: 1px solid #ddd;
     border-radius: 5px;
     overflow: hidden;
     background-color: white;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    width: 100%;
+    margin: 0 auto;
 }
 
 .tabla-header {
@@ -126,6 +178,7 @@
     text-align: center;
     color: #495057;
     min-width: 100px;
+    word-wrap: break-word;
 }
 
 .opcion-header:last-child {
@@ -138,22 +191,6 @@
     border-right: 1px solid #dee2e6;
     display: flex;
     align-items: center;
-}
-
-/* Estados de las preguntas */
-.pregunta-respondida .pregunta-cell {
-    background-color: #e8f5e8; /* Verde suave - pregunta respondida */
-}
-
-.pregunta-sin-respuesta .pregunta-cell {
-    background-color: #f8d7da; /* Rojizo suave - pregunta sin respuesta */
-}
-
-.pregunta-texto {
-    margin: 0;
-    font-size: 14px;
-    color: #333;
-    line-height: 1.4;
 }
 
 .opcion-cell {
@@ -171,7 +208,91 @@
     border-right: none;
 }
 
-/* Radio buttons nativos - limpios y sin estados persistentes */
+/* Ajustes específicos para tabla compacta (1-2 opciones) */
+.tabla-compacta .pregunta-header {
+    flex: 1.5;
+    padding: 12px 10px;
+    font-size: 13px;
+}
+
+.tabla-compacta .opcion-header {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 12px;
+    min-width: 80px;
+}
+
+.tabla-compacta .pregunta-cell {
+    flex: 1.5;
+    padding: 12px 10px;
+}
+
+.tabla-compacta .opcion-cell {
+    flex: 1;
+    padding: 12px 8px;
+    min-width: 80px;
+}
+
+.tabla-compacta .pregunta-texto {
+    font-size: 13px;
+}
+
+.tabla-compacta .opcion-cell input[type="radio"] {
+    transform: scale(1.2);
+}
+
+/* Ajustes específicos para tabla mediana (3-4 opciones) */
+.tabla-mediana .pregunta-header {
+    flex: 1.8;
+    padding: 13px;
+    font-size: 13px;
+}
+
+.tabla-mediana .opcion-header {
+    flex: 1;
+    padding: 13px 10px;
+    font-size: 12px;
+    min-width: 85px;
+}
+
+.tabla-mediana .pregunta-cell {
+    flex: 1.8;
+    padding: 13px;
+}
+
+.tabla-mediana .opcion-cell {
+    flex: 1;
+    padding: 13px 10px;
+    min-width: 85px;
+}
+
+.tabla-mediana .pregunta-texto {
+    font-size: 13px;
+}
+
+.tabla-mediana .opcion-cell input[type="radio"] {
+    transform: scale(1.2);
+}
+
+/* Estados de las preguntas */
+.pregunta-respondida .pregunta-cell {
+    background-color: #e8f5e8;
+}
+
+.pregunta-sin-respuesta .pregunta-cell {
+    background-color: #f8d7da;
+}
+
+.pregunta-texto {
+    margin: 0;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.4;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Radio buttons nativos */
 .opcion-cell input[type="radio"] {
     margin: 0;
     padding: 0;
@@ -248,6 +369,12 @@
 }
 
 /* Responsive */
+@media (max-width: 992px) {
+    .tabla-compacta, .tabla-mediana {
+        width: 100%;
+    }
+}
+
 @media (max-width: 768px) {
     .tabla-header, .tabla-row {
         flex-direction: column;
@@ -258,11 +385,21 @@
         flex: none;
         border-right: none;
         border-bottom: 1px solid #dee2e6;
+        min-width: auto;
     }
     
-    .opcion-cell {
+    .pregunta-header, .pregunta-cell {
+        padding: 15px;
+    }
+    
+    .opcion-header, .opcion-cell {
+        padding: 12px;
         justify-content: flex-start;
         padding-left: 30px;
+    }
+    
+    .pregunta-texto {
+        font-size: 14px;
     }
 }
 </style>
