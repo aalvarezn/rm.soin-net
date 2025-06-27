@@ -142,7 +142,7 @@
 											class=""> <i class="material-icons gris"
 											style="font-size: 30px;">delete</i>
 										</a> <a
-											href="<c:url value='/file/singleDownload-${fileRequest.id}'/>"
+											href="<c:url value='/file/singleDownloadRequest-${fileRequest.id}'/>"
 											download class=""> <i class="material-icons gris"
 											style="font-size: 30px;">cloud_download</i>
 										</a>
