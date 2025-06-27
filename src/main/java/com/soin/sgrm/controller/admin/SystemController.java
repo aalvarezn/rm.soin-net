@@ -129,7 +129,7 @@ public class SystemController extends BaseController {
 			model.addAttribute("project", new PProject());
 			model.addAttribute("emails", pemailService.listAll());
 			model.addAttribute("email", new PEmailTemplate());
-			model.addAttribute("checkLists", pCheckListService.findAll());
+			model.addAttribute("checkLists", pCheckListService.findAllByType("Externo"));
 			model.addAttribute("checkList", new PCheckList());
 		}
 
