@@ -74,7 +74,10 @@ public class PSystem implements Serializable {
 
 	@Column(name = "INSTRUCCIONES_INSTALACION_665F")
 	private Boolean installationInstructions;
-
+	
+	@Column(name = "CHECK_LIST")
+	private Boolean haveCheckList;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"LIDER_TECNICO_ID\"", nullable = true)
 	private PUser leader;
@@ -83,6 +86,12 @@ public class PSystem implements Serializable {
 	@Cascade({ CascadeType.EVICT })
 	@JoinColumn(name = "\"PROYECTO_ID\"", nullable = true)
 	private PProject proyect;
+	
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "CHECKLIST_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
+	private Set<PCheckList> checkList = new HashSet<PCheckList>();
 
 	@ManyToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
@@ -135,6 +144,8 @@ public class PSystem implements Serializable {
 	@Transient
 	List<Long> attentionGroupId;
 
+	@Transient
+	List<Long> checksListId;
 	
 	@Transient
 	Integer leaderId;
@@ -154,6 +165,8 @@ public class PSystem implements Serializable {
 	@Transient
 	Long sigesId;
 	
+	@Transient
+	Long checkId;
 	
 	public int getId() {
 		return id;
@@ -305,6 +318,16 @@ public class PSystem implements Serializable {
 	public List<Long> getAttentionGroupId() {
 		return attentionGroupId;
 	}
+	
+	
+	public List<Long> getChecksListId() {
+		return checksListId;
+	}
+
+	public void setChecksListId(List<Long> checksListId) {
+		this.checksListId = checksListId;
+	}
+
 	public void setAttentionGroupId(String attentionId) {
 		ObjectMapper mapper = new ObjectMapper();
 		try {
@@ -416,7 +439,24 @@ public class PSystem implements Serializable {
 			}
 		}
 	}
-
+	public void checkCheckListExists(Set<PCheckList> checkListNew) {
+		this.checkList.retainAll(checkListNew);
+		// Agrego los nuevos usuarios
+		for (PCheckList checkListObject : checkListNew) {
+			if (!existCheckList(checkListObject.getId())) {
+				this.checkList.add(checkListObject);
+			}
+		}
+	}
+	public boolean existCheckList(Long id) {
+		for (PCheckList checkListObject : this.checkList) {
+			if (checkListObject.getId() == id) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
 	public boolean existUserTeam(Integer id) {
 		for (PUser user : this.userTeam) {
 			if (user.getId() == id) {
@@ -531,6 +571,30 @@ public class PSystem implements Serializable {
 
 	public void setSigesId(Long sigesId) {
 		this.sigesId = sigesId;
+	}
+
+	public Set<PCheckList> getCheckList() {
+		return checkList;
+	}
+
+	public void setCheckList(Set<PCheckList> checkList) {
+		this.checkList = checkList;
+	}
+
+	public Long getCheckId() {
+		return checkId;
+	}
+
+	public void setCheckId(Long checkId) {
+		this.checkId = checkId;
+	}
+
+	public Boolean getHaveCheckList() {
+		return haveCheckList;
+	}
+
+	public void setHaveCheckList(Boolean haveCheckList) {
+		this.haveCheckList = haveCheckList;
 	}
 	
 	

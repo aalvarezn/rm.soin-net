@@ -23,6 +23,8 @@
 									data-toggle="tab">EQUIPO DE TRABAJO</a></li>
 								<li role="presentation"><a href="#tabManagements"
 									data-toggle="tab">GESTORES</a></li>
+									<li id="checkLi" role="presentation"><a href="#tabCheckList"
+									data-toggle="tab">CHECKLIST</a></li>
 							</ul>
 						</div>
 					</div>
@@ -158,6 +160,16 @@
 										</label>
 									</div>
 								</div>
+								
+							</div>
+							<div class="row">
+								<div class="col-lg-2 col-md-2 col-sm-12 col-xs-12 align-left">
+									<div class="switch" style="margin-top: 20px;">
+										<label>Tiene check List?<input id="haveCheckList"
+											type="checkbox" value="0"><span class="lever"></span>
+										</label>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div role="tabpanel" class="tab-pane" id="tabTeam">
@@ -177,6 +189,17 @@
 									<select id='managers' multiple='multiple'>
 										<c:forEach items="${users}" var="user">
 											<option id="${user.id}" value='${user.id}'>${user.fullName}</option>
+										</c:forEach>
+									</select>
+								</div>
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane" id="tabCheckList">
+							<div class="row m-t-20">
+								<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 multSelect">
+									<select id='checkList' multiple='multiple'>
+										<c:forEach items="${checkLists}" var="checkListNew">
+											<option id="${checkListNew.id}" value='${checkListNew.id}'>${checkListNew.descQuestion}</option>
 										</c:forEach>
 									</select>
 								</div>
