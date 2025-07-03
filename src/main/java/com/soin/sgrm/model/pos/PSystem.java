@@ -15,6 +15,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OrderBy;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
@@ -128,7 +129,16 @@ public class PSystem implements Serializable {
 	@JoinTable(name = "SISTEMA_CORREO", joinColumns = { @JoinColumn(name = "\"SISTEMA_ID\"") }, inverseJoinColumns = {
 			@JoinColumn(name = "\"CORREO_ID\"") })
 	private Set<PEmailTemplate> emailTemplate = new HashSet<PEmailTemplate>();
-
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "MODULO_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_MODULO\"") })
+	@OrderBy("id ASC")
+	private Set<PModuleOperation> moduleList = new HashSet<PModuleOperation>();
+	
+	@Transient
+	List<Long> moduleId;
+	
 	@Transient
 	List<Integer> managersId;
 
@@ -597,6 +607,39 @@ public class PSystem implements Serializable {
 		this.haveCheckList = haveCheckList;
 	}
 	
+	public List<Long> getModuleId() {
+		return moduleId;
+	}
+
+	public void setProcessId(String moduleId) {
+		ObjectMapper mapper = new ObjectMapper();
+		try {
+			List<Long> jsonList = mapper.readValue(moduleId, new TypeReference<List<Long>>() {
+			});
+			this.moduleId = jsonList;
+		} catch (Exception e) {
+			this.moduleId = null;
+			Sentry.capture(e, "moduleId");
+		}
+	}
 	
+	public void checkProcessListExists(Set<PModuleOperation> moduleListNew) {
+		this.moduleList.retainAll(moduleListNew);
+		// Agrego los nuevos usuarios
+		for (PModuleOperation moduleObject : moduleListNew) {
+			if (!existModuleList(moduleObject.getId())) {
+				this.moduleList.add(moduleObject);
+			}
+		}
+	}
+	public boolean existModuleList(Long id) {
+		for (PModuleOperation processObject : this.moduleList) {
+			if (processObject.getId() == id) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 
 }
