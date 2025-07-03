@@ -142,6 +142,7 @@
 									<th>Descripción</th>
 									<th>Proyecto</th>
 									<th>Tipo requerimiento</th>
+									<th class="actCol" style="text-align: center;">Requiere pruebas del antes?</th>
 									<th class="actCol" style="text-align: center;">Activo</th>
 									<th class="actCol" style="text-align: center;">Acciones</th>
 								</tr>
@@ -154,6 +155,18 @@
 										<td>${request.description}</td>
 										<td>${request.proyect.code}</td>
 										<td>${request.typeRequest.code}</td>
+										<td><div class="iconLine align-center">
+												<c:if test="${!request.testBefore}">
+													<i id="changeTestBefore_${request.id}"
+														onclick="changeTestBefore(${request.id})"
+														class="material-icons gris" style="font-size: 30px;">cancel</i>
+												</c:if>
+												<c:if test="${request.testBefore}">
+													<i id="changeTestBefore_${request.id}"
+														onclick="changeTestBefore(${request.id})"
+														class="material-icons gris" style="font-size: 30px;">check_circle</i>
+												</c:if>
+											</div></td>
 										<td><div class="iconLine align-center">
 												<c:if test="${!request.active}">
 													<i id="softDeleteRequest_${request.id}"

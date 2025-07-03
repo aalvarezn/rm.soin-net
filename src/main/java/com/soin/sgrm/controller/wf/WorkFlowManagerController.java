@@ -437,11 +437,12 @@ public class WorkFlowManagerController extends BaseController {
 					requestUpt.setTestBefore(false);
 					requestUpt.setNodeName("");
 					requestUpt.setMotive("");
+					res.setObj(false);
 					res.setMessage("No requiere pruebas del antes!");
 				} else {
 					requestUpt.setTestBefore(true);
 					PEmailTemplate templateNew= pemailService.getByName("PRUEBAS DEL ANTES");
-					
+					res.setObj(true);
 					pemailService.sendMailNotifyTestBefore(requestUpt,templateNew,emailUser, getUserLogin().getFullName());
 					res.setMessage("Requiere pruebas del antes!");
 				}

@@ -2704,6 +2704,9 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			if (email.getHtml().contains("{{codeice}}")) {
 				email.setHtml(email.getHtml().replace("{{codeice}}", (requestUpt.getCode_ice() != null ? requestUpt.getCode_ice() : "")));
 			}
+			if (email.getSubject().contains("{{proyectName}}")) {
+				email.setSubject(email.getSubject().replace("{{proyectName}}", (requestUpt.getProyect().getDescription()!= null ? requestUpt.getProyect().getDescription() : "")));
+			}
 			if (email.getHtml().contains("{{proyectName}}")) {
 				email.setHtml(email.getHtml().replace("{{proyectName}}", (requestUpt.getProyect().getDescription()!= null ? requestUpt.getProyect().getDescription() : "")));
 			}
