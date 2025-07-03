@@ -273,7 +273,33 @@ function softDeleteRequest(index, active) {
 			}		
 		});
 }
+function changeTestBefore(index) {	
+	
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea modificar el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "PUT",
+				url : getCont() + "manager/wf/updateRequestQa/"+index ,
+				timeout : 60000,
+				data : {},
+				success : function(response) {
+					ajaxchangeRequestBeforeTest(response, index);
+				},
+				error : function(x, t, m) {
+					unblockUI();
+					
+				}
+			});
+		}
+	});
 
+
+}
 function deleteSoftRequest(index) {
 	let cont = getCont();
 	blockUI();
@@ -293,7 +319,28 @@ function deleteSoftRequest(index) {
 		}
 	});
 }
-
+function ajaxchangeRequestBeforeTest(response, index) {
+	switch (response.status) {
+	case 'success':
+		$('#requestTable').find('#changeTestBefore_'+index).attr("onclick",'changeTestBefore('+index+')');
+		if(response.obj == true){
+			$('#requestTable').find('#changeTestBefore_'+index).text('check_circle');
+			swal("Correcto!", "Pruebas del antes necesarias.", "success", 2000)
+		}else{
+			$('#requestTable').find('#changeTestBefore_'+index).text('cancel');
+			swal("Correcto!", "Pruebas del antes no necesarias.", "success", 2000)
+		}
+		break;
+	case 'fail':
+		swal("Error!", response.exception, "error")
+		break;
+	case 'exception':
+		swal("Exception!", response.exception, "warning")
+		break;
+	default:
+		location.reload();
+	}
+}
 function ajaxDeleteSoftRequest(response, index) {
 	switch (response.status) {
 	case 'success':
