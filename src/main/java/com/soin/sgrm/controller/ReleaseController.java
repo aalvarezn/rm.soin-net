@@ -365,7 +365,7 @@ public class ReleaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 			return "redirect:/";
 		}
-		return "/release/releaseQA";
+		return "/qa/releaseQA";
 
 	}
 
@@ -688,7 +688,15 @@ public class ReleaseController extends BaseController {
 				}
 				PSystemConfiguration systemConfiguration = psystemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(Integer.parseInt(status));
+				PSystemInfo system= systemConfiguration.getSystem();
+				List<POption> listOptions =poptionService.findAll();
+				Set<PCheckList> listCheck= system.getCheckList();
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
+				
 				model.addAttribute("dependency", new PRelease());
 				model.addAttribute("doc", new PDocTemplate());
 				model.addAttribute("docs", docs);
@@ -707,7 +715,7 @@ public class ReleaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 			return "redirect:/";
 		}
-		return "/release/summaryReleaseQA";
+		return "/qa/summaryReleaseQA";
 	}
 
 	@RequestMapping(value = "/tinySummary-{status}", method = RequestMethod.GET)

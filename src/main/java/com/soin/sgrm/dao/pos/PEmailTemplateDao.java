@@ -21,4 +21,6 @@ public interface PEmailTemplateDao  extends BaseDao<Integer, PEmailTemplate>{
 
 	boolean existEmailTemplate(String name, Integer id);
 
+	PEmailTemplate getByName(String name);
+
 }

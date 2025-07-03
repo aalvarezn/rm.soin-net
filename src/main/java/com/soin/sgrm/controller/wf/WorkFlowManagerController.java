@@ -299,7 +299,48 @@ public class WorkFlowManagerController extends BaseController {
 		return "/wf/request/request";
 
 	}
+	@RequestMapping(value = "/tpoQa/", method = RequestMethod.GET)
+	public String indexTPOsQa(HttpServletRequest request, Locale locale, Model model, HttpSession session,
+			RedirectAttributes redirectAttributes) {
+		try {
+			Integer userLogin = getUserLogin().getId();
+			if (profileActive().equals("oracle")) {
+				List<System> systems = systemService.findByUserIncidence(userLogin);
+				List<Project> projects = new ArrayList<>();
 
+				for (System system : systems) {
+					system.getProyect();
+					boolean veri = true;
+					for (Project project : projects) {
+						if (project.getId() == system.getProyect().getId()) {
+							veri = false;
+						}
+					}
+					if (veri) {
+						projects.add(system.getProyect());
+					}
+				}
+				model.addAttribute("projects", projects);
+				model.addAttribute("project", new Project());
+				model.addAttribute("typeRequests", typeRequestService.list());
+				model.addAttribute("typeRequest", new TypeRequest());
+			} else if (profileActive().equals("postgres")) {
+				List<PProject> projects = pprojectService.listAll();
+				model.addAttribute("projects", projects);
+				model.addAttribute("project", new Project());
+				model.addAttribute("typeRequests", ptypeRequestService.list());
+				model.addAttribute("typeRequest", new TypeRequest());
+			}
+
+		} catch (Exception e) {
+			Sentry.capture(e, "wfTPOManagement");
+			redirectAttributes.addFlashAttribute("data",
+					"Error en la carga de la pagina inicial/systemas." + " ERROR: " + e.getMessage());
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return "/wf/request/requestQa";
+
+	}
 	@SuppressWarnings("rawtypes")
 	@RequestMapping(value = { "/listTpos" }, method = RequestMethod.GET)
 	public @ResponseBody JsonSheet listTPOs(HttpServletRequest request, Locale locale, Model model) {
@@ -369,6 +410,40 @@ public class WorkFlowManagerController extends BaseController {
 				} else {
 					requestUpt.setAuto(1);
 					res.setMessage("Aprobacion automatica activada!");
+				}
+				res.setStatus("success");
+				prequestNewService.update(requestUpt);
+			}
+
+			res.setStatus("success");
+
+		} catch (Exception e) {
+			Sentry.capture(e, "typePetition");
+			res.setStatus("exception");
+			res.setMessage("Error al modificaar el Tipo solicitud!");
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return res;
+	}
+	
+	@RequestMapping(value = "/updateRequestQa/{id}", method = RequestMethod.PUT)
+	public @ResponseBody JsonResponse updateRequestQa(@PathVariable Integer id, Model model) {
+		JsonResponse res = new JsonResponse();
+		try {
+		 if (profileActive().equals("postgres")) {
+			    String emailUser = getUserLogin().getEmail();
+				PRequest requestUpt = prequestNewService.findById(id);
+				if (requestUpt.getTestBefore()) {
+					requestUpt.setTestBefore(false);
+					requestUpt.setNodeName("");
+					requestUpt.setMotive("");
+					res.setMessage("No requiere pruebas del antes!");
+				} else {
+					requestUpt.setTestBefore(true);
+					PEmailTemplate templateNew= pemailService.getByName("PRUEBAS DEL ANTES");
+					
+					pemailService.sendMailNotifyTestBefore(requestUpt,templateNew,emailUser, getUserLogin().getFullName());
+					res.setMessage("Requiere pruebas del antes!");
 				}
 				res.setStatus("success");
 				prequestNewService.update(requestUpt);

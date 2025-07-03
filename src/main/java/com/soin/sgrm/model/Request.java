@@ -85,6 +85,9 @@ public class Request implements Serializable {
 	@Column(name = "ACTIVO")
 	private boolean active;
 	
+	@Column(name = "PRUEBAS_DEL_ANTES")
+	private boolean testBefore = false;
+	
 	@Column(name = "AUTO")
 	private Integer auto;
 
@@ -236,6 +239,14 @@ public class Request implements Serializable {
 
 	public void setMotive(String motive) {
 		this.motive = motive;
+	}
+
+	public boolean isTestBefore() {
+		return testBefore;
+	}
+
+	public void setTestBefore(boolean testBefore) {
+		this.testBefore = testBefore;
 	}
 
 	

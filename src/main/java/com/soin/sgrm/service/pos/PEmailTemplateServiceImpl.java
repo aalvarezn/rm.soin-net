@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -2682,5 +2683,76 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+	}
+
+	@Override
+	public void sendMailNotifyTestBefore(PRequest requestUpt, PEmailTemplate email,String emailUser,String userName) {
+		try {
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
+			mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
+			
+			for (String toUser : email.getTo().split(",")) {
+				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser));
+			}
+			 if (email.getHtml().contains("{{dateRequest}}")) {
+					email.setHtml(email.getHtml().replace("{{dateRequest}}", (new SimpleDateFormat("dd-MM-yyyy").format(new Date())!= null ? new SimpleDateFormat("dd-MM-yyyy").format(new Date()) : "")));
+				}
+			// ------------------Seccion del asunto del correo -------------------------- //
+			if (email.getHtml().contains("{{codesoin}}")) {
+				email.setHtml(email.getHtml().replace("{{codesoin}}", (requestUpt.getCode_soin() != null ? requestUpt.getCode_soin() : "")));
+			}
+			if (email.getHtml().contains("{{codeice}}")) {
+				email.setHtml(email.getHtml().replace("{{codeice}}", (requestUpt.getCode_ice() != null ? requestUpt.getCode_ice() : "")));
+			}
+			if (email.getHtml().contains("{{proyectName}}")) {
+				email.setHtml(email.getHtml().replace("{{proyectName}}", (requestUpt.getProyect().getDescription()!= null ? requestUpt.getProyect().getDescription() : "")));
+			}
+			if (email.getHtml().contains("{{leaderSoin}}")) {
+				email.setHtml(email.getHtml().replace("{{leaderSoin}}", (requestUpt.getLeaderSoin() != null ? requestUpt.getLeaderSoin(): "")));
+			}
+			if (email.getHtml().contains("{{description}}")) {
+				email.setHtml(email.getHtml().replace("{{description}}", (requestUpt.getDescription() != null ? requestUpt.getDescription(): "")));
+			}
+			if (email.getHtml().contains("{{user}}")) {
+				email.setHtml(email.getHtml().replace("{{user}}", (userName != null ? userName: "")));
+			}
+			String body = email.getHtml();
+			body = Constant.getCharacterEmail(body);
+			MimeMultipart mmp = MimeMultipart(body);
+			mimeMessage.setContent(mmp);
+			mimeMessage.setSubject(email.getSubject());
+			mimeMessage.setSender(new InternetAddress(envConfig.getEntry("mailUser")));
+			mimeMessage.setFrom(new InternetAddress(envConfig.getEntry("mailUser")));
+			Set<String> ccSet = new HashSet<>();
+			for (String ccUser : email.getCc().split(",")) {
+			    String trimmed = ccUser.trim();
+			    if (!trimmed.isEmpty() && ccSet.add(trimmed)) {
+			        mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(trimmed));
+			    }
+			}
+
+			if (ccSet.add(emailUser)) {
+			    mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(emailUser));
+			}
+
+			try {
+				sendEmailUsingOAuth(mimeMessage);
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		} catch (AddressException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (MessagingException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+
+	@Override
+	public PEmailTemplate getByName(String name) {
+		// TODO Auto-generated method stub
+		return dao.getByName(name);
 	}
 }
