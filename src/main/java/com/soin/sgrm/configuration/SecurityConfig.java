@@ -30,7 +30,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 				.antMatchers("/managementInfra/**").hasRole("Admin infra")
 				.antMatchers("/general/**").hasRole("General")
 				.antMatchers("/forgetPassword","/createUser","/createUserNew","/getSystem/**", "/recoverPassword", "/admin/request/syncExcel", "/ws/**").permitAll()
-				.anyRequest().hasAnyRole("Gestores","Tramites").antMatchers("/manager/**").permitAll().anyRequest().authenticated()
+				.anyRequest().hasAnyRole("Gestores","Tramites","QA_ADMIN").antMatchers("/manager/**").permitAll().anyRequest().authenticated()
 				.and().formLogin().loginPage("/login").failureUrl("/login?error=true")
 				.defaultSuccessUrl("/successLogin").permitAll().and().logout()// default logout handling
 				.logoutSuccessUrl("/login")// our new logout success url, we are not replacing other defaults.

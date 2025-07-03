@@ -98,4 +98,11 @@ public class PEmailTemplateDaoImpl extends AbstractDao<Long, PEmailTemplate> imp
 
 	}
 
+	@Override
+	public PEmailTemplate getByName(String name) {
+		Criteria crit = sessionFactory.getCurrentSession().createCriteria(PEmailTemplate.class);
+		crit.add(Restrictions.eq("name", name));
+		return (PEmailTemplate) crit.uniqueResult();
+	}
+
 }
