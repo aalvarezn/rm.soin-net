@@ -11,6 +11,7 @@ import com.soin.sgrm.model.pos.PIncidence;
 import com.soin.sgrm.model.pos.PRFC;
 import com.soin.sgrm.model.pos.PRelease;
 import com.soin.sgrm.model.pos.PReleaseEditWithOutObjects;
+import com.soin.sgrm.model.pos.PRequest;
 import com.soin.sgrm.model.pos.PRequestBaseR1;
 import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.model.pos.PUserInfo;
@@ -88,5 +89,9 @@ public interface PEmailTemplateService extends BaseDao<Integer, PEmailTemplate> 
 			PUser newUser, PEmailTemplate emailNotify);
 
 	void sendMail(PReleaseEditWithOutObjects releaseEmail, PEmailTemplate email) throws MessagingException;
+
+	void sendMailNotifyTestBefore(PRequest requestUpt, PEmailTemplate templateNew,String emailUser, String userName);
+
+	PEmailTemplate getByName(String string);
 }
 

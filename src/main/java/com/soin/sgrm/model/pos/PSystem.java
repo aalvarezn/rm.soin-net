@@ -15,6 +15,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OrderBy;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
@@ -74,7 +75,10 @@ public class PSystem implements Serializable {
 
 	@Column(name = "INSTRUCCIONES_INSTALACION_665F")
 	private Boolean installationInstructions;
-
+	
+	@Column(name = "CHECK_LIST")
+	private Boolean haveCheckList;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"LIDER_TECNICO_ID\"", nullable = true)
 	private PUser leader;
@@ -83,6 +87,12 @@ public class PSystem implements Serializable {
 	@Cascade({ CascadeType.EVICT })
 	@JoinColumn(name = "\"PROYECTO_ID\"", nullable = true)
 	private PProject proyect;
+	
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "CHECKLIST_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
+	private Set<PCheckList> checkList = new HashSet<PCheckList>();
 
 	@ManyToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
@@ -119,7 +129,16 @@ public class PSystem implements Serializable {
 	@JoinTable(name = "SISTEMA_CORREO", joinColumns = { @JoinColumn(name = "\"SISTEMA_ID\"") }, inverseJoinColumns = {
 			@JoinColumn(name = "\"CORREO_ID\"") })
 	private Set<PEmailTemplate> emailTemplate = new HashSet<PEmailTemplate>();
-
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "MODULO_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_MODULO\"") })
+	@OrderBy("id ASC")
+	private Set<PModuleOperation> moduleList = new HashSet<PModuleOperation>();
+	
+	@Transient
+	List<Long> moduleId;
+	
 	@Transient
 	List<Integer> managersId;
 
@@ -135,6 +154,8 @@ public class PSystem implements Serializable {
 	@Transient
 	List<Long> attentionGroupId;
 
+	@Transient
+	List<Long> checksListId;
 	
 	@Transient
 	Integer leaderId;
@@ -154,6 +175,8 @@ public class PSystem implements Serializable {
 	@Transient
 	Long sigesId;
 	
+	@Transient
+	Long checkId;
 	
 	public int getId() {
 		return id;
@@ -305,6 +328,16 @@ public class PSystem implements Serializable {
 	public List<Long> getAttentionGroupId() {
 		return attentionGroupId;
 	}
+	
+	
+	public List<Long> getChecksListId() {
+		return checksListId;
+	}
+
+	public void setChecksListId(List<Long> checksListId) {
+		this.checksListId = checksListId;
+	}
+
 	public void setAttentionGroupId(String attentionId) {
 		ObjectMapper mapper = new ObjectMapper();
 		try {
@@ -416,7 +449,24 @@ public class PSystem implements Serializable {
 			}
 		}
 	}
-
+	public void checkCheckListExists(Set<PCheckList> checkListNew) {
+		this.checkList.retainAll(checkListNew);
+		// Agrego los nuevos usuarios
+		for (PCheckList checkListObject : checkListNew) {
+			if (!existCheckList(checkListObject.getId())) {
+				this.checkList.add(checkListObject);
+			}
+		}
+	}
+	public boolean existCheckList(Long id) {
+		for (PCheckList checkListObject : this.checkList) {
+			if (checkListObject.getId() == id) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
 	public boolean existUserTeam(Integer id) {
 		for (PUser user : this.userTeam) {
 			if (user.getId() == id) {
@@ -532,7 +582,64 @@ public class PSystem implements Serializable {
 	public void setSigesId(Long sigesId) {
 		this.sigesId = sigesId;
 	}
+
+	public Set<PCheckList> getCheckList() {
+		return checkList;
+	}
+
+	public void setCheckList(Set<PCheckList> checkList) {
+		this.checkList = checkList;
+	}
+
+	public Long getCheckId() {
+		return checkId;
+	}
+
+	public void setCheckId(Long checkId) {
+		this.checkId = checkId;
+	}
+
+	public Boolean getHaveCheckList() {
+		return haveCheckList;
+	}
+
+	public void setHaveCheckList(Boolean haveCheckList) {
+		this.haveCheckList = haveCheckList;
+	}
 	
+	public List<Long> getModuleId() {
+		return moduleId;
+	}
+
+	public void setProcessId(String moduleId) {
+		ObjectMapper mapper = new ObjectMapper();
+		try {
+			List<Long> jsonList = mapper.readValue(moduleId, new TypeReference<List<Long>>() {
+			});
+			this.moduleId = jsonList;
+		} catch (Exception e) {
+			this.moduleId = null;
+			Sentry.capture(e, "moduleId");
+		}
+	}
 	
+	public void checkProcessListExists(Set<PModuleOperation> moduleListNew) {
+		this.moduleList.retainAll(moduleListNew);
+		// Agrego los nuevos usuarios
+		for (PModuleOperation moduleObject : moduleListNew) {
+			if (!existModuleList(moduleObject.getId())) {
+				this.moduleList.add(moduleObject);
+			}
+		}
+	}
+	public boolean existModuleList(Long id) {
+		for (PModuleOperation processObject : this.moduleList) {
+			if (processObject.getId() == id) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 
 }

@@ -51,4 +51,11 @@ public class PCheckListServiceImpl implements PCheckListService{
 		dao.update(model);
 	}
 
+	@Override
+	public List<PCheckList> findAllByType(String type) {
+		
+		return dao.findAllByType(type);
+	}
+
+
 }

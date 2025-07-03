@@ -2,7 +2,10 @@ package com.soin.sgrm.controller;
 
 import java.io.File;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,12 +35,14 @@ import com.soin.sgrm.model.BaseKnowledge;
 import com.soin.sgrm.model.Dependency;
 import com.soin.sgrm.model.DocTemplate;
 import com.soin.sgrm.model.EmailTemplate;
+import com.soin.sgrm.model.Errors_Release;
 import com.soin.sgrm.model.ModifiedComponent;
 import com.soin.sgrm.model.Module;
 import com.soin.sgrm.model.Project;
 import com.soin.sgrm.model.Release;
 import com.soin.sgrm.model.ReleaseEdit;
 import com.soin.sgrm.model.ReleaseEditWithOutObjects;
+import com.soin.sgrm.model.ReleaseError;
 import com.soin.sgrm.model.ReleaseObject;
 import com.soin.sgrm.model.ReleaseReport;
 import com.soin.sgrm.model.ReleaseSummary;
@@ -48,7 +53,9 @@ import com.soin.sgrm.model.ReleaseTinySummary;
 import com.soin.sgrm.model.ReleaseTracking;
 import com.soin.sgrm.model.ReleaseTrackingShow;
 import com.soin.sgrm.model.ReleaseUser;
+import com.soin.sgrm.model.ReleaseUserFast;
 import com.soin.sgrm.model.Release_Objects;
+import com.soin.sgrm.model.Releases_WithoutObj;
 import com.soin.sgrm.model.Request;
 import com.soin.sgrm.model.Siges;
 import com.soin.sgrm.model.SystemConfiguration;
@@ -58,15 +65,20 @@ import com.soin.sgrm.model.UserInfo;
 import com.soin.sgrm.model.wf.Edge;
 import com.soin.sgrm.model.pos.PAmbient;
 import com.soin.sgrm.model.pos.PBaseKnowledge;
+import com.soin.sgrm.model.pos.PCheckList;
+import com.soin.sgrm.model.pos.PCheckListAnswerRelease;
 import com.soin.sgrm.model.pos.PDependency;
 import com.soin.sgrm.model.pos.PDocTemplate;
 import com.soin.sgrm.model.pos.PEmailTemplate;
+import com.soin.sgrm.model.pos.PErrors_Release;
 import com.soin.sgrm.model.pos.PModifiedComponent;
 import com.soin.sgrm.model.pos.PModule;
+import com.soin.sgrm.model.pos.POption;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRelease;
 import com.soin.sgrm.model.pos.PReleaseEdit;
 import com.soin.sgrm.model.pos.PReleaseEditWithOutObjects;
+import com.soin.sgrm.model.pos.PReleaseError;
 import com.soin.sgrm.model.pos.PReleaseObject;
 import com.soin.sgrm.model.pos.PReleaseReport;
 import com.soin.sgrm.model.pos.PReleaseSummary;
@@ -75,10 +87,13 @@ import com.soin.sgrm.model.pos.PReleaseSummaryMin;
 import com.soin.sgrm.model.pos.PReleaseTinySummary;
 import com.soin.sgrm.model.pos.PReleaseTrackingShow;
 import com.soin.sgrm.model.pos.PReleaseUser;
+import com.soin.sgrm.model.pos.PReleaseUserFast;
 import com.soin.sgrm.model.pos.PRelease_Objects;
+import com.soin.sgrm.model.pos.PReleases_WithoutObj;
 import com.soin.sgrm.model.pos.PRequest;
 import com.soin.sgrm.model.pos.PStatus;
 import com.soin.sgrm.model.pos.PSystemConfiguration;
+import com.soin.sgrm.model.pos.PSystemInfo;
 import com.soin.sgrm.model.pos.PSystemUser;
 import com.soin.sgrm.model.pos.PUser;
 import com.soin.sgrm.model.pos.PUserInfo;
@@ -115,6 +130,8 @@ import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.UserService;
 import com.soin.sgrm.service.pos.PActionEnvironmentService;
 import com.soin.sgrm.service.pos.PAmbientService;
+import com.soin.sgrm.service.pos.PCheckListAnswerReleaseService;
+import com.soin.sgrm.service.pos.PCheckListService;
 import com.soin.sgrm.service.pos.PConfigurationItemService;
 import com.soin.sgrm.service.pos.PDocTemplateService;
 import com.soin.sgrm.service.pos.PEmailTemplateService;
@@ -123,6 +140,7 @@ import com.soin.sgrm.service.pos.PErrorReleaseService;
 import com.soin.sgrm.service.pos.PImpactService;
 import com.soin.sgrm.service.pos.PModifiedComponentService;
 import com.soin.sgrm.service.pos.PModuleService;
+import com.soin.sgrm.service.pos.POptionService;
 import com.soin.sgrm.service.pos.PParameterService;
 import com.soin.sgrm.service.pos.PPriorityService;
 import com.soin.sgrm.service.pos.PProjectService;
@@ -262,6 +280,15 @@ public class ReleaseController extends BaseController {
 	@Autowired
 	private PRequestService prequestService;
 	
+	@Autowired
+	private PCheckListService pcheckListService;
+	
+	@Autowired 
+	private POptionService poptionService;
+	
+	@Autowired
+	private PCheckListAnswerReleaseService pCheckListAnswerReleaseService;
+	
 	private final Environment environment;
 
 	@Autowired
@@ -338,7 +365,7 @@ public class ReleaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 			return "redirect:/";
 		}
-		return "/release/releaseQA";
+		return "/qa/releaseQA";
 
 	}
 
@@ -535,6 +562,7 @@ public class ReleaseController extends BaseController {
 				}
 				SystemConfiguration systemConfiguration = systemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				
 				List<DocTemplate> docs = docsTemplateService.findBySystem(release.getSystem().getId());
 				model.addAttribute("dependency", new Release());
 				model.addAttribute("doc", new DocTemplate());
@@ -570,6 +598,14 @@ public class ReleaseController extends BaseController {
 				
 				PSystemConfiguration systemConfiguration = psystemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(Integer.parseInt(status));
+				PSystemInfo system= systemConfiguration.getSystem();
+				List<POption> listOptions =poptionService.findAll();
+				Set<PCheckList> listCheck= system.getCheckList();
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
 				
 				model.addAttribute("dependency", new PRelease());
@@ -652,7 +688,15 @@ public class ReleaseController extends BaseController {
 				}
 				PSystemConfiguration systemConfiguration = psystemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(Integer.parseInt(status));
+				PSystemInfo system= systemConfiguration.getSystem();
+				List<POption> listOptions =poptionService.findAll();
+				Set<PCheckList> listCheck= system.getCheckList();
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
+				
 				model.addAttribute("dependency", new PRelease());
 				model.addAttribute("doc", new PDocTemplate());
 				model.addAttribute("docs", docs);
@@ -671,7 +715,7 @@ public class ReleaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 			return "redirect:/";
 		}
-		return "/release/summaryReleaseQA";
+		return "/qa/summaryReleaseQA";
 	}
 
 	@RequestMapping(value = "/tinySummary-{status}", method = RequestMethod.GET)
@@ -710,6 +754,13 @@ public class ReleaseController extends BaseController {
 				}
 				PSystemConfiguration systemConfiguration = psystemConfigurationService
 						.findBySystemId(release.getSystem().getId());
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(Integer.parseInt(status));
+				PSystemInfo system= systemConfiguration.getSystem();
+				List<POption> listOptions =poptionService.findAll();
+				Set<PCheckList> listCheck= system.getCheckList();
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
 				model.addAttribute("dependency", new PRelease());
 				model.addAttribute("object", new PReleaseObject());
@@ -809,6 +860,8 @@ public class ReleaseController extends BaseController {
 			} else if (profileActive().equals("postgres")) {
 				PReleaseEditWithOutObjects release = new PReleaseEditWithOutObjects();
 				PSystemConfiguration systemConfiguration = new PSystemConfiguration();
+				
+				
 				UserLogin user = getUserLogin();
 				if (id == null) {
 					return "redirect:/";
@@ -835,6 +888,9 @@ public class ReleaseController extends BaseController {
 				}
 
 				systemConfiguration = psystemConfigurationService.findBySystemId(release.getSystem().getId());
+				PSystemInfo system= systemConfiguration.getSystem();
+				Set<PCheckList> listCheck= system.getCheckList();
+				List<POption> listOptions =poptionService.findAll();
 				List<PDocTemplate> docs = pdocsTemplateService.findBySystem(release.getSystem().getId());
 
 				if (release.getSystem().getImportObjects()) {
@@ -842,7 +898,10 @@ public class ReleaseController extends BaseController {
 				}
 
 				List<PRelease_Objects> listObjects = preleaseObjectService.listObjectsSql(idRelease);
-
+				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(idRelease);
+				 model.addAttribute("checksListAnswer",checksListAnswer);
+                model.addAttribute("options",listOptions);
+                model.addAttribute("checksList",listCheck);
 				model.addAttribute("systems", psystemService.listSystemByUser(getUserLogin().getUsername()));
 				model.addAttribute("impacts", pimpactService.list());
 				model.addAttribute("risks", priskService.list());
@@ -2444,6 +2503,18 @@ public class ReleaseController extends BaseController {
 			if (systemConfiguration.getEnvironmentObservations()) {
 				errors = rc.validEnvironmentObservations(rc, errors);
 			}
+			if (systemConfiguration.getSystem().getHaveCheckList()) {
+				Set<PCheckList> listCheck= systemConfiguration.getSystem().getCheckList();
+				List<Long> listId =new ArrayList<Long>();
+				for (PCheckList checkList:listCheck) {
+					listId.add(checkList.getId());
+				}
+			 Boolean verification=pCheckListAnswerReleaseService.verificactionCheck(listId,release.getId());
+			 if(!verification) {
+				 errors.add(new MyError("haveCheckList", "*Se requiere completar el formulario."));
+			 }
+				
+			}
 		} catch (Exception e) {
 			Sentry.capture(e, "release");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
@@ -2683,6 +2754,41 @@ public class ReleaseController extends BaseController {
 			return path;
 		
 
+	}
+	@RequestMapping(value = "/statusOption", method = RequestMethod.GET)
+	public @ResponseBody JsonResponse draftRelease(HttpServletRequest request, Model model,
+			@RequestParam(value = "idRelease", required = true) Integer idRelease,
+			@RequestParam(value = "idOption", required = false) Long idOption,
+			@RequestParam(value = "idCheckList", required = true) Long idCheckList){
+		JsonResponse res = new JsonResponse();
+		try {
+			PCheckListAnswerRelease checkListAnswer= pCheckListAnswerReleaseService.findByIdReleaseAndCheck(idRelease,idCheckList);
+			PReleaseSummaryMin release =new PReleaseSummaryMin();
+		    release.setId(idRelease);
+			if(checkListAnswer==null) {
+				checkListAnswer=new PCheckListAnswerRelease();
+				PCheckList checkList= pcheckListService.findById(idCheckList);
+			    POption option =poptionService.findById(idOption);
+			    checkListAnswer.setCheckList(checkList);
+			    checkListAnswer.setOption(option);
+			    checkListAnswer.setRelease(release);
+				pCheckListAnswerReleaseService.save(checkListAnswer);
+			}else {
+				PCheckList checkList= pcheckListService.findById(idCheckList);
+			    POption option =poptionService.findById(idOption);
+			    checkListAnswer.setCheckList(checkList);
+			    checkListAnswer.setOption(option);
+			    checkListAnswer.setRelease(release);
+				pCheckListAnswerReleaseService.update(checkListAnswer);		
+			}
+			
+		} catch (Exception e) {
+			Sentry.capture(e, "releaseManagement");
+			res.setStatus("exception");
+			res.setException("Error al cambiar estado del release: " + e.getMessage());
+			logger.log(MyLevel.RELEASE_ERROR, e.toString());
+		}
+		return res;
 	}
 
 
