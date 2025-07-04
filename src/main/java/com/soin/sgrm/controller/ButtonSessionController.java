@@ -112,7 +112,8 @@ public class ButtonSessionController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 		try {
-			List<PBaseSession> buttons = pBaseSessionService.listByUserOrderBySystem(getUserLogin().getId());
+			List<PSystemUser> systems = psystemService.listProjectsall(getUserLogin().getId());
+			List<PBaseSession> buttons = pBaseSessionService.listBySystems(systems);
 			model.addAttribute("buttons", buttons);
 		} catch (Exception e) {
 			Sentry.capture(e, "buttonSession");
@@ -141,7 +142,7 @@ public class ButtonSessionController extends BaseController {
 			String dateRange = request.getParameter("dateRange");
 			JsonSheet<?> buttons = new JsonSheet<>();
 			List<PSystemUser> systems = psystemService.listProjectsall(getUserLogin().getId());
-			buttons = pbuttonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
+			buttons = pBaseSessionService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
 					systemId, systems);
 			return buttons;
 
