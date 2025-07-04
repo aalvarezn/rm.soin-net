@@ -195,7 +195,11 @@ public class ButtonSessionController extends BaseController {
 						oldTrafficSession.setAnswerSSH(output);
 						oldTrafficSession.setSession(baseSession);
 						res.setData(output.toString());
-						pTrafficService.update(oldTrafficSession);
+						boolean verification = output != null && output.toLowerCase().contains("ssh");
+						if(verification) {
+							pTrafficService.update(oldTrafficSession);
+						}
+						
 						res.setStatus("success");
 					}else {
 						res.setData(oldTrafficSession.getAnswerSSH());
@@ -211,7 +215,11 @@ public class ButtonSessionController extends BaseController {
 					trafficSession.setAnswerSSH(output);
 					trafficSession.setSession(baseSession);
 					res.setData(output.toString());
-					pTrafficService.save(trafficSession);
+					boolean verification = output != null && output.toLowerCase().contains("ssh");
+					if(verification) {
+						pTrafficService.save(trafficSession);
+					}
+					
 					res.setStatus("success");
 				}
 				
