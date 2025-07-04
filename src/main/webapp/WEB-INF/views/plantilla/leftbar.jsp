@@ -80,8 +80,11 @@
 				<c:if test="${authority.name == 'Gestores'}">
 					<c:set var="managerAccess" value="true"></c:set>
 				</c:if>
-				<c:if test="${authority.name == 'QA'}">
+				<c:if test="${authority.name == 'QA_OPERATIVO'}">
 					<c:set var="qaAccess" value="true"></c:set>
+				</c:if>
+				<c:if test="${authority.name == 'QA_ADMIN'}">
+					<c:set var="qaAdmin" value="true"></c:set>
 				</c:if>
 				<c:if test="${authority.name == 'Gestor Solicitudes'}">
 					<c:set var="managerRequestAccess" value="true"></c:set>
@@ -179,12 +182,22 @@
 					</ul></li>
 
 			</c:if>
-			<c:if test="${qaAccess}">
-				<li><a id="releasesQAItem" href="<c:url value='/release/qa'/> ">
-						<span>Gesti&oacute;n QA</span>
-				</a></li>
-			</c:if>
+			<c:if test="${qaAccess or qaAdmin}">
+				<!---- 	#Seccion de incidencias ---->
+				<li class=""><a id="releasesQAItem"
+					href="javascript:void(0);" class="menu-toggle"> <span>Gesti&oacute;n QA</span>
+				</a>
+					<ul class="ml-menu">
+						<li><a href="<c:url value='/release/qa'/>">
+								QA Release</a></li>
+								<c:if test="${qaAdmin}">
+						<li><a href="<c:url value='/manager/wf/tpoQa/'/>">Requerimientos</a></li>
+						</c:if>
+	
+					</ul></li>
 
+			</c:if>
+	
 			<c:if test="${releaseAccess}">
 				<li><a id="releasesItem" href="<c:url value='/release/'/> ">
 						<span>Mis Releases</span>

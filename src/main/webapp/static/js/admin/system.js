@@ -161,7 +161,6 @@ function saveSystem() {
 	let userTeamId = getSelectIds($systemModalForm, "#team");
 	let managersId = getSelectIds($systemModalForm, "#managers");
 	let checkListId = getSelectIds($systemModalForm, "#checkList");
-	console.log(idCheckList);
 	$.ajax({
 		type : "POST",
 		url : getCont() + "admin/system/" + "saveSystem",

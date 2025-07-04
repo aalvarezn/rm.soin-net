@@ -10,7 +10,7 @@ var formChangeUser = $('#changeUserForm');
 var trackingReleaseForm = $('#trackingReleaseForm');
 $(function() {
 
-	activeItemMenu("releasesQAItem");
+	activeItemMenu("releasesQAItem",true);
 	loadTableRelease('systemReleaseQA');
 	setTab();
 
