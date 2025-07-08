@@ -73,16 +73,8 @@ public class PModuleOperation implements Serializable{
 		return processId;
 	}
 
-	public void setProcessId(String processId) {
-		ObjectMapper mapper = new ObjectMapper();
-		try {
-			List<Long> jsonList = mapper.readValue(processId, new TypeReference<List<Long>>() {
-			});
-			this.processId = jsonList;
-		} catch (Exception e) {
-			this.processId = null;
-			Sentry.capture(e, "userIncidence");
-		}
+	public void setProcessId(List<Long> processId) {
+	    this.processId = processId;
 	}
 	
 	public void checkProcessListExists(Set<PProcess> processListNew) {
