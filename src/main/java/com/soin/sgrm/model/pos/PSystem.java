@@ -79,6 +79,9 @@ public class PSystem implements Serializable {
 	@Column(name = "CHECK_LIST")
 	private Boolean haveCheckList;
 	
+	@Column(name = "MODULO")
+	private Boolean haveModule;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"LIDER_TECNICO_ID\"", nullable = true)
 	private PUser leader;
@@ -611,7 +614,7 @@ public class PSystem implements Serializable {
 		return moduleId;
 	}
 
-	public void setProcessId(String moduleId) {
+	public void setModuleId(String moduleId) {
 		ObjectMapper mapper = new ObjectMapper();
 		try {
 			List<Long> jsonList = mapper.readValue(moduleId, new TypeReference<List<Long>>() {
@@ -623,7 +626,7 @@ public class PSystem implements Serializable {
 		}
 	}
 	
-	public void checkProcessListExists(Set<PModuleOperation> moduleListNew) {
+	public void checkModuleListExists(Set<PModuleOperation> moduleListNew) {
 		this.moduleList.retainAll(moduleListNew);
 		// Agrego los nuevos usuarios
 		for (PModuleOperation moduleObject : moduleListNew) {
@@ -633,12 +636,28 @@ public class PSystem implements Serializable {
 		}
 	}
 	public boolean existModuleList(Long id) {
-		for (PModuleOperation processObject : this.moduleList) {
-			if (processObject.getId() == id) {
+		for (PModuleOperation ModuleObject : this.moduleList) {
+			if (ModuleObject.getId() == id) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	public Boolean getHaveModule() {
+		return haveModule;
+	}
+
+	public void setHaveModule(Boolean haveModule) {
+		this.haveModule = haveModule;
+	}
+
+	public Set<PModuleOperation> getModuleList() {
+		return moduleList;
+	}
+
+	public void setModuleList(Set<PModuleOperation> moduleList) {
+		this.moduleList = moduleList;
 	}
 
 

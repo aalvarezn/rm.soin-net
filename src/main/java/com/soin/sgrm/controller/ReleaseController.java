@@ -73,6 +73,8 @@ import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PErrors_Release;
 import com.soin.sgrm.model.pos.PModifiedComponent;
 import com.soin.sgrm.model.pos.PModule;
+import com.soin.sgrm.model.pos.PModuleOperation;
+import com.soin.sgrm.model.pos.PModuleRelease;
 import com.soin.sgrm.model.pos.POption;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRelease;
@@ -139,6 +141,7 @@ import com.soin.sgrm.service.pos.PEnvironmentService;
 import com.soin.sgrm.service.pos.PErrorReleaseService;
 import com.soin.sgrm.service.pos.PImpactService;
 import com.soin.sgrm.service.pos.PModifiedComponentService;
+import com.soin.sgrm.service.pos.PModuleReleaseService;
 import com.soin.sgrm.service.pos.PModuleService;
 import com.soin.sgrm.service.pos.POptionService;
 import com.soin.sgrm.service.pos.PParameterService;
@@ -288,6 +291,9 @@ public class ReleaseController extends BaseController {
 	
 	@Autowired
 	private PCheckListAnswerReleaseService pCheckListAnswerReleaseService;
+	
+	@Autowired
+	private PModuleReleaseService pModuleReleaseService;
 	
 	private final Environment environment;
 
@@ -899,7 +905,13 @@ public class ReleaseController extends BaseController {
 
 				List<PRelease_Objects> listObjects = preleaseObjectService.listObjectsSql(idRelease);
 				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(idRelease);
-				 model.addAttribute("checksListAnswer",checksListAnswer);
+			    List<PModuleRelease> modulesRelease= pModuleReleaseService.findByIdRelease(idRelease);
+			    
+			    Set<PModuleOperation> modules= system.getModuleList();
+			    
+			    model.addAttribute("modules",modules);
+				model.addAttribute("modulesRelease",modulesRelease);
+				model.addAttribute("checksListAnswer",checksListAnswer);
                 model.addAttribute("options",listOptions);
                 model.addAttribute("checksList",listCheck);
 				model.addAttribute("systems", psystemService.listSystemByUser(getUserLogin().getUsername()));
