@@ -218,7 +218,9 @@ $(function() {
         });
     });
     
-   
+    
+    resetDrops();
+    dropDownChange();
 });
 
 function formHasChanges(){
@@ -1096,7 +1098,45 @@ function initTableObjectRelease() {
 			});
 }
 
+function initDataTable() {
+	$dtSiges = $('#dtModules')
+	.DataTable(
+			{
+				lengthMenu : [ [ 10, 25, 50, -1 ],
+					[ '10', '25', '50', 'Mostrar todo' ] ],
+					"iDisplayLength" : 10,
+					"language" : optionLanguaje,
+					"iDisplayStart" : 0,
+					"sAjaxSource" : getCont() + "moduleRelease/list",
+					"fnServerParams" : function(aoData) {
+					},
+					"aoColumns" : [
+						{
+							"mDataProp" : 'module.name'
+						},
+						{
+							"mDataProp" : 'process.name'
+						},
+						{
+							render : function(data, type, row, meta) {
+								var options = '<div class="iconLineC">';
 
+								options += '<a onclick="showSiges('
+									+ meta.row
+									+ ')" title="Editar"><i class="material-icons gris">mode_edit</i></a>';
+
+								options += '<a onclick="deleteSiges('
+									+ meta.row
+									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
+
+								options += ' </div>';
+
+								return options;
+							}
+						} ],
+						ordering : false,
+			});
+}
 function actualizarSeleccion(radio) {
     const preguntaId = radio.getAttribute('data-pregunta-id');
     const opcionId = radio.getAttribute('data-opcion-id');
@@ -1167,4 +1207,50 @@ function mostrarFeedback(row, exito) {
             row.style.borderLeft = '';
         }, 3000);
     }
+}
+
+function dropDownChange(){
+
+	$('#sIdModule').on('change', function(){
+		var sIdModule =$releaseEditForm.find('#sIdModule').val();
+		if(sIdModule!=""){
+		$.ajax({
+			type: 'GET',
+			url: getCont() + "release/changeProcess/"+sIdModule,
+			success: function(result) {
+				if(result.length!=0){
+					var s = '';
+					s+='<option value="">-- Seleccione una opci&oacute;n --</option>';
+					for(var i = 0; i < result.length; i++) {
+						s += '<option value="' + result[i].id + '">' + result[i].name + '</option>';
+					}
+					$('#sIdProcess').html(s);
+					$('#sIdProcess').prop('disabled', false);
+					//$('#createRFC').prop('disabled', false);
+					$('#sIdProcess').selectpicker('refresh');
+				}else{
+					resetDrop();
+				}
+				
+				
+			}
+		});
+		}else{
+			resetDrop();
+		}
+		
+	});
+}
+function resetDrops(){
+	$releaseEditForm.find('#sIdModule').selectpicker('val',  "");
+	resetDrop();
+}	
+function resetDrop(){
+	var s = '';
+	s+='<option value="">-- Seleccione una opci&oacute;n --</option>';
+	$('#sIdProcess').html(s);
+	$('#sIdProcess').prop('disabled',true);
+	//$('#createRFC').prop('disabled',true);
+	$('#sIdProcess').selectpicker('refresh');
+	
 }
