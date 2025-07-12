@@ -31,7 +31,7 @@ public class PModuleRelease implements Serializable {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "modulo_release_seq")
 	@SequenceGenerator(name = "modulo_release_seq", sequenceName = "modulo_release_id_seq", allocationSize = 1)
 	@Column(name = "ID")
-	private Integer id;
+	private Long id;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"ID_MODULO\"", nullable = true)
@@ -51,11 +51,11 @@ public class PModuleRelease implements Serializable {
 	@Transient
 	private Long moduleId;
 	
-	public int getId() {
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(int id) {
+	public void setId(Long id) {
 		this.id = id;
 	}
 
@@ -107,9 +107,6 @@ public class PModuleRelease implements Serializable {
 		this.moduleId = moduleId;
 	}
 
-	public void setId(Integer id) {
-		this.id = id;
-	}
 
     
 }

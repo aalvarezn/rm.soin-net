@@ -1,10 +1,11 @@
 var $dtObjects;
 var $dtObjects2;
-
+var $dtModules;
 $(function() {
 	
 	initTableObject();
 	initTableObject2();
+	initDataTableModule();
 	//initTableObjectSql();
 });
 
@@ -114,4 +115,34 @@ $(function() {
 		var cont = window.location.pathname.substring(0, window.location.pathname
 				.indexOf("/", 2));
 		return $('#systemContent').val();
+	}
+	
+	function initDataTableModule() {
+		$dtModules = $('#dtModules')
+		.DataTable(
+				{'columnDefs': [{
+					'visible': false,
+					'targets': [0]
+				}],
+					lengthMenu : [ [ 10, 25, 50, -1 ],
+						[ '10', '25', '50', 'Mostrar todo' ] ],
+						"iDisplayLength" : 10,
+						"language" : optionLanguaje,
+						"iDisplayStart" : 0,
+						"sAjaxSource" :  window.location.pathname.substring(0, window.location.pathname
+								.indexOf("/", 2))  + "/actionModule/list/1/"+$('#release_id').val(),
+						"fnServerParams" : function(aoData) {
+						},
+						"aoColumns" : [
+							{
+								"mDataProp": 'id'
+							},
+							{
+								"mDataProp" : 'module.name'
+							},
+							{
+								"mDataProp" : 'process.name'
+							} ],
+							ordering : false,
+				});
 	}

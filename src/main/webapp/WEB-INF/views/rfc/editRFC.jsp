@@ -96,6 +96,12 @@ tr.selected {
 .noclick {
   pointer-events: none;
 }
+.error-message {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+}
 </style>
 
 </head>

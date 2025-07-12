@@ -58,4 +58,14 @@ public class PModuleReleaseServiceImpl implements PModuleReleaseService{
 		return dao.findByIdRelease(idRelease);
 	}
 
+	@Override
+	public void deleteAllByRelease(Integer id) {
+		dao.deleteAllByRelease(id);
+	}
+
+	@Override
+	public boolean verificationRegister(Integer releaseId, Long moduleId, Long processId) {
+		return dao.verificationRegister(releaseId,moduleId,processId);
+	}
+
 }

@@ -53,4 +53,21 @@ public class PModuleRFCServiceImpl implements PModuleRFCService{
 		dao.update(model);
 	}
 
+	@Override
+	public boolean verificationRegisterRFC(Long rfcId, Long moduleId, Long processId) {
+		
+		return dao.verificationRegisterRFC(rfcId,moduleId,processId);
+	}
+
+	@Override
+	public void deleteAllByRFC(Long id) {
+		dao.deleteAllByRFC(id);
+		
+	}
+
+	@Override
+	public List<PModuleRFC> findByIdRFC(Long id) {
+		return dao.findByIdRFC(id);
+	}
+
 }

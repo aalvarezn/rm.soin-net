@@ -23,5 +23,33 @@ public class PModuleReleaseDaoImpl extends AbstractDao<Long, PModuleRelease> imp
 		return crit.list();
 	}
 
+	@Override
+	public void deleteAllByRelease(Integer id) {
+		  Criteria crit = getSession().createCriteria(PModuleRelease.class);
+		    crit.createAlias("release", "release");
+		    crit.add(Restrictions.eq("release.id", id));
+		    
+		    @SuppressWarnings("unchecked")
+		    List<PModuleRelease> modules = crit.list();
+		    
+		    for (PModuleRelease module : modules) {
+		        getSession().delete(module);
+		    }
+	}
+
+	@Override
+	public boolean verificationRegister(Integer releaseId, Long moduleId, Long processId) {
+		Criteria crit = getSession().createCriteria(PModuleRelease.class);
+		crit.createAlias("release", "release");
+		crit.createAlias("module", "module");
+		crit.createAlias("process", "process");
+		crit.add(Restrictions.eq("release.id", releaseId));
+		crit.add(Restrictions.eq("module.id", moduleId));
+		crit.add(Restrictions.eq("process.id", processId));
+		crit.setMaxResults(1); 
+	    return !crit.list().isEmpty();
+
+	}
+
 }
 								
