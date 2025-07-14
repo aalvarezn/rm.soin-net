@@ -76,6 +76,8 @@ public class System implements Serializable {
 	@Column(name = "CHECK_LIST")
 	private Boolean haveCheckList;
 	
+	@Column(name = "MODULO")
+	private Boolean haveModule;
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "LIDER_TECNICO_ID", nullable = true)
 	private User leader;
@@ -139,6 +141,8 @@ public class System implements Serializable {
 	@Transient
 	List<Integer> checksListId;
 	
+	@Transient
+	List<Integer> modulesListId;
 	@Transient
 	Integer leaderId;
 
@@ -221,6 +225,22 @@ public class System implements Serializable {
 	// Y mantener el getter como está:
 	public List<Integer> getChecksListId() {
 	    return checksListId;
+	}
+	
+	public void setModulesListId(String modulesListId) {
+	    ObjectMapper mapper = new ObjectMapper();
+	    try {
+	        List<Integer> jsonList = mapper.readValue(modulesListId, new TypeReference<List<Integer>>() {});
+	        this.checksListId = jsonList;
+	    } catch (Exception e) {
+	        this.checksListId = null;
+	        Sentry.capture(e, "modulesListId");
+	    }
+	}
+
+	// Y mantener el getter como está:
+	public List<Integer> getModulesListId() {
+	    return modulesListId;
 	}
 	public Boolean getCustomCommands() {
 		return customCommands;
@@ -562,6 +582,14 @@ public class System implements Serializable {
 
 	public void setHaveCheckList(Boolean haveCheckList) {
 		this.haveCheckList = haveCheckList;
+	}
+
+	public Boolean getHaveModule() {
+		return haveModule;
+	}
+
+	public void setHaveModule(Boolean haveModule) {
+		this.haveModule = haveModule;
 	}
 
 }

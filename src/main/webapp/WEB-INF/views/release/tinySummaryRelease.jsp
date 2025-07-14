@@ -168,6 +168,33 @@
 					</div>
 				</div>
 			</c:if>
+			<c:if test="${systemConfiguration.system.haveModule}">
+				<div class="row clearfix">
+					<div class="col-sm-12">
+						<h5 class="titulares">Modulo</h5>
+					</div>
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 m-t-10">
+						<div class="clearfix">
+							<div class="table-responsive">
+
+								<table id="dtModules"
+									class="table table-bordered table-striped table-hover dataTable no-footer">
+									<thead>
+										<tr>
+											<th></th>
+											<th>Modulo</th>
+											<th>Proceso</th>
+										</tr>
+									</thead>
+
+								</table>
+							</div>
+						</div>
+					</div>
+
+
+				</div>
+			</c:if>
 			<div class="row clearfix m-t-10">
 				<div class="col-sm-12">
 					<h5 class="titulares">Detalles de la Solución</h5>
@@ -256,6 +283,7 @@
 					</div>
 				</div>
 			</div>
+
 			<c:if test="${systemConfiguration.definitionEnvironment}">
 				<div class="row clearfix m-t-10">
 					<div class="col-sm-12">

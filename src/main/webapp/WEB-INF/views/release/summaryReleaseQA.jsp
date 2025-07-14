@@ -47,6 +47,11 @@
 
 <link rel="stylesheet" type="text/css"
 	href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+
+<!-- TagInput Js -->
+<link
+	href="<c:url value='/static/plugins/jquery-tag-input/jquery.tagsinput-revisited.css'/>"
+	rel="stylesheet" type="text/css">
 <link rel="stylesheet" type="text/css"
 	href="<c:url value='/static/plugins/bootstrap-datetimepicker/css/bootstrap-datetimepicker.css'/>" />
 </head>
@@ -197,6 +202,8 @@
 						</div>
 					</div>
 				</c:if>
+
+
 			</div>
 			<c:if test="${systemConfiguration.system.haveCheckList}">
 				<%@include file="../plantilla/checkListResume.jsp"%>
@@ -218,9 +225,36 @@
 					</div>
 				</div>
 			</c:if>
+			<c:if test="${systemConfiguration.system.haveModule}">
+				<div class="row clearfix">
+					<div class="col-sm-12">
+						<h5 class="titulares">Modulo</h5>
+					</div>
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 m-t-10">
+						<div class="clearfix">
+							<div class="table-responsive">
+
+								<table id="dtModules"
+									class="table table-bordered table-striped table-hover dataTable no-footer">
+									<thead>
+										<tr>
+											<th></th>
+											<th>Modulo</th>
+											<th>Proceso</th>
+										</tr>
+									</thead>
+
+								</table>
+							</div>
+						</div>
+					</div>
+
+
+				</div>
+			</c:if>
 			<div class="row clearfix m-t-10">
 				<div class="col-sm-12">
-					<h5 class="titulares">Detalles de la Solución</h5>
+					<h5 class="titulares">Detalles de la Soluci&oacute;n</h5>
 				</div>
 
 				<div class="col-md-12 col-lg-12 col-xs-12 col-sm-12 m-b-10">
@@ -900,6 +934,8 @@
 					</div>
 				</div>
 			</c:if>
+
+
 			<c:if test="${systemConfiguration.dependencies}">
 				<div class="row clearfix m-t-10">
 					<div class="col-sm-12">
@@ -1042,6 +1078,29 @@
 					</div>
 				</div>
 
+				<c:forEach items="${userInfo.authorities}" var="authority">
+					<c:if test="${authority.name == 'Release Manager'}">
+						<div class="col-lg-12 col-md-12 col-sm-6 col-xs-12 m-t-20">
+							<div class="m-b-20">
+								<c:if test="${release.status.name ne 'Anulado'}">
+									<button type="button" class="btn btn-default setIcon"
+										onclick="confirmCancelRelease(${release.id})" title="Anular"
+										style="background-color: #00294c !important; color: #fff; border: none !important;">
+										<span>ANULAR</span><span style="margin-left: 10px;"><i
+											class="material-icons m-t--2">highlight_off</i></span>
+									</button>
+								</c:if>
+								<button type="button" class="btn btn-default setIcon"
+									onclick="changeStatusRelease(${release.id}, '${release.releaseNumber}', '${cc}' )"
+									title="Borrador"
+									style="background-color: #00294c !important; color: #fff; border: none !important;">
+									<span>CAMBIAR ESTADO</span><span style="margin-left: 10px;"><i
+										class="material-icons m-t--2">offline_pin</i></span>
+								</button>
+							</div>
+						</div>
+					</c:if>
+				</c:forEach>
 			</div>
 		</div>
 	</section>
@@ -1049,3 +1108,9 @@
 	<script
 		src="<c:url value='/static/js/release/releaseSummaryActions.js'/>"></script>
 	<script src="<c:url value='/static/js/release/tableObjects.js'/>"></script>
+	<script
+		src="<c:url value='/static/plugins/jquery-tag-input/jquery.tagsinput-revisited.js'/>"></script>
+
+</body>
+
+</html>

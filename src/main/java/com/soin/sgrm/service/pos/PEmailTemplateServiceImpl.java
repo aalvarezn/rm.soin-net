@@ -53,6 +53,8 @@ import com.soin.sgrm.model.pos.PEmailIncidence;
 import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PImpact;
 import com.soin.sgrm.model.pos.PIncidence;
+import com.soin.sgrm.model.pos.PModuleRFC;
+import com.soin.sgrm.model.pos.PModuleRelease;
 import com.soin.sgrm.model.pos.PPriority;
 import com.soin.sgrm.model.pos.PRFC;
 import com.soin.sgrm.model.pos.PRelease;
@@ -139,22 +141,25 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 
 	@Autowired
 	RequestService requestService;
-	
+
 	@Autowired
 	PReleaseObjectService preleaseObjectService;
-	
+
 	@Autowired
 	PRiskService priskService;
 
 	@Autowired
 	PImpactService pimpactService;
-	
+
 	@Autowired
 	PPriorityService ppriorityService;
 
 	@Autowired
 	PUserInfoService pUserInfoService;
-
+  @Autowired 
+	private PModuleReleaseService pModuleReleaseService;
+	@Autowired
+	private PModuleRFCService pModuleRFCService;
 	EnviromentConfig envConfig = new EnviromentConfig();
 
 	@Override
@@ -167,89 +172,12 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 		return dao.findById(id);
 	}
 
-	
 	@Override
-	 public void sendMail(String to, String cc, String subject, String html) throws Exception {
-        MimeMessage mimeMessage = mailSender.createMimeMessage();
-        mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
-        try {
-            Map<String, String> inlineImage = new HashMap<>();
-            String body = html;
-            body = Constant.getCharacterEmail(body);
-            final Matcher matcher = imgRegExp.matcher(body);
-            int i = 0;
-            while (matcher.find()) {
-                String src = matcher.group();
-                if (body.indexOf(src) != -1) {
-                    String srcToken = "src=\"";
-                    int x = src.indexOf(srcToken);
-                    int y = src.indexOf("\"", x + srcToken.length());
-                    String srcText = src.substring(x + srcToken.length(), y);
-                    String cid = "image" + i;
-                    String newSrc = src.replace(srcText, "cid:" + cid);
-                    inlineImage.put(cid, srcText.split(",")[1]);
-                    body = body.replace(src, newSrc);
-                    i++;
-                }
-            }
-            mimeMessage.setSubject(subject);
-            mimeMessage.setSender(new InternetAddress("releaseice@soin.co.cr"));
-            mimeMessage.setFrom(new InternetAddress("releaseice@soin.co.cr"));
-
-            BodyPart bp = new MimeBodyPart();
-            bp.setContent(body, "text/html");
-
-            MimeMultipart mmp = new MimeMultipart();
-            mmp.addBodyPart(bp);
-
-            Iterator<Map.Entry<String, String>> it = inlineImage.entrySet().iterator();
-            while (it.hasNext()) {
-                Map.Entry<String, String> pairs = it.next();
-                PreencodedMimeBodyPart pmp = new PreencodedMimeBodyPart("base64");
-                pmp.setHeader("Content-ID", "<" + pairs.getKey() + ">");
-                pmp.setDisposition(MimeBodyPart.INLINE);
-                pmp.setContent(pairs.getValue(), "image/png");
-                mmp.addBodyPart(pmp);
-            }
-
-            mimeMessage.setContent(mmp, "UTF-8");
-
-            for (String toUser : to.split(",")) {
-                mimeMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(toUser));
-            }
-
-            if (cc != null && !cc.trim().isEmpty()) {
-                for (String ccUser : cc.split(",")) {
-                    mimeMessage.addRecipient(javax.mail.Message.RecipientType.CC, new InternetAddress(ccUser));
-                }
-            }
-
-            // Enviar correo utilizando el servicio Gmail API (OAuth)
-            sendEmailUsingOAuth(mimeMessage);
-        } catch (Exception e) {
-            Sentry.capture(e, "email");
-            throw e;
-        }
-    }
-	
-	private void sendEmailUsingOAuth(MimeMessage mimeMessage) throws Exception {
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        mimeMessage.writeTo(buffer);
-        byte[] bytes = buffer.toByteArray();
-        String encodedEmail = Base64.getUrlEncoder().encodeToString(bytes);
-     // Instead of importing both, use the full package name when referring to the class
-        com.google.api.services.gmail.model.Message message = new com.google.api.services.gmail.model.Message();
-        message.setRaw(encodedEmail);
-        GmailConfig gmailConfig =new GmailConfig();
-        // Enviar correo usando la API de Gmail con las credenciales OAuth
-       gmailConfig.gmailService().users().messages().send("me", message).execute();
-    }
-	/*
 	public void sendMail(String to, String cc, String subject, String html) throws Exception {
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
 		mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
 		try {
-			Map<String, String> inlineImage = new HashMap<String, String>();
+			Map<String, String> inlineImage = new HashMap<>();
 			String body = html;
 			body = Constant.getCharacterEmail(body);
 			final Matcher matcher = imgRegExp.matcher(body);
@@ -269,39 +197,91 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 				}
 			}
 			mimeMessage.setSubject(subject);
-			mimeMessage.setSender(new InternetAddress(envConfig.getEntry("mailUser")));
-			mimeMessage.setFrom(new InternetAddress(envConfig.getEntry("mailUser")));
+			mimeMessage.setSender(new InternetAddress("releaseice@soin.co.cr"));
+			mimeMessage.setFrom(new InternetAddress("releaseice@soin.co.cr"));
+
 			BodyPart bp = new MimeBodyPart();
 			bp.setContent(body, "text/html");
+
 			MimeMultipart mmp = new MimeMultipart();
 			mmp.addBodyPart(bp);
-			Iterator<Entry<String, String>> it = inlineImage.entrySet().iterator();
+
+			Iterator<Map.Entry<String, String>> it = inlineImage.entrySet().iterator();
 			while (it.hasNext()) {
-				Entry<String, String> pairs = it.next();
+				Map.Entry<String, String> pairs = it.next();
 				PreencodedMimeBodyPart pmp = new PreencodedMimeBodyPart("base64");
 				pmp.setHeader("Content-ID", "<" + pairs.getKey() + ">");
 				pmp.setDisposition(MimeBodyPart.INLINE);
 				pmp.setContent(pairs.getValue(), "image/png");
 				mmp.addBodyPart(pmp);
 			}
+
 			mimeMessage.setContent(mmp, "UTF-8");
+
 			for (String toUser : to.split(",")) {
-				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser));
+				mimeMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(toUser));
 			}
-			if (!((cc != null) ? cc : "").trim().equals("")) {
+
+			if (cc != null && !cc.trim().isEmpty()) {
 				for (String ccUser : cc.split(",")) {
-					mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
+					mimeMessage.addRecipient(javax.mail.Message.RecipientType.CC, new InternetAddress(ccUser));
 				}
 			}
 
+			// Enviar correo utilizando el servicio Gmail API (OAuth)
 			sendEmailUsingOAuth(mimeMessage);
 		} catch (Exception e) {
 			Sentry.capture(e, "email");
 			throw e;
 		}
 	}
-*/
-	
+
+	private void sendEmailUsingOAuth(MimeMessage mimeMessage) throws Exception {
+		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+		mimeMessage.writeTo(buffer);
+		byte[] bytes = buffer.toByteArray();
+		String encodedEmail = Base64.getUrlEncoder().encodeToString(bytes);
+		// Instead of importing both, use the full package name when referring to the
+		// class
+		com.google.api.services.gmail.model.Message message = new com.google.api.services.gmail.model.Message();
+		message.setRaw(encodedEmail);
+		GmailConfig gmailConfig = new GmailConfig();
+		// Enviar correo usando la API de Gmail con las credenciales OAuth
+		gmailConfig.gmailService().users().messages().send("me", message).execute();
+	}
+	/*
+	 * public void sendMail(String to, String cc, String subject, String html)
+	 * throws Exception { MimeMessage mimeMessage = mailSender.createMimeMessage();
+	 * mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8"); try {
+	 * Map<String, String> inlineImage = new HashMap<String, String>(); String body
+	 * = html; body = Constant.getCharacterEmail(body); final Matcher matcher =
+	 * imgRegExp.matcher(body); int i = 0; while (matcher.find()) { String src =
+	 * matcher.group(); if (body.indexOf(src) != -1) { String srcToken = "src=\"";
+	 * int x = src.indexOf(srcToken); int y = src.indexOf("\"", x +
+	 * srcToken.length()); String srcText = src.substring(x + srcToken.length(), y);
+	 * String cid = "image" + i; String newSrc = src.replace(srcText, "cid:" + cid);
+	 * inlineImage.put(cid, srcText.split(",")[1]); body = body.replace(src,
+	 * newSrc); i++; } } mimeMessage.setSubject(subject); mimeMessage.setSender(new
+	 * InternetAddress(envConfig.getEntry("mailUser"))); mimeMessage.setFrom(new
+	 * InternetAddress(envConfig.getEntry("mailUser"))); BodyPart bp = new
+	 * MimeBodyPart(); bp.setContent(body, "text/html"); MimeMultipart mmp = new
+	 * MimeMultipart(); mmp.addBodyPart(bp); Iterator<Entry<String, String>> it =
+	 * inlineImage.entrySet().iterator(); while (it.hasNext()) { Entry<String,
+	 * String> pairs = it.next(); PreencodedMimeBodyPart pmp = new
+	 * PreencodedMimeBodyPart("base64"); pmp.setHeader("Content-ID", "<" +
+	 * pairs.getKey() + ">"); pmp.setDisposition(MimeBodyPart.INLINE);
+	 * pmp.setContent(pairs.getValue(), "image/png"); mmp.addBodyPart(pmp); }
+	 * mimeMessage.setContent(mmp, "UTF-8"); for (String toUser : to.split(",")) {
+	 * mimeMessage.addRecipient(Message.RecipientType.TO, new
+	 * InternetAddress(toUser)); } if (!((cc != null) ? cc : "").trim().equals(""))
+	 * { for (String ccUser : cc.split(",")) {
+	 * mimeMessage.addRecipient(Message.RecipientType.CC, new
+	 * InternetAddress(ccUser)); } }
+	 * 
+	 * sendEmailUsingOAuth(mimeMessage); } catch (Exception e) { Sentry.capture(e,
+	 * "email"); throw e; } }
+	 */
+
 	@Override
 	public void updateEmail(PEmailTemplate email) {
 		dao.updateEmail(email);
@@ -405,7 +385,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 		}
 		sendEmailUsingOAuth(mimeMessage);
 	}
-	
+
 	public PEmailTemplate fillEmail(PEmailTemplate email, PRelease release) {
 		String temp = "";
 		String releaseNumber = release.getReleaseNumber();
@@ -467,10 +447,9 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			email.setHtml(email.getHtml().replace("{{message}}",
 					(release.getMessage() != null ? release.getMessage() : "NA")));
 		}
-		
+
 		if (email.getHtml().contains("{{tpoNumber}}")) {
-			email.setHtml(email.getHtml().replace("{{tpoNumber}}",
-					(tpo != null ? tpo : "NA")));
+			email.setHtml(email.getHtml().replace("{{tpoNumber}}", (tpo != null ? tpo : "NA")));
 		}
 
 		if (email.getHtml().contains("{{tpoDescription}}")) {
@@ -502,7 +481,17 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			email.setHtml(email.getHtml().replace("{{dependencies}}",
 					(temp.equals("") ? "Sin dependencias definidos" : temp)));
 		}
+		List<PModuleRelease> verification = pModuleReleaseService.findByIdRelease(release.getId());
+		if (email.getHtml().contains("{{modules}}")) {
+			temp = "<ul>";
 
+			for (PModuleRelease obj : verification) {
+				temp += "<li> Módulo:" + obj.getModule().getName() + "</li>";
+				temp += "<li> Proceso:" + obj.getProcess().getName() + "</li>";
+			}
+			temp += "</ul>";
+			email.setHtml(email.getHtml().replace("{{modules}}", (temp.equals("") ? "Sin modulos definidos" : temp)));
+		}
 		if (email.getHtml().contains("{{objects}}")) {
 			temp = "<ul>";
 
@@ -618,7 +607,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			description = description.replace("\n", "<br>");
 			email.setHtml(email.getHtml().replace("{{description}}", description));
 		}
-		
+
 		if (email.getHtml().contains("{{observation}}")) {
 			String observation = release.getObservations() != null ? release.getObservations() : "";
 			observation = observation.replace("\n", "<br>");
@@ -636,25 +625,23 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			minimalEvidence = minimalEvidence.replace("\n", "<br>");
 			email.setHtml(email.getHtml().replace("{{minimalEvidence}}", minimalEvidence));
 		}
-		
-		PPriority priority =ppriorityService.findById(release.getPriority());
-		PImpact impact =pimpactService.findById(release.getImpact());
-		PRisk risk=priskService.findById(release.getRisk());
-		List<PRelease_Objects> listObjects=preleaseObjectService.listObjects(release.getId());
-		
-		
+
+		PPriority priority = ppriorityService.findById(release.getPriority());
+		PImpact impact = pimpactService.findById(release.getImpact());
+		PRisk risk = priskService.findById(release.getRisk());
+		List<PRelease_Objects> listObjects = preleaseObjectService.listObjects(release.getId());
+
 		if (email.getHtml().contains("{{priority}}")) {
-			email.setHtml(email.getHtml().replace("{{priority}}",
-					(priority.getName() != null ? priority.getName() : "")));
+			email.setHtml(
+					email.getHtml().replace("{{priority}}", (priority.getName() != null ? priority.getName() : "")));
 		}
 		if (email.getHtml().contains("{{message}}")) {
 			email.setHtml(email.getHtml().replace("{{message}}",
 					(release.getMessage() != null ? release.getMessage() : "NA")));
 		}
-		
+
 		if (email.getHtml().contains("{{tpoNumber}}")) {
-			email.setHtml(email.getHtml().replace("{{tpoNumber}}",
-					(tpo != null ? tpo : "NA")));
+			email.setHtml(email.getHtml().replace("{{tpoNumber}}", (tpo != null ? tpo : "NA")));
 		}
 
 		if (email.getHtml().contains("{{tpoDescription}}")) {
@@ -686,7 +673,17 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			email.setHtml(email.getHtml().replace("{{dependencies}}",
 					(temp.equals("") ? "Sin dependencias definidos" : temp)));
 		}
+		List<PModuleRelease> verification = pModuleReleaseService.findByIdRelease(release.getId());
+		if (email.getHtml().contains("{{modules}}")) {
+			temp = "<ul>";
 
+			for (PModuleRelease obj : verification) {
+				temp += "<li> Módulo:" + obj.getModule().getName() + "</li>";
+				temp += "<li> Proceso:" + obj.getProcess().getName() + "</li>";
+			}
+			temp += "</ul>";
+			email.setHtml(email.getHtml().replace("{{modules}}", (temp.equals("") ? "Sin modulos definidos" : temp)));
+		}
 		if (email.getHtml().contains("{{objects}}")) {
 			temp = "<ul>";
 
@@ -715,18 +712,17 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 					(release.getVersionNumber() != null ? release.getVersionNumber() : "")));
 		}
 		if (email.getSubject().contains("{{priority}}")) {
-			email.setSubject(email.getSubject().replace("{{priority}}",
-					(priority.getName() != null ? priority.getName() : "")));
+			email.setSubject(
+					email.getSubject().replace("{{priority}}", (priority.getName() != null ? priority.getName() : "")));
 		}
 
 		if (email.getSubject().contains("{{impact}}")) {
-			email.setSubject(email.getSubject().replace("{{impact}}",
-					(impact.getName() != null ? impact.getName() : "")));
+			email.setSubject(
+					email.getSubject().replace("{{impact}}", (impact.getName() != null ? impact.getName() : "")));
 		}
 
 		if (email.getSubject().contains("{{risk}}")) {
-			email.setSubject(email.getSubject().replace("{{risk}}",
-					(risk.getName() != null ? risk.getName() : "")));
+			email.setSubject(email.getSubject().replace("{{risk}}", (risk.getName() != null ? risk.getName() : "")));
 		}
 
 		return email;
@@ -962,11 +958,10 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			if (email.getHtml().contains("{{operator}}")) {
 				email.setHtml(email.getHtml().replace("{{operator}}", (user != null ? user : "")));
 			}
-			
+
 			if (email.getHtml().contains("{{motive}}")) {
 				email.setHtml(email.getHtml().replace("{{motive}}", (releaseEmail.getMotive() != null ? user : "N/M")));
 			}
-
 
 			if (email.getHtml().contains("{{updateAt}}")) {
 				DateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy hh:mm a");
@@ -1149,7 +1144,17 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			effect = effect.replace("\n", "<br>");
 			email.setHtml(email.getHtml().replace("{{effect}}", effect));
 		}
+		List<PModuleRFC> verification = pModuleRFCService.findByIdRFC(rfc.getId());
+		if (email.getHtml().contains("{{modules}}")) {
+			temp = "<ul>";
 
+			for (PModuleRFC obj : verification) {
+				temp += "<li> Módulo:" + obj.getModule().getName() + "</li>";
+				temp += "<li> Proceso:" + obj.getProcess().getName() + "</li>";
+			}
+			temp += "</ul>";
+			email.setHtml(email.getHtml().replace("{{modules}}", (temp.equals("") ? "Sin modulos definidos" : temp)));
+		}
 		if (email.getHtml().contains("{{releases}}")) {
 			temp = "<table border=1>";
 			temp += "<tr>" + "<th>Numero release</th>" + "<th>Detalle</th>" + "</tr>";
@@ -2326,7 +2331,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 	@Override
 	public void sendMailNotifyChangeStatus(String numRequest, String type, String name, String operator,
 			Timestamp requestDate, UserLogin user, String senders, PEmailTemplate email, String subject, String motive,
-			String note, String title,String emailUserRequest) {
+			String note, String title, String emailUserRequest) {
 		try {
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
@@ -2380,23 +2385,21 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			mimeMessage.setSender(new InternetAddress(envConfig.getEntry("mailUser")));
 			mimeMessage.setFrom(new InternetAddress(envConfig.getEntry("mailUser")));
 
-		
 			String[] split = senders.split(",");
 
 			boolean verify = ArrayUtils.contains(split, user.getEmail());
 			if (!verify) {
 				senders = senders + "," + user.getEmail();
 			}
-			
-			String ccs=CommonUtils.combinedEmails(senders,email.getCc());
-			ccs=CommonUtils.combinedEmails(ccs,email.getTo());
+
+			String ccs = CommonUtils.combinedEmails(senders, email.getCc());
+			ccs = CommonUtils.combinedEmails(ccs, email.getTo());
 			for (String ccUser : ccs.split(",")) {
-				if(!ccUser.equals(emailUserRequest))
-				mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
+				if (!ccUser.equals(emailUserRequest))
+					mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 			}
 
-			mimeMessage.addRecipient(Message.RecipientType.TO,
-					new InternetAddress(emailUserRequest));
+			mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(emailUserRequest));
 			try {
 				sendEmailUsingOAuth(mimeMessage);
 			} catch (Exception e) {
@@ -2416,7 +2419,7 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 	@Override
 	public void sendMailNotifyChangeStatusError(String typeError, String numRequest, String type, String statusName,
 			String operator, Timestamp requestDate, UserLogin userLogin, String senders, PEmailTemplate email,
-			String subject, String motive, String note, String title,String emailUserRequest) {
+			String subject, String motive, String note, String title, String emailUserRequest) {
 		try {
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
@@ -2481,17 +2484,15 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			if (!verify) {
 				senders = senders + "," + userLogin.getEmail();
 			}
-			
-			String ccs=CommonUtils.combinedEmails(senders,email.getCc());
-			ccs=CommonUtils.combinedEmails(ccs,email.getTo());
+
+			String ccs = CommonUtils.combinedEmails(senders, email.getCc());
+			ccs = CommonUtils.combinedEmails(ccs, email.getTo());
 			for (String ccUser : ccs.split(",")) {
-				if(!ccUser.equals(emailUserRequest))
-				mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
+				if (!ccUser.equals(emailUserRequest))
+					mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 			}
 
-			mimeMessage.addRecipient(Message.RecipientType.TO,
-					new InternetAddress(emailUserRequest));
-
+			mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(emailUserRequest));
 
 			try {
 				sendEmailUsingOAuth(mimeMessage);
@@ -2667,14 +2668,14 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 				} else {
 					ccUserFinal = ccUserFinal + "," + ccFinal;
 				}
-			}else {
+			} else {
 				if (ccUserFinal.equals("")) {
 					ccUserFinal = ccFinal;
-				} 
+				}
 			}
 
 		}
-		
+
 		for (String ccUser : ccUserFinal.split(",")) {
 			mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(ccUser));
 		}
@@ -2688,38 +2689,49 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 	}
 
 	@Override
-	public void sendMailNotifyTestBefore(PRequest requestUpt, PEmailTemplate email,String emailUser,String userName) {
+	public void sendMailNotifyTestBefore(PRequest requestUpt, PEmailTemplate email, String emailUser, String userName) {
 		try {
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			mimeMessage.setHeader("Content-Type", "text/plain; charset=UTF-8");
-			
+
 			for (String toUser : email.getTo().split(",")) {
 				mimeMessage.addRecipient(Message.RecipientType.TO, new InternetAddress(toUser));
 			}
-			 if (email.getHtml().contains("{{dateRequest}}")) {
-					email.setHtml(email.getHtml().replace("{{dateRequest}}", (new SimpleDateFormat("dd-MM-yyyy").format(new Date())!= null ? new SimpleDateFormat("dd-MM-yyyy").format(new Date()) : "")));
-				}
+			if (email.getHtml().contains("{{dateRequest}}")) {
+				email.setHtml(email.getHtml().replace("{{dateRequest}}",
+						(new SimpleDateFormat("dd-MM-yyyy").format(new Date()) != null
+								? new SimpleDateFormat("dd-MM-yyyy").format(new Date())
+								: "")));
+			}
 			// ------------------Seccion del asunto del correo -------------------------- //
 			if (email.getHtml().contains("{{codesoin}}")) {
-				email.setHtml(email.getHtml().replace("{{codesoin}}", (requestUpt.getCode_soin() != null ? requestUpt.getCode_soin() : "")));
+				email.setHtml(email.getHtml().replace("{{codesoin}}",
+						(requestUpt.getCode_soin() != null ? requestUpt.getCode_soin() : "")));
 			}
 			if (email.getHtml().contains("{{codeice}}")) {
-				email.setHtml(email.getHtml().replace("{{codeice}}", (requestUpt.getCode_ice() != null ? requestUpt.getCode_ice() : "")));
+				email.setHtml(email.getHtml().replace("{{codeice}}",
+						(requestUpt.getCode_ice() != null ? requestUpt.getCode_ice() : "")));
 			}
 			if (email.getSubject().contains("{{proyectName}}")) {
-				email.setSubject(email.getSubject().replace("{{proyectName}}", (requestUpt.getProyect().getDescription()!= null ? requestUpt.getProyect().getDescription() : "")));
+				email.setSubject(email.getSubject().replace("{{proyectName}}",
+						(requestUpt.getProyect().getDescription() != null ? requestUpt.getProyect().getDescription()
+								: "")));
 			}
 			if (email.getHtml().contains("{{proyectName}}")) {
-				email.setHtml(email.getHtml().replace("{{proyectName}}", (requestUpt.getProyect().getDescription()!= null ? requestUpt.getProyect().getDescription() : "")));
+				email.setHtml(email.getHtml().replace("{{proyectName}}",
+						(requestUpt.getProyect().getDescription() != null ? requestUpt.getProyect().getDescription()
+								: "")));
 			}
 			if (email.getHtml().contains("{{leaderSoin}}")) {
-				email.setHtml(email.getHtml().replace("{{leaderSoin}}", (requestUpt.getLeaderSoin() != null ? requestUpt.getLeaderSoin(): "")));
+				email.setHtml(email.getHtml().replace("{{leaderSoin}}",
+						(requestUpt.getLeaderSoin() != null ? requestUpt.getLeaderSoin() : "")));
 			}
 			if (email.getHtml().contains("{{description}}")) {
-				email.setHtml(email.getHtml().replace("{{description}}", (requestUpt.getDescription() != null ? requestUpt.getDescription(): "")));
+				email.setHtml(email.getHtml().replace("{{description}}",
+						(requestUpt.getDescription() != null ? requestUpt.getDescription() : "")));
 			}
 			if (email.getHtml().contains("{{user}}")) {
-				email.setHtml(email.getHtml().replace("{{user}}", (userName != null ? userName: "")));
+				email.setHtml(email.getHtml().replace("{{user}}", (userName != null ? userName : "")));
 			}
 			String body = email.getHtml();
 			body = Constant.getCharacterEmail(body);
@@ -2733,14 +2745,14 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			
 			Set<String> ccSet = new HashSet<>();
 			for (String ccUser : email.getCc().split(",")) {
-			    String trimmed = ccUser.trim();
-			    if (!trimmed.isEmpty() && ccSet.add(trimmed)) {
-			        mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(trimmed));
-			    }
+				String trimmed = ccUser.trim();
+				if (!trimmed.isEmpty() && ccSet.add(trimmed)) {
+					mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(trimmed));
+				}
 			}
 			
 			if (ccSet.add(emailUser)) {
-			    mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(emailUser));
+				mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(emailUser));
 			}
 			if (!emailManager.isEmpty() && ccSet.add(emailManager)) {
 			    mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(emailManager));

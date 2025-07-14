@@ -37,6 +37,7 @@ import com.soin.sgrm.model.pos.PAttentionGroup;
 import com.soin.sgrm.model.pos.PAuthority;
 import com.soin.sgrm.model.pos.PCheckList;
 import com.soin.sgrm.model.pos.PEmailTemplate;
+import com.soin.sgrm.model.pos.PModuleOperation;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PSystem;
 import com.soin.sgrm.model.pos.PUser;
@@ -49,6 +50,7 @@ import com.soin.sgrm.service.UserInfoService;
 import com.soin.sgrm.service.pos.PAttentionGroupService;
 import com.soin.sgrm.service.pos.PCheckListService;
 import com.soin.sgrm.service.pos.PEmailTemplateService;
+import com.soin.sgrm.service.pos.PModuleOperationService;
 import com.soin.sgrm.service.pos.PProjectService;
 import com.soin.sgrm.service.pos.PSystemService;
 import com.soin.sgrm.service.pos.PUserInfoService;
@@ -93,6 +95,9 @@ public class SystemController extends BaseController {
 	
 	@Autowired
 	PCheckListService pCheckListService;
+	
+	@Autowired
+	PModuleOperationService pModuleOperationService;
 	private final Environment environment;
 
 	@Autowired
@@ -131,6 +136,8 @@ public class SystemController extends BaseController {
 			model.addAttribute("email", new PEmailTemplate());
 			model.addAttribute("checkLists", pCheckListService.findAllByType("Externo"));
 			model.addAttribute("checkList", new PCheckList());
+			model.addAttribute("modulesList", pModuleOperationService.findAll());
+			model.addAttribute("moduleList", new PModuleOperation());
 		}
 
 		return "/admin/system/system";
@@ -306,12 +313,21 @@ public class SystemController extends BaseController {
 					psystem.setCustomCommands(system.getCustomCommands());
 					psystem.setInstallationInstructions(system.getInstallationInstructions());
 					psystem.setHaveCheckList(system.getHaveCheckList());
+					psystem.setHaveModule(system.getHaveModule());
 					psystem.setAdditionalObservations(system.getAdditionalObservations());
 					psystem.setProyectId(system.getProyectId());
 					// psystem.setUserTeamId(system.getUserTeamId());
 					// psystem.setManagersId(system.getManagersId());
 					psystem.setEmailId(system.getEmailId());
 					
+					// se agregan las preguntas del checkList
+					PModuleOperation tempModuleList = null;
+					Set<PModuleOperation> pModuleListNews = new HashSet<>();
+					for (Integer index :  system.getModulesListId()) {
+						tempModuleList = pModuleOperationService.findById(index.longValue());
+						if (tempModuleList != null)
+							pModuleListNews.add(tempModuleList);
+					}
 					// se agregan las preguntas del checkList
 					PCheckList tempCheckList = null;
 					Set<PCheckList> pCheckListNews = new HashSet<>();
@@ -443,6 +459,7 @@ public class SystemController extends BaseController {
 					psystemOrigin.setInstallationInstructions(system.getInstallationInstructions());
 					psystemOrigin.setAdditionalObservations(system.getAdditionalObservations());
 					psystemOrigin.setHaveCheckList(system.getHaveCheckList());
+					psystemOrigin.setHaveModule(system.getHaveModule());
 					psystemOrigin.setProyect(pprojectService.findById(system.getProyectId()));
 					psystemOrigin.setLeader(puserService.findUserById(system.getLeaderId()));
 
@@ -454,7 +471,16 @@ public class SystemController extends BaseController {
 					}
 
 					
-					// se agregan los usuarios de equipo
+					// se agregan los modulos 
+					PModuleOperation tempModuleList = null;
+					Set<PModuleOperation> pModuleListNews = new HashSet<>();
+					for (Integer index : system.getChecksListId()) {
+						tempModuleList = pModuleOperationService.findById(index.longValue());
+						if (tempModuleList != null)
+							pModuleListNews.add(tempModuleList);
+					}
+					psystemOrigin.checkModuleListExists(pModuleListNews);
+					// se agregan las preguntas
 					PCheckList tempCheckList = null;
 					Set<PCheckList> pCheckListNews = new HashSet<>();
 					for (Integer index : system.getChecksListId()) {

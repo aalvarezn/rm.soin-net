@@ -170,5 +170,7 @@
 	</div>
 </div>
 
-
+<c:if test="${rfc.systemInfo.haveModule}">
+<%@include file="../../plantilla/moduleProcess.jsp"%>
+</c:if>
 
