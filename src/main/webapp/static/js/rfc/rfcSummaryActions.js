@@ -52,7 +52,7 @@ $(function() {
 			maxDate : new Date()
 		});
 		
-
+		initDataTableModule();
 });
 
 
@@ -318,4 +318,32 @@ function initImpactFormValidation() {
 		unhighlight,
 		errorPlacement
 	});
+}
+function initDataTableModule() {
+	$dtModules = $('#dtModules')
+	.DataTable(
+			{'columnDefs': [{
+				'visible': false,
+				'targets': [0]
+			}],
+				lengthMenu : [ [ 10, 25, 50, -1 ],
+					[ '10', '25', '50', 'Mostrar todo' ] ],
+					"iDisplayLength" : 10,
+					"language" : optionLanguaje,
+					"iDisplayStart" : 0,
+					"sAjaxSource" :  getCont()  + "actionModule/list/2/"+$('#rfc_id').val(),
+					"fnServerParams" : function(aoData) {
+					},
+					"aoColumns" : [
+						{
+							"mDataProp": 'id'
+						},
+						{
+							"mDataProp" : 'module.name'
+						},
+						{
+							"mDataProp" : 'process.name'
+						} ],
+						ordering : false,
+			});
 }

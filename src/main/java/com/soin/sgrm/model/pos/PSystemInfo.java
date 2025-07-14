@@ -61,7 +61,10 @@ public class PSystemInfo implements Serializable {
 	
 	@Column(name = "CHECK_LIST")
 	private Boolean haveCheckList;
-
+	
+	@Column(name = "MODULO")
+	private Boolean haveModule;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "\"LIDER_TECNICO_ID\"", nullable = true)
 	private PUser leader;
@@ -73,6 +76,13 @@ public class PSystemInfo implements Serializable {
 			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_CHECK\"") })
 	@OrderBy("id ASC")
 	private Set<PCheckList> checkList = new HashSet<PCheckList>();
+	
+	@ManyToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinTable(name = "MODULO_SISTEMA", joinColumns = {
+			@JoinColumn(name = "\"ID_SISTEMA\"") }, inverseJoinColumns = { @JoinColumn(name = "\"ID_MODULO\"") })
+	@OrderBy("id ASC")
+	private Set<PModuleOperation> moduleList = new HashSet<PModuleOperation>();
 	
 	@ManyToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
@@ -218,4 +228,21 @@ public class PSystemInfo implements Serializable {
 	public void setCheckList(Set<PCheckList> checkList) {
 		this.checkList = checkList;
 	}
+
+	public Boolean getHaveModule() {
+		return haveModule;
+	}
+
+	public void setHaveModule(Boolean haveModule) {
+		this.haveModule = haveModule;
+	}
+
+	public Set<PModuleOperation> getModuleList() {
+		return moduleList;
+	}
+
+	public void setModuleList(Set<PModuleOperation> moduleList) {
+		this.moduleList = moduleList;
+	}
+	
 }

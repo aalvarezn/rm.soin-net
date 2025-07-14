@@ -55,6 +55,7 @@
 		<div class="">
 			<div class="row clearfix">
 				<div class="col-sm-12">
+					<input type="hidden" id="rfc_id" value="${rfc.id}">
 					<h5 class="titulares">Informaci&oacute;n general</h5>
 				</div>
 
@@ -182,6 +183,33 @@
 					<textarea class="areaWidth" rows="" cols="">${rfc.effect }</textarea>
 				</div>
 			</div>
+			<c:if test="${rfc.systemInfo.haveModule}">
+				<div class="row clearfix">
+					<div class="col-sm-12">
+						<h5 class="titulares">Modulo</h5>
+					</div>
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 m-t-10">
+						<div class="clearfix">
+							<div class="table-responsive">
+
+								<table id="dtModules"
+									class="table table-bordered table-striped table-hover dataTable no-footer">
+									<thead>
+										<tr>
+											<th></th>
+											<th>Modulo</th>
+											<th>Proceso</th>
+										</tr>
+									</thead>
+
+								</table>
+							</div>
+						</div>
+					</div>
+
+
+				</div>
+			</c:if>
 			<div class="row clearfix m-t-10">
 				<div class="col-sm-12">
 					<h5 class="titulares">Informaci&oacute;n de cambio</h5>
@@ -221,76 +249,76 @@
 				</div>
 			</div>
 			<c:if test="${totalObjects>0}">
-					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
-						<div class="row clearfix">
-							<div class="col-sm-12">
-								<h5 class="titulares">Releases y cantidad de objetos a
-									instalar</h5>
-							</div>
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
+					<div class="row clearfix">
+						<div class="col-sm-12">
+							<h5 class="titulares">Releases y cantidad de objetos a
+								instalar</h5>
+						</div>
 
-							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-								<div class="table-responsive m-b-20">
-									<table
-										class="table tableIni table-bordered table-striped table-hover dataTable"
-										id="userTable">
-										<thead>
+						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+							<div class="table-responsive m-b-20">
+								<table
+									class="table tableIni table-bordered table-striped table-hover dataTable"
+									id="userTable">
+									<thead>
+										<tr>
+											<th style="width: 50px;">N&uacute;mero Release</th>
+											<th style="width: 200px;">Descripci&oacute;n</th>
+											<th style="width: 100px;">Total Objetos</th>
+										</tr>
+									</thead>
+									<tbody>
+										<c:forEach items="${rfc.releases}" var="release">
 											<tr>
-												<th style="width: 50px;">N&uacute;mero Release</th>
-												<th style="width: 200px;">Descripci&oacute;n</th>
-												<th style="width: 100px;">Total Objetos</th>
+												<td>${release.releaseNumber}</td>
+												<td>${release.description}</td>
+												<td>${release.objects.size()}</td>
 											</tr>
-										</thead>
-										<tbody>
-											<c:forEach items="${rfc.releases}" var="release">
-												<tr>
-													<td>${release.releaseNumber}</td>
-													<td>${release.description}</td>
-													<td>${release.objects.size()}</td>
-												</tr>
-											</c:forEach>
-										</tbody>
-									</table>
-									<label for="">Total de objetos a instalar:
-										${totalObjects }</label>
-								</div>
-
+										</c:forEach>
+									</tbody>
+								</table>
+								<label for="">Total de objetos a instalar:
+									${totalObjects }</label>
 							</div>
+
 						</div>
 					</div>
-					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
-						<div class="row clearfix">
-							<div class="col-sm-12">
-								<h5 class="titulares">Objetos a instalar</h5>
-							</div>
+				</div>
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-b-20">
+					<div class="row clearfix">
+						<div class="col-sm-12">
+							<h5 class="titulares">Objetos a instalar</h5>
+						</div>
 
-							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-								<div class="table-responsive m-b-20">
-									<table
-										class="table tableIni table-bordered table-striped table-hover dataTable"
-										id="userTable">
-										<thead>
+						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+							<div class="table-responsive m-b-20">
+								<table
+									class="table tableIni table-bordered table-striped table-hover dataTable"
+									id="userTable">
+									<thead>
+										<tr>
+											<th style="width: 50px;">Release al que pertenece</th>
+											<th style="width: 100px;">Nombre objeto</th>
+											<th style="width: 200px;">Descripci&oacute;n</th>
+										</tr>
+									</thead>
+									<tbody>
+										<c:forEach items="${listObjects}" var="object">
 											<tr>
-												<th style="width: 50px;">Release al que pertenece</th>
-												<th style="width: 100px;">Nombre objeto</th>
-												<th style="width: 200px;">Descripci&oacute;n</th>
+												<td>${object.numRelease}</td>
+												<td>${object.name}</td>
+												<td>${object.description}</td>
 											</tr>
-										</thead>
-										<tbody>
-											<c:forEach items="${listObjects}" var="object">
-												<tr>
-													<td>${object.numRelease}</td>
-													<td>${object.name}</td>
-													<td>${object.description}</td>
-												</tr>
-											</c:forEach>
-										</tbody>
-									</table>
-								</div>
-
+										</c:forEach>
+									</tbody>
+								</table>
 							</div>
+
 						</div>
 					</div>
-				</c:if>
+				</div>
+			</c:if>
 			<div class="row clearfix">
 				<div class="col-sm-12">
 					<h5 class="titulares">Detalles de la implementaci&oacute;n</h5>
@@ -343,7 +371,7 @@
 										<th class="col-md-8 col-lg-8 col-xs-12 col-sm-12">Nombre</th>
 										<th class="col-md-4 col-lg-4 col-xs-12 col-sm-12">Fecha
 											de carga</th>
-											<th class="col-md-4 col-lg-4 col-xs-12 col-sm-12">Acciones</th>
+										<th class="col-md-4 col-lg-4 col-xs-12 col-sm-12">Acciones</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -353,7 +381,7 @@
 											<td>${fileRFC.name}</td>
 											<td><fmt:formatDate value="${fileRFC.revisionDate}"
 													type="both" /></td>
-													<td><a
+											<td><a
 												href="<c:url value='/file/singleDownloadRFC-${fileRFC.id }'/>"
 												download class=""> <i class="material-icons col-cyan"
 													style="font-size: 30px;">cloud_download</i>
@@ -416,25 +444,7 @@
 	<script src="<c:url value='/static/js/pages/index.js'/>"></script>
 	<script
 		src="<c:url value='/static/js/pages/tables/jquery-datatable.js'/>"></script>
-
-	<script type="text/javascript">
-		$(document).ready(function() {
-			$("#tinyContentSummary textarea").parent().removeClass('focused');
-			$("#tinyContentSummary input").parent().removeClass('focused');
-			$("#tinyContentSummary input").attr("disabled", true);
-			$("#tinyContentSummary textarea").attr("disabled", true);
-			autosize($('textarea'));
-
-			$('table').DataTable({
-				"language" : {
-					"emptyTable" : "No existen registros",
-					"zeroRecords" : "No existen registros"
-				},
-				"searching" : false,
-				"paging" : false
-			});
-		});
-	</script>
+	<script src="<c:url value='/static/js/rfc/tinySummaryRFC.js'/>"></script>
 
 </body>
 

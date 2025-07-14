@@ -42,6 +42,7 @@ import com.soin.sgrm.model.pos.PBaseSession;
 import com.soin.sgrm.model.pos.PButtonInfra;
 import com.soin.sgrm.model.pos.PButtonInfraFunction;
 import com.soin.sgrm.model.pos.PButtonInfraLog;
+import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PSystemUser;
 import com.soin.sgrm.model.pos.PTrafficSession;
 import com.soin.sgrm.model.pos.PUser;
@@ -50,6 +51,7 @@ import com.soin.sgrm.service.pos.PBaseSessionService;
 import com.soin.sgrm.service.pos.PButtonInfraFunctionService;
 import com.soin.sgrm.service.pos.PButtonInfraService;
 import com.soin.sgrm.service.pos.PButtonInfralogService;
+import com.soin.sgrm.service.pos.PProjectService;
 import com.soin.sgrm.service.pos.PSystemService;
 import com.soin.sgrm.service.pos.PTrafficSessionService;
 import com.soin.sgrm.service.pos.PUserInfoService;
@@ -86,6 +88,8 @@ public class ButtonSessionController extends BaseController {
 	@Autowired
 	PTrafficSessionService pTrafficService;
 	@Autowired
+	PProjectService projectService;
+	@Autowired
 	private Environment env;
 	private final Environment environment;
 
@@ -108,7 +112,8 @@ public class ButtonSessionController extends BaseController {
 	public String index(HttpServletRequest request, Locale locale, Model model, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 		try {
-			List<PBaseSession> buttons = pBaseSessionService.listByUserOrderBySystem(getUserLogin().getId());
+			List<PSystemUser> systems = psystemService.listProjectsall(getUserLogin().getId());
+			List<PBaseSession> buttons = pBaseSessionService.listBySystems(systems);
 			model.addAttribute("buttons", buttons);
 		} catch (Exception e) {
 			Sentry.capture(e, "buttonSession");
@@ -137,7 +142,7 @@ public class ButtonSessionController extends BaseController {
 			String dateRange = request.getParameter("dateRange");
 			JsonSheet<?> buttons = new JsonSheet<>();
 			List<PSystemUser> systems = psystemService.listProjectsall(getUserLogin().getId());
-			buttons = pbuttonInfraService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
+			buttons = pBaseSessionService.findAllButton(sEcho, iDisplayStart, iDisplayLength, sSearch, dateRange,
 					systemId, systems);
 			return buttons;
 
@@ -168,13 +173,16 @@ public class ButtonSessionController extends BaseController {
 			 String ociBastion = baseSession.getOciBastion();
 				String ociTarget = baseSession.getOciTargetSources();
 				String portSession = baseSession.getPortSession();
-				String profile = "SESSIONMANAGER"; // perfil opcional
+				
 			    String tll=baseSession.getTimeLife().toString();
 				String pythonScriptsPath = env.getProperty("fileStore.pythonscripts");
 				String scriptName = "session_manager.py";
 				String scriptPath = pythonScriptsPath + scriptName;
 				PTrafficSession oldTrafficSession=pTrafficService.findByIdSessionAndUser(baseSession.getId(),getUserLogin().getId());
 				Timestamp dateNow=CommonUtils.getSystemTimestamp();
+				PProject project =projectService.findById(baseSession.getSystem().getProyectId());
+				boolean isIns= project.getCode().equals("INS");
+				String profile = isIns ? "INS_SESSION_MANAGER" : "SESSIONMANAGER"; // perfil opcional
 				if(oldTrafficSession!=null) {
 					Timestamp finishDate =oldTrafficSession.getDateFinish();
 					if ( dateNow.after(finishDate) ) {
@@ -187,7 +195,11 @@ public class ButtonSessionController extends BaseController {
 						oldTrafficSession.setAnswerSSH(output);
 						oldTrafficSession.setSession(baseSession);
 						res.setData(output.toString());
-						pTrafficService.update(oldTrafficSession);
+						boolean verification = output != null && output.toLowerCase().contains("ssh");
+						if(verification) {
+							pTrafficService.update(oldTrafficSession);
+						}
+						
 						res.setStatus("success");
 					}else {
 						res.setData(oldTrafficSession.getAnswerSSH());
@@ -203,7 +215,11 @@ public class ButtonSessionController extends BaseController {
 					trafficSession.setAnswerSSH(output);
 					trafficSession.setSession(baseSession);
 					res.setData(output.toString());
-					pTrafficService.save(trafficSession);
+					boolean verification = output != null && output.toLowerCase().contains("ssh");
+					if(verification) {
+						pTrafficService.save(trafficSession);
+					}
+					
 					res.setStatus("success");
 				}
 				

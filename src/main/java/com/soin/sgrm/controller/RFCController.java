@@ -70,6 +70,9 @@ import com.soin.sgrm.model.User;
 import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PErrors_RFC;
 import com.soin.sgrm.model.pos.PImpact;
+import com.soin.sgrm.model.pos.PModuleOperation;
+import com.soin.sgrm.model.pos.PModuleRFC;
+import com.soin.sgrm.model.pos.PModuleRelease;
 import com.soin.sgrm.model.pos.PPriority;
 import com.soin.sgrm.model.pos.PRFC;
 import com.soin.sgrm.model.pos.PRFCTrackingShow;
@@ -98,6 +101,7 @@ import com.soin.sgrm.service.TypeChangeService;
 import com.soin.sgrm.service.pos.PEmailTemplateService;
 import com.soin.sgrm.service.pos.PErrorRFCService;
 import com.soin.sgrm.service.pos.PImpactService;
+import com.soin.sgrm.service.pos.PModuleRFCService;
 import com.soin.sgrm.service.pos.PParameterService;
 import com.soin.sgrm.service.pos.PPriorityService;
 import com.soin.sgrm.service.pos.PRFCService;
@@ -217,10 +221,12 @@ public class RFCController extends BaseController {
 
 	@Autowired
 	PUserService puserService;
-
+	@Autowired
+	PModuleRFCService pModuleRFCService;
+	
+	
 	@Autowired
 	private PNodeService pnodeService;
-
 
 	public static final Logger logger = Logger.getLogger(RFCController.class);
 
@@ -428,7 +434,8 @@ public class RFCController extends BaseController {
 					paddRFC.setCodeProyect(codeSiges.getCodeSiges());
 					PSystemInfo systemInfo = psystemService.findById(addRFC.getSystemId());
 					paddRFC.setSystemInfo(systemInfo);
-					paddRFC.setNumRequest(prfcService.generateRFCNumber(paddRFC.getCodeProyect(), systemInfo.getCode()));
+					paddRFC.setNumRequest(
+							prfcService.generateRFCNumber(paddRFC.getCodeProyect(), systemInfo.getCode()));
 					prfcService.save(paddRFC);
 					res.setData(paddRFC.getId().toString());
 					res.setMessage("Se creo correctamente el RFC!");
@@ -626,8 +633,15 @@ public class RFCController extends BaseController {
 				ArrayList<MyError> errors = new ArrayList<MyError>();
 				List<PRelease_RFCFast> listRelease = new ArrayList<PRelease_RFCFast>();
 				errors = validSections(addRFC, errors);
+				
 				PRFC rfcMod = prfcService.findById(addRFC.getId());
 				PRFC paddRFC = new PRFC();
+				if (rfcMod.getSystemInfo().getHaveModule()) {
+					 List<PModuleRFC> verification=pModuleRFCService.findByIdRFC(rfcMod.getId());
+					 if(verification.isEmpty()) {
+						 errors.add(new MyError("haveModule", "*Se requiere ingresar algun modulo y proceso."));
+					 }
+				}
 				paddRFC.setId(addRFC.getId());
 				paddRFC.setUser(rfcMod.getUser());
 				paddRFC.setNumRequest(rfcMod.getNumRequest());
@@ -683,7 +697,8 @@ public class RFCController extends BaseController {
 							for (int i = 0; i < jsonArray.length(); i++) {
 								JSONObject object = jsonArray.getJSONObject(i);
 
-								PRelease_RFCFast release = preleaseService.findRelease_RFCByIdFast(object.getInt(("id")));
+								PRelease_RFCFast release = preleaseService
+										.findRelease_RFCByIdFast(object.getInt(("id")));
 								Set<PReleaseObjectClean> releaseObjects = release.getObjects();
 								for (PReleaseObjectClean releaseObject : releaseObjects) {
 
@@ -712,7 +727,8 @@ public class RFCController extends BaseController {
 							for (int i = 0; i < jsonArray.length(); i++) {
 								JSONObject object = jsonArray.getJSONObject(i);
 
-								PRelease_RFCFast release = preleaseService.findRelease_RFCByIdFast(object.getInt(("id")));
+								PRelease_RFCFast release = preleaseService
+										.findRelease_RFCByIdFast(object.getInt(("id")));
 								Set<PReleaseObjectClean> releaseObjects = release.getObjects();
 								for (PReleaseObjectClean releaseObject : releaseObjects) {
 
@@ -814,7 +830,7 @@ public class RFCController extends BaseController {
 	@RequestMapping(value = "/editRFC-{id}", method = RequestMethod.GET)
 	public String editRelease(@PathVariable Long id, HttpServletRequest request, Locale locale, Model model,
 			HttpSession session, RedirectAttributes redirectAttributes) {
-	
+
 		try {
 			if (profileActive().equals("oracle")) {
 				RFC rfcEdit = new RFC();
@@ -906,7 +922,8 @@ public class RFCController extends BaseController {
 				for (PRelease_RFCFast release : releases) {
 					release.setHaveDependecy(preleaseService.getDependency(release.getId()));
 				}
-
+				Set<PModuleOperation> modules = rfcEdit.getSystemInfo().getModuleList();
+				model.addAttribute("modules", modules);
 				model.addAttribute("systems", systems);
 				model.addAttribute("impacts", pimpactService.list());
 				model.addAttribute("typeChange", ptypeChangeService.listWithOut());
@@ -921,7 +938,6 @@ public class RFCController extends BaseController {
 					model.addAttribute("ccs", getCC(""));
 				}
 			}
-			
 
 			return "/rfc/editRFC";
 
@@ -937,7 +953,6 @@ public class RFCController extends BaseController {
 	@RequestMapping(value = "/getRFC-{id}", method = RequestMethod.GET)
 	public @ResponseBody Object getRFC(@PathVariable Long id, HttpServletRequest request, Locale locale, Model model,
 			HttpSession session, RedirectAttributes redirectAttributes) {
-		
 
 		try {
 			if (profileActive().equals("oracle")) {
@@ -957,7 +972,6 @@ public class RFCController extends BaseController {
 				}
 				return rfcEdit;
 			}
-			
 
 		} catch (Exception e) {
 			Sentry.capture(e, "rfc");
@@ -971,11 +985,11 @@ public class RFCController extends BaseController {
 	@RequestMapping(value = "/summaryRFC-{status}", method = RequestMethod.GET)
 	public String summmary(@PathVariable String status, HttpServletRequest request, Locale locale, Model model,
 			HttpSession session, RedirectAttributes redirectAttributes) throws SQLException {
-		
+
 		try {
-			
+
 			model.addAttribute("parameter", status);
-			
+
 			if (profileActive().equals("oracle")) {
 				User user = userService.getUserByUsername(getUserLogin().getUsername());
 				List<System> systems = systemService.listProjects(user.getId());
@@ -1095,7 +1109,7 @@ public class RFCController extends BaseController {
 				model.addAttribute("totalObjects", totalObjects);
 				model.addAttribute("listObjects", listObjects);
 			}
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "rfc");
 			redirectAttributes.addFlashAttribute("data",
@@ -1110,7 +1124,7 @@ public class RFCController extends BaseController {
 	@RequestMapping(value = "/tinySummary-{status}", method = RequestMethod.GET)
 	public String tinySummary(@PathVariable String status, HttpServletRequest request, Locale locale, Model model,
 			HttpSession session, RedirectAttributes redirectAttributes) throws SQLException {
-		
+
 		try {
 			model.addAttribute("parameter", status);
 			if (profileActive().equals("oracle")) {
@@ -1226,7 +1240,7 @@ public class RFCController extends BaseController {
 				model.addAttribute("listObjects", listObjects);
 
 			}
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "rfc");
 			redirectAttributes.addFlashAttribute("data",
@@ -1241,7 +1255,7 @@ public class RFCController extends BaseController {
 	public String updateRFC(@PathVariable String rfcId, HttpServletRequest request, Locale locale, HttpSession session,
 			RedirectAttributes redirectAttributes) {
 		try {
-			
+
 			if (profileActive().equals("oracle")) {
 				RFC rfc = null;
 
@@ -1450,7 +1464,7 @@ public class RFCController extends BaseController {
 
 		if (rfc.getRequestDateBegin().trim().equals(""))
 			errors.add(new MyError("dateBegin", "Valor requerido."));
-			
+
 		if (rfc.getRequestDateFinish().trim().equals(""))
 			errors.add(new MyError("dateFinish", "Valor requerido."));
 
@@ -1487,36 +1501,38 @@ public class RFCController extends BaseController {
 				errors.add(new MyError("messagePer", "La cantidad de caracteres no puede ser mayor a 256"));
 			}
 		}
-		
-		if(rfc.getIsRequest()==1) {
-			PTypeChange typeChange=ptypeChangeService.findById(rfc.getTypeChangeId());
-			if(!typeChange.getName().equals("Emergencia")) {
-			if(!rfc.getRequestDateBegin().trim().equals("")) {
-				Timestamp requestDate=CommonUtils.getSystemTimestamp();
-				Timestamp requestDateBegin = CommonUtils.convertStringToTimestamp(rfc.getRequestDateBegin(), "dd/MM/yyyy hh:mm a");
-				int comparation = requestDate.compareTo(requestDateBegin);
-				if(comparation>0) {
-					errors.add(new MyError("dateBegin", "La fecha inicio tiene que ser mayor a la fecha que se realiza la solicitud."));
+
+		if (rfc.getIsRequest() == 1) {
+			PTypeChange typeChange = ptypeChangeService.findById(rfc.getTypeChangeId());
+			if (!typeChange.getName().equals("Emergencia")) {
+				if (!rfc.getRequestDateBegin().trim().equals("")) {
+					Timestamp requestDate = CommonUtils.getSystemTimestamp();
+					Timestamp requestDateBegin = CommonUtils.convertStringToTimestamp(rfc.getRequestDateBegin(),
+							"dd/MM/yyyy hh:mm a");
+					int comparation = requestDate.compareTo(requestDateBegin);
+					if (comparation > 0) {
+						errors.add(new MyError("dateBegin",
+								"La fecha inicio tiene que ser mayor a la fecha que se realiza la solicitud."));
+					}
+
 				}
-				
-			}
-			
-			if(!rfc.getRequestDateFinish().trim().equals("")) {
-				Timestamp requestDate=CommonUtils.getSystemTimestamp();
-				Timestamp requestDateFinish = CommonUtils.convertStringToTimestamp(rfc.getRequestDateFinish(), "dd/MM/yyyy hh:mm a");
-				int comparation = requestDate.compareTo(requestDateFinish);
-				if(comparation>0) {
-					errors.add(new MyError("dateFinish", "La fecha fin tiene que ser mayor a la fecha que se realiza la solicitud."));
+
+				if (!rfc.getRequestDateFinish().trim().equals("")) {
+					Timestamp requestDate = CommonUtils.getSystemTimestamp();
+					Timestamp requestDateFinish = CommonUtils.convertStringToTimestamp(rfc.getRequestDateFinish(),
+							"dd/MM/yyyy hh:mm a");
+					int comparation = requestDate.compareTo(requestDateFinish);
+					if (comparation > 0) {
+						errors.add(new MyError("dateFinish",
+								"La fecha fin tiene que ser mayor a la fecha que se realiza la solicitud."));
+					}
+
 				}
-				
-			}
 			}
 		}
 
 		return errors;
 	}
-
-
 
 	public MyError getErrorSenders(String senders) {
 
@@ -1578,7 +1594,7 @@ public class RFCController extends BaseController {
 					res.setException("La acción no se pudo completar, el release no esta en estado de Borrador.");
 				}
 			}
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "release");
 			res.setStatus("exception");
@@ -1624,7 +1640,7 @@ public class RFCController extends BaseController {
 				res.setStatus("success");
 				res.setObj(treeList);
 			}
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "admin");
 			res.setStatus("exception");
@@ -1648,7 +1664,7 @@ public class RFCController extends BaseController {
 				res.setStatus("success");
 				res.setObj(tracking);
 			}
-		
+
 		} catch (Exception e) {
 			Sentry.capture(e, "admin");
 			res.setStatus("exception");
@@ -1672,7 +1688,7 @@ public class RFCController extends BaseController {
 				res.setStatus("success");
 				res.setObj(tracking);
 			}
-			
+
 		} catch (Exception e) {
 			Sentry.capture(e, "admin");
 			res.setStatus("exception");
@@ -1694,5 +1710,4 @@ public class RFCController extends BaseController {
 		return getCC;
 	}
 
-	
 }

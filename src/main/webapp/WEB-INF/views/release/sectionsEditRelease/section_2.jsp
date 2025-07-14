@@ -8,6 +8,9 @@
 <div id="empty_2" style="display: none;">
 	<%@include file="../../plantilla/emptySection.jsp"%>
 </div>
+<c:if test="${systemConfiguration.system.haveModule}">
+<%@include file="../../plantilla/moduleProcess.jsp"%>
+</c:if>
 <c:if test="${systemConfiguration.definitionEnvironment}">
 	<div class="row clearfix activeSection">
 		<div class="col-sm-12">

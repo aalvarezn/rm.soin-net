@@ -7,7 +7,7 @@ var ambientsList = [];
 var modifiedComponentsList = [];
 var actionsList = [];
 var $dtObjects;
-
+var $moduleModalForm = $('#moduleModalForm');
 
 let countAmbients, ambientInterval, $auxAmb;
 $("#ambient").keyup(function() {
@@ -218,7 +218,11 @@ $(function() {
         });
     });
     
-   
+    
+    resetDrops();
+    dropDownChange();
+    initDataTableModule();
+    initializeModuleValidation();
 });
 
 function formHasChanges(){
@@ -1096,7 +1100,223 @@ function initTableObjectRelease() {
 			});
 }
 
+function initDataTableModule() {
+	$dtModules = $('#dtModules')
+	.DataTable(
+			{'columnDefs': [{
+				'visible': false,
+				'targets': [0]
+			}],
+				lengthMenu : [ [ 10, 25, 50, -1 ],
+					[ '10', '25', '50', 'Mostrar todo' ] ],
+					"iDisplayLength" : 10,
+					"language" : optionLanguaje,
+					"iDisplayStart" : 0,
+					"sAjaxSource" : getCont() + "actionModule/list/1/"+$('#release_id').val(),
+					"fnServerParams" : function(aoData) {
+					},
+					"aoColumns" : [
+						{
+							"mDataProp": 'id'
+						},
+						{
+							"mDataProp" : 'module.name'
+						},
+						{
+							"mDataProp" : 'process.name'
+						},
+						{
+							render : function(data, type, row, meta) {
+								var options = '<div class="iconLineC">';
+								
+								options += '<a onclick="deleteModule('
+									+ row.id
+									+ ')" title="Borrar"><i class="material-icons gris">delete</i></a>';
 
+								options += ' </div>';
+
+								return options;
+							}
+						} ],
+						ordering : false,
+			});
+}
+function saveModule() {
+	
+	if (!validateModuleForm())
+		return;
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea crear el registro?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "POST",
+				url : getCont() + "actionModule/moduleRelease" ,
+				dataType : "json",
+				contentType: "application/json; charset=utf-8",
+				timeout : 60000,
+				data : JSON.stringify({
+					releaseId : $('#release_id').val(),
+					processId : $('#sIdProcess').val(),
+					moduleId :$('#sIdModule').val()
+				}),
+				success : function(response) {
+					unblockUI();
+					notifyMs(response.message, response.status);
+					
+					if(response.status==="success"){
+						$dtModules.ajax.reload();
+						clearModuleForm();
+						reloadPreview();
+						//$mdSiges.modal('hide');
+					}
+					
+				},
+				error : function(x, t, m) {
+					unblockUI();
+				
+				}
+			});
+		}
+	});
+}
+//Función para limpiar el formulario
+function clearModuleForm() {
+    $('#sIdModule').selectpicker('val', '');
+    $('#sIdProcess').selectpicker('val', '');
+    $('#sIdProcess').prop('disabled', true).selectpicker('refresh');
+    clearModuleError();
+    clearProcessError();
+}
+function initializeModuleValidation() {
+    // Validación en tiempo real para módulo
+    $('#sIdModule').on('changed.bs.select', function() {
+        validateModule();
+    });
+    
+    // Validación en tiempo real para proceso
+    $('#sIdProcess').on('changed.bs.select', function() {
+        validateProcess();
+    });
+    
+    // Limpiar errores cuando se selecciona algo
+    $('#sIdModule').on('change', function() {
+        if ($(this).val() !== '') {
+            clearModuleError();
+        }
+    });
+    
+    $('#sIdProcess').on('change', function() {
+        if ($(this).val() !== '') {
+            clearProcessError();
+        }
+    });
+}
+
+function validateModule() {
+    const moduleValue = $('#sIdModule').val();
+    const $moduleSelect = $('#sIdModule');
+    const $moduleButton = $moduleSelect.siblings('.dropdown-toggle');
+    
+    if (!moduleValue || moduleValue === '') {
+       
+        $('#moduleError').show();
+        return false;
+    } else {
+        // Limpiar error
+        $('#moduleError').hide();
+        return true;
+    }
+}
+
+function validateProcess() {
+    const processValue = $('#sIdProcess').val();
+    const $processSelect = $('#sIdProcess');
+    const $processButton = $processSelect.siblings('.dropdown-toggle');
+    
+    if (!processValue || processValue === '') {
+        // Mostrar error
+        $processButton.addClass('error-border');
+        $('#processError').show();
+        return false;
+    } else {
+        // Limpiar error
+        $processButton.removeClass('error-border');
+        $('#processError').hide();
+        return true;
+    }
+}
+
+function clearModuleError() {
+    const $moduleSelect = $('#sIdModule');
+    const $moduleButton = $moduleSelect.siblings('.dropdown-toggle');
+    $moduleButton.removeClass('error-border');
+    $('#moduleError').hide();
+}
+
+function clearProcessError() {
+    const $processSelect = $('#sIdProcess');
+    const $processButton = $processSelect.siblings('.dropdown-toggle');
+    $processButton.removeClass('error-border');
+    $('#processError').hide();
+}
+
+function validateModuleForm() {
+    const isModuleValid = validateModule();
+    const isProcessValid = validateProcess();
+    
+    return isModuleValid && isProcessValid;
+}
+function deleteAllModules() {
+	
+	Swal.fire({
+		title: '\u00BFEst\u00e1s seguro que desea eliminar todos los registros?',
+		text: 'Esta acci\u00F3n no se puede reversar.',
+		...swalDefault
+	}).then((result) => {
+		if(result.value){
+			blockUI();
+			$.ajax({
+				type : "DELETE",
+				url : getCont() + "actionModule/moduleRelease/deleteAll/"+$('#release_id').val() ,
+				timeout : 60000,
+				data : {},
+				success : function(response) {
+					unblockUI();
+					notifyMs(response.message, response.status)
+					$dtModules.ajax.reload();
+					reloadPreview();
+				},
+				error : function(x, t, m) {
+					unblockUI();
+					
+				}
+			});
+		}
+	});
+}
+
+function deleteModule(index) {
+
+	$.ajax({
+		type : "DELETE",
+		url : getCont() + "actionModule/moduleRelease/delete/"+index ,
+		timeout : 60000,
+		data : {},
+		success : function(response) {
+			unblockUI();
+			$dtModules.ajax.reload();
+			reloadPreview();
+		},
+		error : function(x, t, m) {
+			unblockUI();
+			
+		}
+	});
+}
 function actualizarSeleccion(radio) {
     const preguntaId = radio.getAttribute('data-pregunta-id');
     const opcionId = radio.getAttribute('data-opcion-id');
@@ -1167,4 +1387,50 @@ function mostrarFeedback(row, exito) {
             row.style.borderLeft = '';
         }, 3000);
     }
+}
+
+function dropDownChange(){
+
+	$('#sIdModule').on('change', function(){
+		var sIdModule =$releaseEditForm.find('#sIdModule').val();
+		if(sIdModule!=""){
+		$.ajax({
+			type: 'GET',
+			url: getCont() + "release/changeProcess/"+sIdModule,
+			success: function(result) {
+				if(result.length!=0){
+					var s = '';
+					s+='<option value="">-- Seleccione una opci&oacute;n --</option>';
+					for(var i = 0; i < result.length; i++) {
+						s += '<option value="' + result[i].id + '">' + result[i].name + '</option>';
+					}
+					$('#sIdProcess').html(s);
+					$('#sIdProcess').prop('disabled', false);
+					//$('#createRFC').prop('disabled', false);
+					$('#sIdProcess').selectpicker('refresh');
+				}else{
+					resetDrop();
+				}
+				
+				
+			}
+		});
+		}else{
+			resetDrop();
+		}
+		
+	});
+}
+function resetDrops(){
+	$releaseEditForm.find('#sIdModule').selectpicker('val',  "");
+	resetDrop();
+}	
+function resetDrop(){
+	var s = '';
+	s+='<option value="">-- Seleccione una opci&oacute;n --</option>';
+	$('#sIdProcess').html(s);
+	$('#sIdProcess').prop('disabled',true);
+	//$('#createRFC').prop('disabled',true);
+	$('#sIdProcess').selectpicker('refresh');
+	
 }
