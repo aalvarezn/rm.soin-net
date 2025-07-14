@@ -155,8 +155,9 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 	PPriorityService ppriorityService;
 
 	@Autowired
+	PUserInfoService pUserInfoService;
+  @Autowired 
 	private PModuleReleaseService pModuleReleaseService;
-
 	@Autowired
 	private PModuleRFCService pModuleRFCService;
 	EnviromentConfig envConfig = new EnviromentConfig();
@@ -2739,6 +2740,9 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 			mimeMessage.setSubject(email.getSubject());
 			mimeMessage.setSender(new InternetAddress(envConfig.getEntry("mailUser")));
 			mimeMessage.setFrom(new InternetAddress(envConfig.getEntry("mailUser")));
+			PUserInfo managerUser=pUserInfoService.findUserInfoById(requestUpt.getUserManager());
+			String emailManager = (managerUser != null) ? managerUser.getEmailAddress() : "";
+			
 			Set<String> ccSet = new HashSet<>();
 			for (String ccUser : email.getCc().split(",")) {
 				String trimmed = ccUser.trim();
@@ -2746,11 +2750,13 @@ public class PEmailTemplateServiceImpl implements PEmailTemplateService {
 					mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(trimmed));
 				}
 			}
-
+			
 			if (ccSet.add(emailUser)) {
 				mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(emailUser));
 			}
-
+			if (!emailManager.isEmpty() && ccSet.add(emailManager)) {
+			    mimeMessage.addRecipient(Message.RecipientType.CC, new InternetAddress(emailManager));
+			}
 			try {
 				sendEmailUsingOAuth(mimeMessage);
 			} catch (Exception e) {

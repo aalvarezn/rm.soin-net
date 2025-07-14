@@ -142,12 +142,13 @@ function showSendEmail(){
 		}
 		});
 }
-function changeStatusRequest(requestId, requestNumRequest,ccs) {
+function changeStatusRequest(requestId, requestNumRequest,ccs,status) {
 	$formChangeStatus[0].reset();
 	$formChangeStatus.find('#idRequest').val(requestId);
 	$('.tagInitMail#senders').importTags(ccs ? ccs : "" );
 	$formChangeStatus.find('#requestNumRequest').val(requestNumRequest);
     $formChangeStatus.find('#note').val("");
+    $formChangeStatus.find('#statusRequest').val(status);
 	$formChangeStatus.find('.selectpicker').selectpicker('refresh');
 	$formChangeStatus.find('#dateChange').val(moment().format('DD/MM/YYYY hh:mm a'));
 	$formChangeStatus.find('#requestDateEstimate').val(moment().format('DD/MM/YYYY hh:mm a'));
@@ -165,7 +166,38 @@ function changeStatusRequest(requestId, requestNumRequest,ccs) {
 }
 
 function saveChangeStatusModal(){
-	console.log(validStatusRequest());
+	
+	let statusName = $formChangeStatus.find('#statusId option:selected').text();
+	let statusNow =$formChangeStatus.find('#statusRequest').val();
+	console.log(statusNow);
+	if(statusName==="Completado"){
+		if(statusNow==='En proceso'){
+			
+			updateStatus();
+		}else{
+			swal("Error!","Se necesita estar en proceso para poder completarla.", "error");
+		}
+	}else if(statusName==="En proceso"){
+	 let dateRequest=$formChangeStatus.find('#requestDateEstimate').val();
+	 let dateChanges=$formChangeStatus.find('#dateChange').val();
+	 
+
+	 let dateChangesFormated = moment(dateChanges, 'DD/MM/YYYY hh:mm a');
+	 let dateRequestFormated = moment(dateRequest, 'DD/MM/YYYY hh:mm a');
+	 // Comparar que fecha2 sea al menos una hora mayor que fecha1
+	 if (!dateChangesFormated.isValid() || !dateRequestFormated.isValid()) {
+	     alert('Una de las fechas no es válida.');
+	 } else if (dateRequestFormated.diff(dateChangesFormated, 'minutes') < 60) {
+		 swal("Error!","Se necesita que la hora de finalizacion sea mayor al menos una hora de la hora de inicio de proceso de la solicitud.", "error")
+	 }else {
+		 updateStatus();
+	 }
+	}else{
+		updateStatus();
+	}
+	
+}
+function updateStatus(){
 	if (!validStatusRequest())
 		return false;
 	blockUI();
@@ -176,9 +208,9 @@ function saveChangeStatusModal(){
 		data : {
 			idRequest : $formChangeStatus.find('#idRequest').val(),
 			idStatus: $formChangeStatus.find('#statusId').children("option:selected").val(),
+			idError: $formChangeStatus.find('#errorId').children("option:selected").val(),
 			dateChange: $formChangeStatus.find('#dateChange').val(),
 			requestDateEstimate: $formChangeStatus.find('#requestDateEstimate').val(),
-			idError: $formChangeStatus.find('#errorId').children("option:selected").val(),
 			motive: switchStatus?$formChangeStatus.find('#motive').val():$formChangeStatus.find('#motive').val()+" no se envia correo porque: "+$formChangeStatus.find('#emailNot').val(),
 			sendEmail:switchStatus,
 			senders:$formChangeStatus.find('#senders').val(),
@@ -192,7 +224,6 @@ function saveChangeStatusModal(){
 		}
 	});
 }
-
 function responseStatusRequest(response) {
 	switch (response.status) {
 	case 'success':
