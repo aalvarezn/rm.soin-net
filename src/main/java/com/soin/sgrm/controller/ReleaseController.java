@@ -2534,6 +2534,13 @@ public class ReleaseController extends BaseController {
 			 }
 				
 			}
+			
+			if (systemConfiguration.getSystem().getHaveModule()) {
+				 List<PModuleRelease> verification=pModuleReleaseService.findByIdRelease(release.getId());
+				 if(verification.isEmpty()) {
+					 errors.add(new MyError("haveModule", "*Se requiere ingresar algún módulo y proceso."));
+				 }
+			}
 		} catch (Exception e) {
 			Sentry.capture(e, "release");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());

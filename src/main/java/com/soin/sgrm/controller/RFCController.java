@@ -71,6 +71,8 @@ import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PErrors_RFC;
 import com.soin.sgrm.model.pos.PImpact;
 import com.soin.sgrm.model.pos.PModuleOperation;
+import com.soin.sgrm.model.pos.PModuleRFC;
+import com.soin.sgrm.model.pos.PModuleRelease;
 import com.soin.sgrm.model.pos.PPriority;
 import com.soin.sgrm.model.pos.PRFC;
 import com.soin.sgrm.model.pos.PRFCTrackingShow;
@@ -99,6 +101,7 @@ import com.soin.sgrm.service.TypeChangeService;
 import com.soin.sgrm.service.pos.PEmailTemplateService;
 import com.soin.sgrm.service.pos.PErrorRFCService;
 import com.soin.sgrm.service.pos.PImpactService;
+import com.soin.sgrm.service.pos.PModuleRFCService;
 import com.soin.sgrm.service.pos.PParameterService;
 import com.soin.sgrm.service.pos.PPriorityService;
 import com.soin.sgrm.service.pos.PRFCService;
@@ -218,7 +221,10 @@ public class RFCController extends BaseController {
 
 	@Autowired
 	PUserService puserService;
-
+	@Autowired
+	PModuleRFCService pModuleRFCService;
+	
+	
 	@Autowired
 	private PNodeService pnodeService;
 
@@ -627,8 +633,15 @@ public class RFCController extends BaseController {
 				ArrayList<MyError> errors = new ArrayList<MyError>();
 				List<PRelease_RFCFast> listRelease = new ArrayList<PRelease_RFCFast>();
 				errors = validSections(addRFC, errors);
+				
 				PRFC rfcMod = prfcService.findById(addRFC.getId());
 				PRFC paddRFC = new PRFC();
+				if (rfcMod.getSystemInfo().getHaveModule()) {
+					 List<PModuleRFC> verification=pModuleRFCService.findByIdRFC(rfcMod.getId());
+					 if(verification.isEmpty()) {
+						 errors.add(new MyError("haveModule", "*Se requiere ingresar algun modulo y proceso."));
+					 }
+				}
 				paddRFC.setId(addRFC.getId());
 				paddRFC.setUser(rfcMod.getUser());
 				paddRFC.setNumRequest(rfcMod.getNumRequest());
