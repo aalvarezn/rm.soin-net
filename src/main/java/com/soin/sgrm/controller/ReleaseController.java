@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -73,7 +74,10 @@ import com.soin.sgrm.model.pos.PEmailTemplate;
 import com.soin.sgrm.model.pos.PErrors_Release;
 import com.soin.sgrm.model.pos.PModifiedComponent;
 import com.soin.sgrm.model.pos.PModule;
+import com.soin.sgrm.model.pos.PModuleOperation;
+import com.soin.sgrm.model.pos.PModuleRelease;
 import com.soin.sgrm.model.pos.POption;
+import com.soin.sgrm.model.pos.PProcess;
 import com.soin.sgrm.model.pos.PProject;
 import com.soin.sgrm.model.pos.PRelease;
 import com.soin.sgrm.model.pos.PReleaseEdit;
@@ -91,6 +95,7 @@ import com.soin.sgrm.model.pos.PReleaseUserFast;
 import com.soin.sgrm.model.pos.PRelease_Objects;
 import com.soin.sgrm.model.pos.PReleases_WithoutObj;
 import com.soin.sgrm.model.pos.PRequest;
+import com.soin.sgrm.model.pos.PSiges;
 import com.soin.sgrm.model.pos.PStatus;
 import com.soin.sgrm.model.pos.PSystemConfiguration;
 import com.soin.sgrm.model.pos.PSystemInfo;
@@ -139,6 +144,8 @@ import com.soin.sgrm.service.pos.PEnvironmentService;
 import com.soin.sgrm.service.pos.PErrorReleaseService;
 import com.soin.sgrm.service.pos.PImpactService;
 import com.soin.sgrm.service.pos.PModifiedComponentService;
+import com.soin.sgrm.service.pos.PModuleOperationService;
+import com.soin.sgrm.service.pos.PModuleReleaseService;
 import com.soin.sgrm.service.pos.PModuleService;
 import com.soin.sgrm.service.pos.POptionService;
 import com.soin.sgrm.service.pos.PParameterService;
@@ -164,7 +171,7 @@ import com.soin.sgrm.utils.JsonSheet;
 import com.soin.sgrm.utils.MyError;
 import com.soin.sgrm.utils.MyLevel;
 import com.soin.sgrm.utils.ReleaseCreate;
-
+import com.soin.sgrm.dao.pos.PProcessDTO;
 import com.soin.sgrm.exception.Sentry;
 
 @Controller
@@ -288,6 +295,12 @@ public class ReleaseController extends BaseController {
 	
 	@Autowired
 	private PCheckListAnswerReleaseService pCheckListAnswerReleaseService;
+	
+	@Autowired
+	private PModuleReleaseService pModuleReleaseService;
+	
+	@Autowired
+	private PModuleOperationService pModuleOperationService;
 	
 	private final Environment environment;
 
@@ -899,7 +912,13 @@ public class ReleaseController extends BaseController {
 
 				List<PRelease_Objects> listObjects = preleaseObjectService.listObjectsSql(idRelease);
 				List<PCheckListAnswerRelease> checksListAnswer= pCheckListAnswerReleaseService.findByIdRelease(idRelease);
-				 model.addAttribute("checksListAnswer",checksListAnswer);
+			    List<PModuleRelease> modulesRelease= pModuleReleaseService.findByIdRelease(idRelease);
+			    
+			    Set<PModuleOperation> modules= system.getModuleList();
+			    
+			    model.addAttribute("modules",modules);
+				model.addAttribute("modulesCharged",modulesRelease);
+				model.addAttribute("checksListAnswer",checksListAnswer);
                 model.addAttribute("options",listOptions);
                 model.addAttribute("checksList",listCheck);
 				model.addAttribute("systems", psystemService.listSystemByUser(getUserLogin().getUsername()));
@@ -2515,6 +2534,13 @@ public class ReleaseController extends BaseController {
 			 }
 				
 			}
+			
+			if (systemConfiguration.getSystem().getHaveModule()) {
+				 List<PModuleRelease> verification=pModuleReleaseService.findByIdRelease(release.getId());
+				 if(verification.isEmpty()) {
+					 errors.add(new MyError("haveModule", "*Se requiere ingresar algún módulo y proceso."));
+				 }
+			}
 		} catch (Exception e) {
 			Sentry.capture(e, "release");
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
@@ -2789,6 +2815,28 @@ public class ReleaseController extends BaseController {
 			logger.log(MyLevel.RELEASE_ERROR, e.toString());
 		}
 		return res;
+	}
+	
+	@RequestMapping(value = { "/changeProcess/{id}" }, method = RequestMethod.GET)
+	public @ResponseBody List<?> changeProcess(@PathVariable Long id, Locale locale, Model model) {
+	
+			try {
+				PModuleOperation module= pModuleOperationService.findById(id);
+				Set<PProcess> listProcess=module.getProcessList();
+				List<PProcessDTO> dtoList = listProcess.stream()
+						.map(p -> new PProcessDTO(p.getId(), p.getName()))
+						.collect(Collectors.toList());
+
+					return dtoList;
+			} catch (Exception e) {
+				Sentry.capture(e, "listProcess");
+
+				e.printStackTrace();
+			}
+		
+
+		return null;
+
 	}
 
 

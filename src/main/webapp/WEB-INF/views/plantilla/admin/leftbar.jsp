@@ -72,6 +72,8 @@
 					<li><a href="<c:url value='/admin/option/'/>">Opciones CheckList</a></li>
 					<li><a href="<c:url value='/admin/typeVerification/'/>">Tipos de Verificacion</a></li>
 					<li><a href="<c:url value='/admin/checkList/'/>">Checklist</a></li>
+					<li><a href="<c:url value='/admin/process/'/>">Procesos</a></li>
+					<li><a href="<c:url value='/admin/moduleOperation/'/>">Modulos</a></li>
 				</ul></li>
 				<!---- 	#Seccion de ticket ---->
 			<li class=""><a id="ticketsItem" href="javascript:void(0);"

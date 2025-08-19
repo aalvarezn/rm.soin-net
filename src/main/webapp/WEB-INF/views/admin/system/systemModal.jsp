@@ -25,6 +25,9 @@
 									data-toggle="tab">GESTORES</a></li>
 									<li id="checkLi" role="presentation"><a href="#tabCheckList"
 									data-toggle="tab">CHECKLIST</a></li>
+									<li id="checkMo" role="presentation"><a href="#tabModuleList"
+									data-toggle="tab">MODULOS</a></li>
+									
 							</ul>
 						</div>
 					</div>
@@ -170,6 +173,13 @@
 										</label>
 									</div>
 								</div>
+									<div class="col-lg-2 col-md-2 col-sm-12 col-xs-12 align-left">
+									<div class="switch" style="margin-top: 20px;">
+										<label>Tiene modulos?<input id="haveModule"
+											type="checkbox" value="0"><span class="lever"></span>
+										</label>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div role="tabpanel" class="tab-pane" id="tabTeam">
@@ -200,6 +210,17 @@
 									<select id='checkList' multiple='multiple'>
 										<c:forEach items="${checkLists}" var="checkListNew">
 											<option id="${checkListNew.id}" value='${checkListNew.id}'>${checkListNew.descQuestion}</option>
+										</c:forEach>
+									</select>
+								</div>
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane" id="tabModuleList">
+							<div class="row m-t-20">
+								<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 multSelect">
+									<select id='moduleList' multiple='multiple'>
+										<c:forEach items="${modulesList}" var="moduleList">
+											<option id="${moduleList.id}" value='${moduleList.id}'>${moduleList.name}</option>
 										</c:forEach>
 									</select>
 								</div>
