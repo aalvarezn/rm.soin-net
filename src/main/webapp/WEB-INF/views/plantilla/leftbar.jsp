@@ -190,6 +190,8 @@
 					<ul class="ml-menu">
 						<li><a href="<c:url value='/release/qa'/>">
 								QA Release</a></li>
+								<li><a href="<c:url value='/new_qa/'/>">
+								QA NEW</a></li>
 								<c:if test="${qaAdmin}">
 						<li><a href="<c:url value='/manager/wf/tpoQa/'/>">Requerimientos</a></li>
 						</c:if>
