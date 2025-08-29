@@ -1,14 +1,14 @@
 
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html lang="es" class="h-full bg-gray-50">
 <head>
-    <meta charset="UTF-8">
-    <title>QA - Sistema</title>
+<meta charset="UTF-8">
+<title>QA - Sistema</title>
 
-    <!-- Tailwind -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
         tailwind.config = {
             theme: {
                 extend: {
@@ -38,25 +38,26 @@
         }
     </script>
 
-    <!-- FontAwesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<!-- FontAwesome -->
 <link
-	href="<c:url value='/static/css/styles.css'/>"
-	rel="stylesheet" type="text/css">
-    
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+	rel="stylesheet">
+<link href="<c:url value='/static/css/styles.css'/>" rel="stylesheet"
+	type="text/css">
+
 </head>
 <body class="h-full bg-gray-50 dark:bg-gray-900 transition-smooth">
-    <div class="flex h-full">
-<input type="hidden" id="postMSG" name="postMSG" value="${data}">
-        <%@ include file="../plantilla/new_view/sidebar.jsp" %>
+	<div class="flex h-full">
+		<input type="hidden" id="postMSG" name="postMSG" value="${data}">
+		<%@include file="../plantilla/new_view/pageLoader.jsp"%>
+		<%@ include file="../plantilla/new_view/sidebar.jsp"%>
 
-        <main class="flex-1 overflow-y-auto">
-            <%@ include file="../plantilla/new_view/header.jsp" %>
-            <jsp:include page="../plantilla/new_view/main.jsp"/>
-            <%@ include file="../plantilla/new_view/footer.jsp" %>
-        </main>
+		<main class="flex-1 overflow-y-auto"> <%@ include
+			file="../plantilla/new_view/header.jsp"%> <jsp:include
+			page="../plantilla/new_view/main.jsp" /> <%@ include
+			file="../plantilla/new_view/footer.jsp"%> </main>
 
-    </div>
-<script src="<c:url value='/static/js/app.js'/>"></script>
+	</div>
+	<script src="<c:url value='/static/js/app.js'/>"></script>
 </body>
 </html>

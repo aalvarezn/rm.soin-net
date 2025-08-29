@@ -19,3 +19,9 @@
     background: #4b5563;
     border-radius: 2px;
 }
+.no-transition * {
+  transition: none !important;
+}
+#page-loader {
+  transition: opacity 0.5s ease;
+}

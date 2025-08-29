@@ -24,45 +24,94 @@
 			</div>
 		</div>
 		<!-- Navegación -->
-		<nav class="space-y-2">
-		<c:if test="${qaAdmin}">
+		<nav class="space-y-2" id="menuListItems">
+			<c:if test="${qaAdmin}">
+				<div class="mb-6">
+					<h3
+						class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Administración</h3>
+					
+					<!-- Menú principal Configuración -->
+					<a href="javascript:void(0);"
+						onclick="toggleSubmenu('config-submenu', this)"
+						class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
+						<i class="fas fa-cog w-5"></i> 
+						<span>Configuración</span> 
+						<i class="fas fa-chevron-down ml-auto text-xs transition-transform"></i>
+					</a>
+
+					<!-- Submenú oculto -->
+					<div id="config-submenu" class="hidden ml-6 space-y-2">
+						<a href="<c:url value='/qa/typeProjectQa/' />" id="typeProject" onclick="activeItemMenu('typeProject')" 
+							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
+							Tipo Proyecto 
+						</a> 
+						<a href="#" id="opcion2" onclick="activeItemMenu('opcion2')"
+							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
+							Opción 2
+						</a> 
+						<a href="#" id="opcion3" onclick="activeItemMenu('opcion3')"
+							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
+							Opción 3
+						</a> 
+						<a href="#" id="opcion4" onclick="activeItemMenu('opcion4')"
+							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
+							Opción 4
+						</a>
+					</div>
+
+					<a href="#"
+						class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
+						<i class="fas fa-users w-5"></i><span>Usuarios</span>
+					</a>
+				</div>
+			</c:if>
+
+			<c:if test="${qaAccess or qaAdmin}">
+				<div class="mb-6">
+					<h3
+						class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Solicitudes</h3>
+					<a href="#"  id="requestQa" onclick="activeItemMenu('requestQa')"
+						class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
+						<i class="fas fa-clipboard-list w-5"></i><span>Mis Solicitudes</span>
+					</a> 
+					<a href="#" id="newRequestQa" onclick="activeItemMenu('newRequestQa')"
+						class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
+						<i class="fas fa-plus-circle w-5"></i><span>Nueva Solicitud</span>
+					</a>
+				</div>
+			</c:if>
+
 			<div class="mb-6">
-				<h3
-					class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Administración</h3>
-				<a href="#"
-					class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
-					<i class="fas fa-cog w-5"></i><span>Configuración</span>
-				</a> <a href="#"
-					class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
-					<i class="fas fa-users w-5"></i><span>Usuarios</span>
-				</a>
-			</div>
-		</c:if>
-	 <c:if test="${qaAccess or qaAdmin}">
-	 	<div class="mb-6">
-				<h3
-					class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Solicitudes</h3>
-				<a href="#"
-					class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
-					 <i class="fas fa-clipboard-list w-5"></i><span>Mis Solicitudes</span>
-				</a> <a href="#"
-					class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
-					<i class="fas fa-plus-circle w-5"></i><span>Nueva Solicitud</span>
-				</a>
-			</div>
-		</c:if>
-		<div class="mb-6">
 				<h3
 					class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Requerimientos</h3>
 				<a href="#"
 					class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
 					<i class="fas fa-chart-bar w-5"></i><span>Dashboard</span>
-				</a> <a href="#"
+				</a> 
+				<a href="#"
 					class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-smooth">
 					<i class="fas fa-download w-5"></i><span>Pruebas del Antes</span>
 				</a>
 			</div>
-		
 		</nav>
+	</div>
+
+	<!-- User Profile Section -->
+	<div class="mt-auto p-6 border-t border-gray-800">
+		<div class="flex items-center gap-3">
+		
+			
+			<a href="<c:url value='/profile/' />" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center"><i class="fas fa-user text-gray-300"></i>	</a>
+				
+	
+		
+			<div class="flex-1">
+				<p class="text-sm font-medium">${name }</p>
+				<p class="text-xs text-gray-400">Rol</p>
+			</div>
+			<button class="text-gray-400 hover:text-white transition-smooth">
+				<i class="fas fa-sign-out-alt"></i>
+			</button>
+		</div>
 	</div>
 </aside>

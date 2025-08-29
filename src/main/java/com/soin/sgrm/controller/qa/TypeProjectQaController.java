@@ -47,7 +47,7 @@ import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
 
 @Controller
-@RequestMapping("/admin/typeProjectQa")
+@RequestMapping("/qa/typeProjectQa")
 public class TypeProjectQaController extends BaseController {
 	public static final Logger logger = Logger.getLogger(PTypeProjectQa.class);
 
@@ -60,7 +60,7 @@ public class TypeProjectQaController extends BaseController {
 		model.addAttribute("typeProjectsQa", pTypeProjectQaService.findAll());
 		model.addAttribute("typeProjectQa", new PTypeProjectQa());
 
-		return "/admin/TypeProjectQa/TypeProjectQa";
+		return "/qa/typeProjectQa";
 
 	}
 
@@ -86,7 +86,7 @@ public class TypeProjectQaController extends BaseController {
 			
 			pTypeProjectQaService.save(addTypeProjectQa);
 			res.setStatus("success");
-			res.setMessage("¡Nuevo proyecto creado!");
+			res.setMessage("¡Nuevo tipo proyecto creado!");
 		} catch (Exception e) {
 			Sentry.capture(e, "TypeProjectQa");
 			res.setStatus("error");
@@ -110,7 +110,7 @@ public class TypeProjectQaController extends BaseController {
 			pTypeProjectQaService.update(uptTypeProjectQa);
 
 			res.setStatus("success");
-			res.setMessage("¡proyecto actualizada correctamente!");
+			res.setMessage("Tipo proyecto actualizada correctamente!");
 		} catch (Exception e) {
 			Sentry.capture(e, "TypeProjectQa");
 			res.setStatus("error");
