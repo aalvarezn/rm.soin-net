@@ -1,3 +1,4 @@
+
 let optionLanguaje = {
 		"emptyTable" : "No existen registros",
 		"zeroRecords" : "No existen registros",
@@ -114,3 +115,162 @@ function getCont() {
 			.indexOf("/", 2));
 	return $('#systemContent').val();
 }
+
+var highlight = function(input) {
+	$(input).parents('.form-line').addClass('error');
+};
+var unhighlight = function(input) {
+	$(input).parents('.form-line').removeClass('error');
+};
+var errorPlacement = function(error, element) {
+	$(element).parents('.form-group').append(error);;
+};
+
+//Configuración global de SweetAlert con Tailwind
+var swalDefault = {
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Aceptar',
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true,
+    focusConfirm: false,
+    focusCancel: true,
+    allowOutsideClick: false,
+    allowEscapeKey: true,
+    customClass: {
+        popup: 'swal2-popup',
+        title: 'swal2-title',
+        content: 'swal2-content',
+        confirmButton: 'swal2-confirm',
+        cancelButton: 'swal2-cancel'
+    },
+    buttonsStyling: false
+};
+
+// Función para mostrar notificaciones de éxito
+function showSuccessNotification(message) {
+    Swal.fire({
+        icon: 'success',
+        title: '¡Correcto!',
+        text: message,
+        confirmButtonText: 'OK',
+        showCancelButton: false,
+        customClass: {
+            popup: 'swal2-popup',
+            title: 'swal2-title',
+            content: 'swal2-content',
+            confirmButton: 'swal2-confirm'
+        },
+        buttonsStyling: false
+    });
+}
+
+// Función para mostrar notificaciones de error
+function showErrorNotification(message) {
+    Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: message,
+        confirmButtonText: 'OK',
+        showCancelButton: false,
+        customClass: {
+            popup: 'swal2-popup',
+            title: 'swal2-title',
+            content: 'swal2-content',
+            confirmButton: 'swal2-confirm'
+        },
+        buttonsStyling: false
+    });
+}
+
+function notifyMs(message, status) {
+    // Configuración base para todas las notificaciones
+    const baseConfig = {
+        text: message,
+        timer: 3000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+        toast: false,
+        position: 'center',
+        customClass: {
+            popup: 'swal2-popup',
+            title: 'swal2-title',
+            content: 'swal2-content',
+            timerProgressBar: 'swal2-timer-progress-bar'
+        },
+        buttonsStyling: false,
+        allowOutsideClick: true,
+        allowEscapeKey: true,
+        showClass: {
+            popup: 'swal2-show'
+        },
+        hideClass: {
+            popup: 'swal2-hide'
+        }
+    };
+
+    switch (status) {
+        case 'success':
+            Swal.fire({
+                ...baseConfig,
+                icon: 'success',
+                title: '\u00A1Correcto\u0021', // ¡Correcto!
+                iconColor: '#10b981' // green-500
+            });
+            break;
+            
+        case 'error':
+            Swal.fire({
+                ...baseConfig,
+                icon: 'error',
+                title: 'Error',
+                iconColor: '#ef4444', // red-500
+                timer: 4000 // Un poco más de tiempo para errores
+            });
+            break;
+            
+        case 'warning':
+            Swal.fire({
+                ...baseConfig,
+                icon: 'warning',
+                title: 'Precauci\u00F3n', // Precaución
+                iconColor: '#f59e0b' // yellow-500
+            });
+            break;
+            
+        case 'info':
+            Swal.fire({
+                ...baseConfig,
+                icon: 'info',
+                title: 'Informaci\u00F3n', // Información
+                iconColor: '#06b6d4' // cyan-500
+            });
+            break;
+            
+        default:
+            Swal.fire({
+                ...baseConfig,
+                icon: 'error',
+                title: 'Error',
+                iconColor: '#ef4444' // red-500
+            });
+            break;
+    }
+}
+function blockUI(time) {
+	Swal.fire({
+		title : "Procesando...",
+		text : "Por favor espere",
+		imageUrl : getCont() + "/static/images/preloader.gif",
+		imageHeight: 50,
+		showConfirmButton : false,
+		allowOutsideClick : false,
+		customClass: 'swal-wide',
+	});
+}
+
+function unblockUI() {
+//	$.unblockUI();
+	Swal.close()
+}
+

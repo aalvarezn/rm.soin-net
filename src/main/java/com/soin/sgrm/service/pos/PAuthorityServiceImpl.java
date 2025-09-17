@@ -47,4 +47,9 @@ public class PAuthorityServiceImpl implements PAuthorityService {
 		return dao.findByName(name);
 	}
 
+	@Override
+	public List<PAuthority> findByNameStartingWith(String code) {
+		return dao.findByNameStartingWith(code);
+	}
+
 }

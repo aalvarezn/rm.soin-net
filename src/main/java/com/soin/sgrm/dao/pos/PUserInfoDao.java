@@ -40,4 +40,6 @@ public interface PUserInfoDao {
 
 	boolean uniqueGitUsername(PUserInfo userInfo);
 
+	List<PUserInfo> findAllActive();
+
 }

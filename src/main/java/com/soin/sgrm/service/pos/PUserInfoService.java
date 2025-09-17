@@ -35,4 +35,6 @@ public interface PUserInfoService {
 	PUser findUserById(Integer id);
 
 	boolean uniqueGitUsername(PUserInfo userInfo);
+
+	List<PUserInfo> findAllActive();
 }

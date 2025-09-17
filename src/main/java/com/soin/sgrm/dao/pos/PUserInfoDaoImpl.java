@@ -126,4 +126,14 @@ public class PUserInfoDaoImpl implements PUserInfoDao {
 		return (count.intValue() == 0) ? true : false;
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<PUserInfo> findAllActive() {
+		Criteria crit = sessionFactory.getCurrentSession().createCriteria(PUserInfo.class);
+		crit.addOrder(Order.asc("username"));
+		crit.add(Restrictions.eq("active", true));
+		List<PUserInfo> userInfoList = crit.list();
+		return userInfoList;
+	}
+
 }

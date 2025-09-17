@@ -25,7 +25,7 @@ import com.soin.sgrm.utils.JsonResponse;
 import com.soin.sgrm.utils.MyLevel;
 
 @Controller
-@RequestMapping("/qa/EnvironmentQa")
+@RequestMapping("/qa/environmentQa")
 public class EnvironmentQaController extends BaseController {
 	public static final Logger logger = Logger.getLogger(PEnvironmentQa.class);
 
@@ -38,7 +38,7 @@ public class EnvironmentQaController extends BaseController {
 		model.addAttribute("environmentsQa", pEnvironmentQaService.findAll());
 		model.addAttribute("environmentQa", new PEnvironmentQa());
 
-		return "/admin/EnvironmentQa/EnvironmentQa";
+		return "/qa/environmentQa";
 
 	}
 

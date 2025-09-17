@@ -34,7 +34,7 @@ public class PSystemQa implements Serializable{
 	private String name;
 	
 	@Column(name = "DESCRIPCION")
-	private String descripcion;
+	private String description;
 
 	public Long getId() {
 		return id;
@@ -52,15 +52,12 @@ public class PSystemQa implements Serializable{
 		this.name = name;
 	}
 
-	public String getDescripcion() {
-		return descripcion;
+	public String getDescription() {
+		return description;
 	}
 
-	public void setDescripcion(String descripcion) {
-		this.descripcion = descripcion;
+	public void setDescription(String description) {
+		this.description = description;
 	}
-	
-
-
 
 }

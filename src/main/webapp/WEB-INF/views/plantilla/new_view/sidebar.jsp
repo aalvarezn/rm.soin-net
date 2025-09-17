@@ -45,15 +45,15 @@
 							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
 							Tipo Proyecto 
 						</a> 
-						<a href="#" id="opcion2" onclick="activeItemMenu('opcion2')"
+						<a href="<c:url value='/qa/systemQa/' />" id="systemQa" onclick="activeItemMenu('systemQa')"
 							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
-							Opción 2
+							Sistemas
 						</a> 
-						<a href="#" id="opcion3" onclick="activeItemMenu('opcion3')"
+						<a href="<c:url value='/qa/environmentQa/' />" id="environmentQa" onclick="activeItemMenu('environmentQa')"
 							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
-							Opción 3
+							Ambientes
 						</a> 
-						<a href="#" id="opcion4" onclick="activeItemMenu('opcion4')"
+						<a href="<c:url value='/qa/users/' />" id="users" onclick="activeItemMenu('users')"
 							class="block px-3 py-2 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white">
 							Opción 4
 						</a>

@@ -18,4 +18,6 @@ public interface PAuthorityDao {
 
 	PAuthority findByName(String name);
 
+	List<PAuthority> findByNameStartingWith(String code);
+
 }

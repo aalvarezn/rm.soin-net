@@ -86,4 +86,9 @@ public class PUserInfoServiceImpl implements PUserInfoService {
 		return dao.uniqueGitUsername(userInfo);
 	}
 
+	@Override
+	public List<PUserInfo> findAllActive() {
+		return dao.findAllActive();
+	}
+
 }

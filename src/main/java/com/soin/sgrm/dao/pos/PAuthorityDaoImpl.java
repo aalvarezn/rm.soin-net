@@ -58,4 +58,12 @@ public class PAuthorityDaoImpl implements PAuthorityDao {
 		return (PAuthority) crit.uniqueResult();
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<PAuthority> findByNameStartingWith(String code) {
+		  Criteria crit = sessionFactory.getCurrentSession().createCriteria(PAuthority.class);
+		    crit.add(Restrictions.like("name", code + "%"));
+		    return crit.list();
+	}
+
 }

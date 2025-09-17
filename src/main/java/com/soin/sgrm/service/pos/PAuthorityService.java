@@ -19,4 +19,6 @@ public interface PAuthorityService {
 
 	PAuthority findByName(String name);
 
+	List<PAuthority> findByNameStartingWith(String string);
+
 }

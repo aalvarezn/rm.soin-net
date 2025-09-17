@@ -25,3 +25,290 @@
 #page-loader {
   transition: opacity 0.5s ease;
 }
+
+
+/* ... estilos existentes ... */
+
+/* SweetAlert personalizado con Tailwind y modo oscuro */
+.swal2-popup {
+    background: white !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+.dark .swal2-popup {
+    background: #1f2937 !important; /* gray-800 */
+    border-color: #374151 !important; /* gray-700 */
+    color: #f9fafb !important; /* gray-50 */
+}
+
+.swal2-title {
+    color: #111827 !important; /* gray-900 */
+    font-weight: 600 !important;
+    font-size: 1.125rem !important;
+}
+
+.dark .swal2-title {
+    color: #f9fafb !important; /* gray-50 */
+}
+
+.swal2-content {
+    color: #6b7280 !important; /* gray-500 */
+    font-size: 0.875rem !important;
+}
+
+.dark .swal2-content {
+    color: #d1d5db !important; /* gray-300 */
+}
+
+.swal2-icon {
+    border: none !important;
+}
+
+.swal2-icon.swal2-question {
+    border: 3px solid #3b82f6 !important; /* primary-500 */
+    color: #3b82f6 !important;
+}
+
+.swal2-icon.swal2-success {
+    border: 3px solid #10b981 !important; /* green-500 */
+    color: #10b981 !important;
+}
+
+.swal2-icon.swal2-error {
+    border: 3px solid #ef4444 !important; /* red-500 */
+    color: #ef4444 !important;
+}
+
+.swal2-icon.swal2-warning {
+    border: 3px solid #f59e0b !important; /* yellow-500 */
+    color: #f59e0b !important;
+}
+
+.swal2-icon.swal2-info {
+    border: 3px solid #06b6d4 !important; /* cyan-500 */
+    color: #06b6d4 !important;
+}
+
+/* Botones de SweetAlert */
+.swal2-confirm {
+    background: #3b82f6 !important; /* primary-500 */
+    border: none !important;
+    border-radius: 0.5rem !important;
+    padding: 0.5rem 1rem !important;
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    transition: all 0.2s !important;
+}
+
+.swal2-confirm:hover {
+    background: #2563eb !important; /* primary-600 */
+    transform: translateY(-1px) !important;
+}
+
+.swal2-cancel {
+    background: #6b7280 !important; /* gray-500 */
+    border: none !important;
+    border-radius: 0.5rem !important;
+    padding: 0.5rem 1rem !important;
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    transition: all 0.2s !important;
+    margin-right: 0.5rem !important;
+}
+
+.swal2-cancel:hover {
+    background: #4b5563 !important; /* gray-600 */
+    transform: translateY(-1px) !important;
+}
+
+.dark .swal2-confirm {
+    background: #3b82f6 !important;
+}
+
+.dark .swal2-confirm:hover {
+    background: #2563eb !important;
+}
+
+.dark .swal2-cancel {
+    background: #374151 !important; /* gray-700 */
+    color: #d1d5db !important; /* gray-300 */
+}
+
+.dark .swal2-cancel:hover {
+    background: #4b5563 !important; /* gray-600 */
+}
+
+/* Overlay de SweetAlert */
+.swal2-container {
+    backdrop-filter: blur(4px) !important;
+}
+
+.swal2-backdrop-show {
+    background: rgba(0, 0, 0, 0.4) !important;
+}
+
+.dark .swal2-backdrop-show {
+    background: rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Animaciones mejoradas */
+.swal2-show {
+    animation: swal2-show 0.3s ease-out !important;
+}
+
+.swal2-hide {
+    animation: swal2-hide 0.15s ease-in !important;
+}
+
+@keyframes swal2-show {
+    0% {
+        transform: scale(0.7) translateY(-20px);
+        opacity: 0;
+    }
+    45% {
+        transform: scale(1.05) translateY(0);
+        opacity: 1;
+    }
+    80% {
+        transform: scale(0.95);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes swal2-hide {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+}
+
+/* Agregar a los estilos existentes */
+
+/* Barra de progreso del timer */
+.swal2-timer-progress-bar {
+    background: #3b82f6 !important; /* primary-500 */
+    height: 4px !important;
+}
+
+.dark .swal2-timer-progress-bar {
+    background: #60a5fa !important; /* primary-400 */
+}
+
+/* Estilos específicos para cada tipo de notificación */
+.swal2-popup.swal2-toast {
+    padding: 1rem !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.dark .swal2-popup.swal2-toast {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Iconos con mejor contraste en modo oscuro */
+.dark .swal2-icon.swal2-success [class^='swal2-success-line'] {
+    background-color: #10b981 !important;
+}
+
+.dark .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: #10b981 !important;
+}
+
+.dark .swal2-icon.swal2-error .swal2-x-mark .swal2-x-mark-line-left,
+.dark .swal2-icon.swal2-error .swal2-x-mark .swal2-x-mark-line-right {
+    background-color: #ef4444 !important;
+}
+
+.dark .swal2-icon.swal2-warning {
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+}
+
+.dark .swal2-icon.swal2-info {
+    border-color: #06b6d4 !important;
+    color: #06b6d4 !important;
+}
+
+/* Animación mejorada para notificaciones */
+@keyframes slideInDown {
+    from {
+        transform: translate3d(0, -100%, 0);
+        visibility: visible;
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes slideOutUp {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        visibility: hidden;
+        transform: translate3d(0, -100%, 0);
+    }
+}
+
+.swal2-show.swal2-toast {
+    animation: slideInDown 0.3s ease-out !important;
+}
+
+.swal2-hide.swal2-toast {
+    animation: slideOutUp 0.15s ease-in !important;
+}
+
+/* Estilos para DataTables en modo oscuro */
+.dark .dataTables_wrapper .dataTables_empty {
+    color: #9ca3af !important; /* text-gray-400 */
+}
+
+.dark .dataTables_wrapper .dataTables_processing {
+    color: #9ca3af !important; /* text-gray-400 */
+    background: #1f2937 !important; /* bg-gray-800 */
+    border: 1px solid #374151 !important; /* border-gray-700 */
+}
+
+/* Asegurar que todos los textos de DataTables respeten el modo oscuro */
+.dark .dataTables_wrapper {
+    color: #e5e7eb !important; /* text-gray-200 */
+}
+
+.dark .dataTables_wrapper .dataTables_length,
+.dark .dataTables_wrapper .dataTables_filter,
+.dark .dataTables_wrapper .dataTables_info,
+.dark .dataTables_wrapper .dataTables_paginate {
+    color: #9ca3af !important; /* text-gray-400 */
+}
+
+.dark .dataTables_wrapper .dataTables_length label,
+.dark .dataTables_wrapper .dataTables_filter label {
+    color: #9ca3af !important; /* text-gray-400 */
+}
+
+.dark .dataTables_wrapper .dataTables_length select,
+.dark .dataTables_wrapper .dataTables_filter input {
+    background-color: #374151 !important; /* bg-gray-700 */
+    border-color: #4b5563 !important; /* border-gray-600 */
+    color: #e5e7eb !important; /* text-gray-200 */
+}
+
+/* Específicamente para el mensaje de tabla vacía */
+.dark table.dataTable tbody td.dataTables_empty {
+    color: #9ca3af !important; /* text-gray-400 */
+    background-color: #1f2937 !important; /* bg-gray-800 */
+}
+
+/* Para los estados de carga y procesamiento */
+.dark .dataTables_wrapper .dataTables_processing {
+    background: rgba(31, 41, 55, 0.9) !important; /* bg-gray-800 with opacity */
+    color: #e5e7eb !important; /* text-gray-200 */
+}
